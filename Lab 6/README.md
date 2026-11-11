@@ -306,6 +306,8 @@ if touched and not was:
 was = touched
 ```
 
+**Touch pad test.** I ran `door.py` on the Pi for two minutes while logging pad 0's raw readings every 0.1 s, tapping it normally and then hovering just above it. Every tap that landed on the pad registered as a knock and flipped the screen to "Knocked!". Untouched, the reading stayed within 4 counts of its baseline (about 390), while a real touch dropped it by 200 to 380 counts, far past the MPR121's default trigger of 12. Hovering moved the reading by nothing at all. So the pad isn't too insensitive in software, and lowering the threshold wouldn't help: it simply needs skin contact on a pad the size of a fingertip. That's why my tester had to get so close, and a bigger foil pad is the real fix.
+
 <!-- TODO: say which threshold you ended up with after trying it in the real living room (the default is -25 dBFS) -->
 
 ### 4. User testing
@@ -341,6 +343,8 @@ My prediction that the screens would be misread came true, but it was bigger tha
 ### 5. Reflection
 
 **Where computation happens.** Each Pi does its own sensing next to the sensor: the living room Pi turns audio into one number, and the bedroom Pi runs YOLO on its own frames. That keeps audio and video of my bedroom off the shared broker, where every team can read everything. The decision about whether noise matters happens on the living room Pi, because it's the one that has to react right away. No language model runs anywhere, because every decision is a simple comparison.
+
+**A bug only a distributed system has.** During the touch test, the door Pi kept saying "connected" every couple of seconds. A test copy of `door.py` from my laptop was still running with the same MQTT client id, and the broker only allows one client per id, so the two kept kicking each other off. Each reconnect also re-delivered the retained bedroom state and redrew the screen. Nothing crashed, it just quietly fought itself. Now every run's id includes the hostname and process id.
 
 **Designing topics.** MQTT doesn't fix any vocabulary, so we had to agree on topic names and message shapes ourselves. Keeping them all in `common.py` meant a typo couldn't make one Pi silently publish to a topic nobody listened to.
 

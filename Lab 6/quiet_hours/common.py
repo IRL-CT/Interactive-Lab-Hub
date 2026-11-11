@@ -16,6 +16,8 @@ announces "0" for us when a Pi loses power without saying goodbye.
 """
 import datetime
 import json
+import os
+import socket
 import sys
 import threading
 
@@ -39,7 +41,8 @@ def now():
 
 def connect(name, on_message=None, subscribe=()):
     """Connect to the class broker as `name` and start the network loop in the background."""
-    client = mqtt.Client(client_id=f"quiethours-{name}", clean_session=True)
+    # The broker drops a client when another connects with the same id, so make each run unique.
+    client = mqtt.Client(client_id=f"quiethours-{name}-{socket.gethostname()}-{os.getpid()}", clean_session=True)
     client.username_pw_set(USERNAME, PASSWORD)
     online = f"{ROOT}/{name}/online"
     client.will_set(online, "0", retain=True)
