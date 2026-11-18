@@ -17,4 +17,8 @@ Lab 6. Little Interactions Everywhere
 
 Final Project
 
+## Additional navigation
+
+- [Lab 6: Distributed Interaction](Lab%206/README.md)
+- [Final project brief](FinalProject.md)
 
