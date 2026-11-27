@@ -128,16 +128,12 @@ The following list includes components selected or considered during development
 | MG996R servo motor | Mechanical actuation | Selected or prototyped; verify final motor |
 | FITEC FS5106B servo | Alternative motor | Considered |
 | Raspberry Pi camera | Camera based scoring | Selected approach; integration pending verification |
-| APDS-9960 sensor | Alternative proximity sensing | Considered |
-| SparkFun proximity sensor | Alternative basket detection | Considered |
 | Rack and pinion | Convert rotation to linear movement | In development |
 | Sliding rail and carriage | Guide horizontal hoop movement | In development |
 | 3D printed hoop | Basketball target | Designed |
 | Laser cut backboard and supports | Support hoop assembly | Designed |
 | 3 mm sheet material | Arcade enclosure | Design specification |
 | Miniature basketballs | Gameplay | #TODO |
-| External servo power supply | Power actuation system | #TODO |
-| Fasteners, wiring, and mounting hardware | Assembly | #TODO |
 | Score display and game controls | Player interface | #TODO |
 
 **#TODO:** Add quantities, final product links, material types, power ratings, and total project cost.
