@@ -13,6 +13,6 @@ for [Interactive Device Design](https://github.com/FAR-Lab/Developing-and-Design
 
 [Lab 6. Little Interactions Everywhere](Lab%206/)
 
-Final Project
+[Final Project](Final%20Project/)
 
 
