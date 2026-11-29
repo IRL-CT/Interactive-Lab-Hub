@@ -1,0 +1,145 @@
+"""Raspberry Jam audio engine: a virtual record deck.
+
+The whole track sits in memory as a numpy array. A playhead moves through it at
+`rate` samples per output sample, so we can play at any speed, stop, or go
+backwards (scratching). Speed and pitch change together, like real vinyl.
+
+    rate = tempo * platter
+      tempo   - from the tempo knob (1.0 = original speed)
+      platter - how the record is moving: 1.0 = spinning normally,
+                0.0 = held still, negative = pulled backwards.
+                The copper ring (or the encoder in JOG mode) sets this.
+"""
+import numpy as np
+import sounddevice as sd
+import soundfile as sf
+
+QUIET_BELOW = 0.1  # |rate| below this fades the sound out, so a held record is silent
+
+
+class Deck:
+    def __init__(self, device=None, blocksize=256):
+        self.device = device
+        self.blocksize = blocksize
+        self.track = None
+        self.samplerate = None
+        self.pos = 0.0
+        self.playing = False
+        self.finished = False   # set when the playhead runs off the end
+        self.tempo = 1.0
+        self.platter = 1.0
+        self.volume = 0.8
+        self._rate = 0.0        # rate at the end of the last block (for smooth ramps)
+        self._vol = 0.0
+        self._stream = None
+
+    # ---- loading ---------------------------------------------------------
+    def load_file(self, path):
+        data, sr = sf.read(path, dtype="float32", always_2d=True)
+        self.load(data, sr)
+
+    def load(self, data, samplerate):
+        data = np.asarray(data, dtype=np.float32)
+        if data.ndim == 1:
+            data = data[:, None]
+        if data.shape[1] == 1:
+            data = np.repeat(data, 2, axis=1)  # mono -> stereo
+        data = data[:, :2]
+        if samplerate != self.samplerate:
+            self._open_stream(samplerate)
+        self.track = data
+        self.pos = 0.0
+        self.finished = False
+
+    def _open_stream(self, samplerate):
+        self.close()
+        self.samplerate = samplerate
+        self._stream = sd.OutputStream(
+            samplerate=samplerate, channels=2, dtype="float32",
+            blocksize=self.blocksize, latency="low",
+            device=self.device, callback=self._callback,
+        )
+        self._stream.start()
+
+    def close(self):
+        if self._stream is not None:
+            self._stream.stop()
+            self._stream.close()
+            self._stream = None
+
+    # ---- controls ----------------------------------------------------------
+    def play(self):
+        if self.finished:
+            self.pos, self.finished = 0.0, False
+        self.playing = True
+
+    def stop(self):
+        self.playing = False
+
+    def seconds(self):
+        return self.pos / self.samplerate if self.samplerate else 0.0
+
+    def length(self):
+        return len(self.track) / self.samplerate if self.track is not None else 0.0
+
+    # ---- audio thread ----------------------------------------------------
+    def _callback(self, outdata, frames, time_info, status):
+        track = self.track
+        if track is None:
+            outdata.fill(0)
+            return
+        n = len(track)
+        target = self.tempo * self.platter if self.playing else 0.0
+
+        # Ramp the rate across the block so speed changes don't click.
+        steps = np.linspace(self._rate, target, frames + 1)[1:]
+        self._rate = target
+        positions = self.pos + np.cumsum(steps)
+
+        if positions[-1] >= n - 1:
+            self.finished, self.playing = True, False
+        positions = np.clip(positions, 0, n - 1.001)
+        self.pos = float(positions[-1])
+
+        # Linear interpolation between neighbouring samples.
+        i0 = positions.astype(np.int64)
+        frac = (positions - i0).astype(np.float32)[:, None]
+        out = track[i0] * (1 - frac) + track[i0 + 1] * frac
+
+        motion = np.minimum(1.0, np.abs(steps) / QUIET_BELOW).astype(np.float32)
+        vols = np.linspace(self._vol, self.volume, frames, dtype=np.float32)
+        self._vol = self.volume
+        outdata[:] = out * (motion * vols)[:, None]
+
+
+def demo_track(samplerate=44100, bpm=120, bars=16):
+    """A simple synthetic beat (kick, hi-hat, bassline) for testing without music files."""
+    beat = 60 / bpm
+    n = int(samplerate * beat * 4 * bars)
+    t = np.arange(n) / samplerate
+    out = np.zeros(n, dtype=np.float32)
+    rng = np.random.default_rng(0)
+
+    kick_len = int(0.25 * samplerate)
+    kt = np.arange(kick_len) / samplerate
+    kick = np.sin(2 * np.pi * (50 * kt + 100 * (1 - np.exp(-kt * 30)) / 30)) * np.exp(-kt * 12)
+    hat_len = int(0.04 * samplerate)
+    hat = rng.uniform(-1, 1, hat_len) * np.exp(-np.arange(hat_len) / samplerate * 120)
+
+    notes = [55.0, 55.0, 65.41, 73.42, 55.0, 82.41, 73.42, 65.41]  # A1 A1 C2 D2 A1 E2 D2 C2
+    total_beats = 4 * bars
+    for b in range(total_beats):
+        start = int(b * beat * samplerate)
+        seg = out[start:start + kick_len]
+        seg += 0.8 * kick[:len(seg)]
+        off = int((b + 0.5) * beat * samplerate)
+        seg = out[off:off + hat_len]
+        seg += 0.25 * hat[:len(seg)]
+        for half in (0, 1):
+            s = int((b + half / 2) * beat * samplerate)
+            e = min(n, int((b + half / 2 + 0.45) * beat * samplerate))
+            f = notes[(2 * b + half) % len(notes)]
+            tt = t[s:e] - t[s]
+            out[s:e] += 0.3 * np.sign(np.sin(2 * np.pi * f * tt)) * np.exp(-tt * 6)
+    out /= np.max(np.abs(out)) * 1.1
+    return out, samplerate

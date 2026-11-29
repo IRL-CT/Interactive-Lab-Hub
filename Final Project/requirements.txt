@@ -1,0 +1,9 @@
+adafruit-blinka
+adafruit-circuitpython-seesaw
+adafruit-circuitpython-ssd1306
+adafruit-circuitpython-mpr121
+sparkfun-qwiic-button
+numpy
+pillow
+sounddevice
+soundfile
