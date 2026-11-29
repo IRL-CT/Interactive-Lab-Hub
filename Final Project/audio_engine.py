@@ -22,7 +22,8 @@ class Deck:
         self.device = device
         self.blocksize = blocksize
         self.track = None
-        self.samplerate = None
+        self.samplerate = None  # the track's sample rate
+        self._step = 1.0        # track samples per speaker sample at normal speed
         self.pos = 0.0
         self.playing = False
         self.finished = False   # set when the playhead runs off the end
@@ -31,7 +32,24 @@ class Deck:
         self.volume = 0.8
         self._rate = 0.0        # rate at the end of the last block (for smooth ramps)
         self._vol = 0.0
-        self._stream = None
+        self.out_rate = self._pick_rate()
+        self._stream = sd.OutputStream(
+            samplerate=self.out_rate, channels=2, dtype="float32",
+            blocksize=self.blocksize, latency="low",
+            device=self.device, callback=self._callback,
+        )
+        self._stream.start()
+
+    def _pick_rate(self):
+        """Find a sample rate the speaker accepts (USB speakers often only do 48000)."""
+        default = int(sd.query_devices(self.device, "output")["default_samplerate"])
+        for rate in (default, 48000, 44100):
+            try:
+                sd.check_output_settings(device=self.device, samplerate=rate, channels=2, dtype="float32")
+                return rate
+            except Exception:
+                pass
+        raise RuntimeError("The audio output doesn't accept 44100 or 48000 Hz stereo.")
 
     # ---- loading ---------------------------------------------------------
     def load_file(self, path):
@@ -45,21 +63,12 @@ class Deck:
         if data.shape[1] == 1:
             data = np.repeat(data, 2, axis=1)  # mono -> stereo
         data = data[:, :2]
-        if samplerate != self.samplerate:
-            self._open_stream(samplerate)
-        self.track = data
+        self.track = None  # silence the audio thread while swapping
+        self.samplerate = samplerate
+        self._step = samplerate / self.out_rate
         self.pos = 0.0
         self.finished = False
-
-    def _open_stream(self, samplerate):
-        self.close()
-        self.samplerate = samplerate
-        self._stream = sd.OutputStream(
-            samplerate=samplerate, channels=2, dtype="float32",
-            blocksize=self.blocksize, latency="low",
-            device=self.device, callback=self._callback,
-        )
-        self._stream.start()
+        self.track = data
 
     def close(self):
         if self._stream is not None:
@@ -92,9 +101,9 @@ class Deck:
         target = self.tempo * self.platter if self.playing else 0.0
 
         # Ramp the rate across the block so speed changes don't click.
-        steps = np.linspace(self._rate, target, frames + 1)[1:]
+        rates = np.linspace(self._rate, target, frames + 1)[1:]
         self._rate = target
-        positions = self.pos + np.cumsum(steps)
+        positions = self.pos + np.cumsum(rates * self._step)
 
         if positions[-1] >= n - 1:
             self.finished, self.playing = True, False
@@ -106,7 +115,7 @@ class Deck:
         frac = (positions - i0).astype(np.float32)[:, None]
         out = track[i0] * (1 - frac) + track[i0 + 1] * frac
 
-        motion = np.minimum(1.0, np.abs(steps) / QUIET_BELOW).astype(np.float32)
+        motion = np.minimum(1.0, np.abs(rates) / QUIET_BELOW).astype(np.float32)
         vols = np.linspace(self._vol, self.volume, frames, dtype=np.float32)
         self._vol = self.volume
         outdata[:] = out * (motion * vols)[:, None]
