@@ -2,6 +2,8 @@
 
 Chain: PiTFT Qwiic port -> red button -> green button -> encoder -> NeoSlider -> OLED
 """
+import time
+
 import board
 import qwiic_button
 import adafruit_ssd1306
@@ -35,6 +37,17 @@ def scan(i2c):
         i2c.unlock()
 
 
+def _seesaw(i2c, addr, tries=3):
+    """Connect to a seesaw board (encoder, NeoSlider), retrying if it answers garbage at startup."""
+    for attempt in range(tries):
+        try:
+            return seesaw.Seesaw(i2c, addr=addr)
+        except RuntimeError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(0.2)
+
+
 class Button:
     """SparkFun Qwiic button with press-edge detection and an LED."""
 
@@ -66,7 +79,7 @@ class Encoder:
     """Adafruit I2C rotary encoder. Clockwise counts up."""
 
     def __init__(self, i2c, addr=ADDR["encoder"]):
-        ss = seesaw.Seesaw(i2c, addr=addr)
+        ss = _seesaw(i2c, addr)
         ss.pin_mode(24, ss.INPUT_PULLUP)
         self._btn = digitalio.DigitalIO(ss, 24)
         self._enc = rotaryio.IncrementalEncoder(ss)
@@ -97,7 +110,7 @@ class Slider:
     """Adafruit NeoSlider. value() is 0.0-1.0, flipped so our 'volume up' end is 1.0."""
 
     def __init__(self, i2c, addr=ADDR["slider"]):
-        ss = seesaw.Seesaw(i2c, addr)
+        ss = _seesaw(i2c, addr)
         self._pot = AnalogInput(ss, 18)
         self._px = neopixel.NeoPixel(ss, 14, 4, brightness=0.3, auto_write=False)
         self._lit = None
