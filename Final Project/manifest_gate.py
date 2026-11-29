@@ -4,8 +4,8 @@ from adafruit_servokit import ServoKit
 kit = ServoKit(channels=16)
 servo = kit.servo[2]
 
-CLOSED_ANGLE = 60
-OPEN_ANGLE = 90
+CLOSED_ANGLE = 80
+OPEN_ANGLE = 0
 MANIFEST_TIME = 10
 DROP_TIME = 2
 

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANIFEST</title>
+
+    <style>
+        :root {
+            --accent: #d8bd85;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(
+                ellipse at center,
+                #282039 0%,
+                #100e18 70%
+            );
+            color: #f4efe6;
+            font-family: Georgia, serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        main {
+            width: min(900px, 90vw);
+            padding: 40px;
+        }
+
+        .brand {
+            font-size: 18px;
+            letter-spacing: 12px;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .category {
+            min-height: 30px;
+            font-size: 14px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .orb {
+            width: 200px;
+            height: 200px;
+            margin: 35px auto;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            font-size: 60px;
+            box-shadow: 0 0 50px
+                color-mix(in srgb, var(--accent) 20%, transparent);
+            transition: all 0.8s ease;
+        }
+
+        .orb.active {
+            animation: breathe 2.5s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: normal;
+            line-height: 1.35;
+            margin: 25px 0;
+        }
+
+        #subtitle {
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+            color: #b8b0c3;
+        }
+
+        #action-box {
+            display: none;
+            margin: 35px auto 0;
+            padding: 24px;
+            max-width: 600px;
+            border-top: 1px solid var(--accent);
+        }
+
+        .label {
+            color: var(--accent);
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+
+        #action {
+            font-size: 22px;
+            line-height: 1.6;
+        }
+
+        #status {
+            position: fixed;
+            bottom: 25px;
+            left: 0;
+            width: 100%;
+            font: 11px Arial, sans-serif;
+            letter-spacing: 3px;
+            color: #8c8599;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="brand">MANIFEST</div>
+        <div class="category" id="category"></div>
+
+        <div class="orb" id="orb">✧</div>
+
+        <h1 id="headline">Set your intention.</h1>
+
+        <p id="subtitle">
+            Choose a token and place it into the device.
+        </p>
+
+        <div id="action-box">
+            <div class="label">YOUR NEXT STEP</div>
+            <p id="action"></p>
+        </div>
+    </main>
+
+    <div id="status">CONNECTING TO DEVICE</div>
+
+    <script>
+        const colors = {
+            RED: "#e78c99",
+            YELLOW: "#e5c477",
+            BLUE: "#93cce8",
+            PURPLE: "#b79be8"
+        };
+
+        const symbols = {
+            RED: "♡",
+            YELLOW: "✦",
+            BLUE: "☾",
+            PURPLE: "✧"
+        };
+
+        const get = id => document.getElementById(id);
+
+        function render(s) {
+            document.documentElement.style.setProperty(
+                "--accent",
+                colors[s.color] || "#d8bd85"
+            );
+
+            get("category").textContent = s.category;
+            get("orb").textContent = symbols[s.color] || "✧";
+            get("orb").classList.remove("active");
+            get("action-box").style.display = "none";
+
+            switch (s.phase) {
+                case "idle":
+                    get("headline").textContent =
+                        "Set your intention.";
+                    get("subtitle").textContent =
+                        "Choose a token and place it into the device.";
+                    break;
+
+                case "manifesting":
+                    get("orb").textContent = s.remaining;
+                    get("orb").classList.add("active");
+                    get("headline").textContent =
+                        "Focus on your intention.";
+                    get("subtitle").textContent =
+                        "Take a breath. Give yourself this moment.";
+                    break;
+
+                case "releasing":
+                    get("headline").textContent =
+                        "Let it go.";
+                    get("subtitle").textContent =
+                        "Release your intention into the world.";
+                    break;
+
+                case "generating":
+                    get("orb").classList.add("active");
+                    get("headline").textContent =
+                        "Your message is taking shape.";
+                    get("subtitle").textContent =
+                        "Preparing your personal reflection.";
+                    break;
+
+                case "result":
+                    get("headline").textContent =
+                        s.affirmation;
+                    get("subtitle").textContent =
+                        s.source === "fallback"
+                        ? "A prepared reflection for you"
+                        : "Your personal AI-generated affirmation";
+                    get("action").textContent = s.action;
+                    get("action-box").style.display = "block";
+                    break;
+
+                case "waiting_release":
+                    get("headline").textContent =
+                        "One intention at a time.";
+                    get("subtitle").textContent =
+                        "Waiting for the device to reset.";
+                    break;
+
+                case "error":
+                    get("headline").textContent =
+                        "Let's try again.";
+                    get("subtitle").textContent = s.message;
+                    break;
+            }
+
+            get("status").textContent = "DEVICE CONNECTED";
+        }
+
+        async function poll() {
+            try {
+                const response = await fetch("/api/state", {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Connection failed");
+                }
+
+                render(await response.json());
+            } catch (error) {
+                get("status").textContent =
+                    "DEVICE DISCONNECTED";
+            }
+
+            setTimeout(poll, 200);
+        }
+
+        poll();
+    </script>
+</body>
+</html>

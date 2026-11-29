@@ -14,10 +14,10 @@ sensor.enable_proximity = True
 
 # Calibrated RGB ratios
 COLORS = {
-    "RED": (0.748, 0.093, 0.159),
-    "YELLOW": (0.538, 0.273, 0.189),
-    "BLUE": (0.310, 0.355, 0.335),
-    "PURPLE": (0.466, 0.188, 0.346)
+    "RED":    (0.634, 0.181, 0.185),
+    "YELLOW": (0.471, 0.321, 0.208),
+    "BLUE":   (0.324, 0.356, 0.320),
+    "PURPLE": (0.439, 0.255, 0.306),
 }
 
 CATEGORIES = {
