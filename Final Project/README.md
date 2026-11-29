@@ -9,6 +9,8 @@ Members: [Neeha Ravula](https://github.com/neeharavula/Interactive-Lab-Hub/tree/
 ---
 
 ## Table of Contents
+- [Quick Start (for the team)](#quick-start-for-the-team)
+
 1. [Concept](#1-concept)
 2. [Timeline & Parts](#2-timeline-and-parts)
 3. [Design](#3-design)
@@ -17,6 +19,63 @@ Members: [Neeha Ravula](https://github.com/neeharavula/Interactive-Lab-Hub/tree/
 6. [Final Demo](#6-final-demo)
 7. [Reflections](#7-reflections)
 8. [Team Contributions](#8-team-contributions)
+
+---
+
+## Quick Start (for the team)
+
+_Status as of Nov 29:_ the deck runs end to end on the Pi with the **demo beat**: buttons, tempo, volume, scratching (with the encoder as a stand-in for the ring), BPM on the OLED, and waveform/track info on the PiTFT. **Not built yet:** copper ring, center stop pad, effect pads (all on the MPR121), real music, the cardboard deck.
+
+### Run it
+SSH into the Pi, then:
+```bash
+cd ~/Interactive-Lab-Hub/"Final Project"
+git pull
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt     # only needed when requirements.txt changes
+sudo systemctl stop piscreen.service           # frees the PiTFT (the class info screen)
+python3 hw_test.py                             # every part should say OK (mpr121 MISSING until it's plugged in)
+python3 main.py --device USB                   # Ctrl+C to quit
+```
+
+### Controls
+| Control | What it does |
+| :--- | :--- |
+| Green button | Play / resume |
+| Red button | Stop |
+| NeoSlider | Volume (LEDs show the level) |
+| Encoder turn (**TEMPO** mode) | Tempo ±1% per click; OLED shows BPM |
+| Encoder press | Switch between **TEMPO** and **JOG** |
+| Encoder turn (**JOG** mode) | Acts like a hand on the record: fast turns scratch, counterclockwise plays backwards, pausing holds the record still |
+
+The OLED's second line and the PiTFT's bottom-right corner show the current mode.
+
+### Where your part plugs in
+- **Copper ring (Gaurav):** plug the MPR121 into the end of the Qwiic chain (address `0x5A`). `hw_test.py` already prints which pads are touched. Your code should turn finger movement into one number and set **`deck.platter`**:
+  - `1.0` = record spinning normally (no finger)
+  - `0.0` = finger holding the record still (silent)
+  - `> 1` faster forward, `< 0` backwards; e.g. `-2.0` = backwards at double speed
+
+  JOG mode in [`main.py`](main.py) does exactly this with the encoder (look for `deck.platter`), so the ring can replace that block. The audio engine needs no changes.
+- **PiTFT (Nishant):** everything on the screen is drawn in `_draw()` in [`display.py`](display.py) (layout sketch at the top of the file; colors and sizes are constants at the top). It runs in its own thread at 12 fps. Track info comes from `tracks/tracks.json`.
+- **Music:** put `.mp3`/`.wav` files in [`tracks/`](tracks/) (they play in filename order, so prefix `01_`, `02_`…) and add their BPM and key to `tracks/tracks.json`:
+  ```json
+  {"01_funky.mp3": {"bpm": 98, "key": "A minor"}}
+  ```
+
+### Hardware setup (already done on our Pi)
+- **Qwiic chain:** PiTFT Qwiic port → red button (`0x6E`) → green button (`0x6F`) → encoder (`0x36`) → NeoSlider (`0x30`) → OLED (`0x3C`). ⚠️ The connector next to the Pi's USB ports labelled **FAN** looks like a Qwiic port but isn't: don't plug Qwiic cables into it.
+- **USB speaker:** its own volume is set to 50% (`amixer -c 2 sset PCM 50%` then `sudo alsactl store`); the NeoSlider controls volume below that.
+
+### Troubleshooting
+| Problem | Fix |
+| :--- | :--- |
+| No sound | Check the speaker volume isn't 0%: `amixer -c 2`. If the card number changed, `aplay -l` shows it. Test with `speaker-test -D plughw:2,0 -c 2 -t sine -l 1`. |
+| `No audio output matching 'USB'` | Run `python3 main.py --list-devices` and use part of the speaker's name. |
+| `Seesaw hardware ID returned 0xff` | Startup glitch on the slider/encoder; run again. If it keeps happening, check the Qwiic cables. |
+| PiTFT flickers or shows the IP screen | `sudo systemctl stop piscreen.service` |
+| `ModuleNotFoundError` | Activate `.venv` first, then `python3 -m pip install -r requirements.txt` |
+| Need to run without the PiTFT | `python3 main.py --device USB --no-screen` |
 
 ---
 
@@ -101,7 +160,8 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 ### Software & Code
 | File | Description |
 | :--- | :--- |
-| [`main.py`](main.py) | Runs the deck: connects the buttons, encoder, NeoSlider, and OLED to the audio engine |
+| [`main.py`](main.py) | Runs the deck: connects the buttons, encoder, NeoSlider, OLED, and PiTFT to the audio engine |
+| [`display.py`](display.py) | PiTFT screen: current track, scrolling waveform, and the next track's BPM/key |
 | [`audio_engine.py`](audio_engine.py) | Virtual record deck: variable-speed, reverse (scratch), and stop playback, plus a built-in demo beat |
 | [`hardware.py`](hardware.py) | I2C addresses and wrappers for each Qwiic part |
 | [`hw_test.py`](hw_test.py) | Checks every part on the I2C bus and shows live readings |
