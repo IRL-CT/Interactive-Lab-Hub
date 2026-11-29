@@ -12,6 +12,10 @@ Controls (until the copper ring is built):
                   JOG mode:   acts like your hand on the record (scratch)
   encoder press   switch between TEMPO and JOG
 
+PiTFT shows the current track, a scrolling waveform, and the next track's BPM/key.
+Stop the class info screen first: sudo systemctl stop piscreen.service
+(--no-screen runs without the PiTFT.)
+
 Music: put .wav/.flac/.mp3 files in tracks/. Optional tracks/tracks.json:
   {"song.wav": {"bpm": 124, "key": "8A"}}
 With no files, a built-in 120 BPM demo beat plays.
@@ -62,6 +66,7 @@ def main():
     ap.add_argument("--device", help="part of the audio output's name, e.g. USB")
     ap.add_argument("--list-devices", action="store_true")
     ap.add_argument("--oled-height", type=int, default=32)
+    ap.add_argument("--no-screen", action="store_true", help="don't use the PiTFT")
     args = ap.parse_args()
     if args.list_devices:
         print(sd.query_devices())
@@ -73,6 +78,10 @@ def main():
     oled = hw.Oled(i2c, height=args.oled_height)
 
     deck = Deck(device=find_device(args.device))
+    screen = None
+    if not args.no_screen:
+        from display import Screen
+        screen = Screen(deck)
     playlist = load_playlist()
     index = 0
 
@@ -80,15 +89,22 @@ def main():
         if playlist:
             t = playlist[i % len(playlist)]
             deck.load_file(t["path"])
-            return t
-        data, sr = demo_track()
-        deck.load(data, sr)
-        return {"name": "demo beat", "bpm": 120}
+            nxt = playlist[(i + 1) % len(playlist)] if len(playlist) > 1 else None
+        else:
+            data, sr = demo_track()
+            deck.load(data, sr)
+            t, nxt = {"name": "demo beat", "bpm": 120}, None
+        if screen:
+            screen.set_track(t, nxt, deck.track, deck.samplerate)
+        return t
 
     track = load(index)
     print(f"Loaded: {track['name']}  ({len(playlist) or 'no'} tracks in tracks/)")
 
     mode = "TEMPO"
+    if screen:
+        screen.set_mode(mode)
+        screen.start()
     jog = deque()          # (time, clicks) from recent encoder turns
     last_jog = 0.0
     last_oled = 0.0
@@ -103,6 +119,8 @@ def main():
                 deck.stop()
             if enc.was_pressed():
                 mode = "JOG" if mode == "TEMPO" else "TEMPO"
+                if screen:
+                    screen.set_mode(mode)
                 deck.platter = 1.0
                 jog.clear()
 
@@ -147,6 +165,8 @@ def main():
     except KeyboardInterrupt:
         print()
     finally:
+        if screen:
+            screen.stop()
         deck.close()
         play_btn.led(False)
         stop_btn.led(False)

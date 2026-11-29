@@ -2,6 +2,7 @@ adafruit-blinka
 adafruit-circuitpython-seesaw
 adafruit-circuitpython-ssd1306
 adafruit-circuitpython-mpr121
+adafruit-circuitpython-rgb-display
 sparkfun-qwiic-button
 numpy
 pillow
