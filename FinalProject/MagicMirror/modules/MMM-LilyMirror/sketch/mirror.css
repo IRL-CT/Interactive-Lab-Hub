@@ -1,0 +1,22 @@
+/* Mirror-only additions (style.css is the p5 editor's file, kept as-is). */
+
+/* Cormorant Garamond (SIL Open Font License), bundled for offline use */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400;
+  src: url("fonts/CormorantGaramond-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400;
+  src: url("fonts/CormorantGaramond-italic.woff2") format("woff2");
+}
+
+html, body {
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+}
