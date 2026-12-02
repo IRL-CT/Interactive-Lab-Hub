@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context={window:{}};vm.runInNewContext(fs.readFileSync('frontend/calibration-flow.js','utf8'),context);
+let time=0;const sent=[];
+const flow=context.window.createCalibrationFlow({steps:[{id:'neutral',prepareMs:100},{id:'red',prepareMs:200}],send:x=>sent.push(x),onChange(){},now:()=>time});
+flow.update({steps:[],online:true});flow.start();flow.tick();assert.equal(sent.length,0);
+time=100;flow.tick();assert.equal(sent[0].step,'neutral');assert.equal(flow.getState().status,'sampling');
+flow.notice({ok:true});assert.equal(flow.getState().status,'sampling');
+flow.update({steps:['neutral'],online:true});assert.equal(flow.getState().step,'red');
+flow.pause();time=10000;flow.tick();assert.equal(sent.length,1);
+flow.start();time+=200;flow.tick();assert.equal(sent[1].step,'red');
+flow.notice({ok:false,message:'Too dark'});assert.equal(flow.getState().status,'error');
+flow.start();time+=200;flow.tick();flow.update({steps:['neutral','red'],online:true});assert.equal(flow.getState().status,'done');
+flow.update({steps:[],online:true});assert.equal(flow.getState().status,'idle');
+flow.start();flow.update({steps:[],online:false});assert.equal(flow.getState().status,'paused');
+flow.update({steps:[],online:true});flow.start();time+=100;flow.tick();time+=5001;flow.tick();assert.equal(flow.getState().status,'paused');
+flow.update({steps:[],online:true,started:true});flow.start();assert.equal(flow.getState().running,false);
+console.log('Automatic calibration PASS: timed sampling, server-only success, pause/retry/reset/disconnect/timeout');

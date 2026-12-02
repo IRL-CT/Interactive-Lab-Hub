@@ -1,0 +1,89 @@
+"""Escape Together: read a Qwiic joystick and APDS-9960; stream on port 8765."""
+import asyncio
+import json
+import time
+
+
+class Reader:
+    def __init__(self, joystick, color, clock=time.monotonic):
+        self.joystick, self.color, self.clock = joystick, color, clock
+        self.seq, self.rgba, self.color_time = 0, None, None
+
+    def read(self):
+        self.seq += 1
+        errors, joystick = {}, None
+        try:
+            x = self.joystick.get_horizontal()
+            y = self.joystick.get_vertical()
+            pressed = self.joystick.get_button() == 0
+            if not (0 <= x <= 1023 and 0 <= y <= 1023):
+                raise ValueError("Joystick reading outside 0..1023")
+            joystick = {"x": x, "y": y, "pressed": pressed}
+        except (OSError, RuntimeError, ValueError) as exc:
+            errors["joystick"] = str(exc)
+        try:
+            if self.color.color_data_ready:
+                values = tuple(self.color.color_data)
+                if len(values) != 4 or any(not 0 <= v <= 65535 for v in values):
+                    raise ValueError("Invalid RGBC sample")
+                self.rgba, self.color_time = values, self.clock()
+        except (OSError, RuntimeError, ValueError) as exc:
+            self.rgba, self.color_time = None, None
+            errors["color"] = str(exc)
+        age = None if self.color_time is None else max(0, self.clock() - self.color_time)
+        return {
+            "type": "hardware_input", "seq": self.seq,
+            "joystick": joystick, "joystickValid": joystick is not None,
+            "colorRaw": dict(zip(("r", "g", "b", "clear"), self.rgba)) if self.rgba else None,
+            "sensorValid": age is not None and age < 0.5,
+            "colorAgeMs": round(age * 1000) if age is not None else None,
+            "errors": errors,
+        }
+
+
+async def main():
+    import board
+    import qwiic_joystick
+    from adafruit_apds9960.apds9960 import APDS9960
+    from websockets.asyncio.server import serve
+    from websockets.exceptions import ConnectionClosed
+
+    joystick = qwiic_joystick.QwiicJoystick(address=0x20)
+    if not joystick.is_connected():
+        raise RuntimeError("Joystick not found at 0x20. Check i2cdetect -y 1.")
+    joystick.begin()
+    color = APDS9960(board.I2C())
+    color.color_integration_time = 10
+    color.enable_color = True
+    reader = Reader(joystick, color)
+    latest = None
+
+    async def stream(websocket):
+        print("Client connected", flush=True)
+        try:
+            while True:
+                if latest is not None:
+                    await websocket.send(json.dumps(latest, allow_nan=False))
+                await asyncio.sleep(0.05)
+        except ConnectionClosed:
+            print("Client disconnected", flush=True)
+
+    # A single loop reads hardware, regardless of the number of viewers.
+    async with serve(stream, "0.0.0.0", 8765, max_size=4096):
+        print("Sensor server ready on port 8765. Ctrl+C to stop.", flush=True)
+        last_log = 0.0
+        while True:
+            latest = reader.read()
+            if time.monotonic() - last_log >= 1:
+                print(json.dumps(latest), flush=True)
+                last_log = time.monotonic()
+            await asyncio.sleep(0.05)
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("Sensor server stopped.")
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise SystemExit(f"Cannot run sensor server: {exc}") from exc

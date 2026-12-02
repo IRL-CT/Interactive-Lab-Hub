@@ -1,0 +1,4 @@
+websockets>=13,<17
+Adafruit-Blinka
+adafruit-circuitpython-apds9960
+sparkfun-qwiic-joystick

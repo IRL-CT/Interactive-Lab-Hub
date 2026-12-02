@@ -1,3 +1,9 @@
+# Current playable game
+
+The version-controlled browser game and one-time Pi setup are in **[escape-together/](escape-together/)**. After setup, players open **http://10.56.129.216:8080**, choose A or B and play without terminal windows. Git updates are checked in the background between games. Challenge 2 is connected; camera and voice integration remain in progress.
+
+---
+
 # Escape Together — Final Project
 
 A two-player cooperative puzzle game with a browser-based virtual environment and physical inputs. This folder currently archives the hardware input proof of concept, rather than the finished game.

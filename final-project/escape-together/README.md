@@ -1,0 +1,122 @@
+# Escape Together — browser entry and automatic Pi startup
+
+The current playable integration is **Challenge 2: color scanning and joystick navigation**.
+Camera and voice challenges are still pending integration; their mock views are preserved.
+
+## Players
+
+After the one-time controller installation, power on both Pi devices and open:
+
+**http://10.56.129.216:8080**
+
+Choose Player A on one screen and Player B on the other. The website automatically
+connects to the game server and controllers. No SSH or terminal windows are needed to play.
+Existing calibration is retained; the setup page guides new calibration when needed.
+
+## One-time installation from the Mac
+
+Both Pi devices must already be on the dorm Wi-Fi, with SSH and I2C enabled.
+The defaults are A `10.56.129.216` and B `10.56.130.50`, user `pi` on both.
+Run once in Mac Terminal; enter the two Pi passwords and sudo password if prompted:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SinaL0123/Interactive-Lab-Hub/Fall2026/final-project/escape-together/deploy/setup_pair.sh | bash
+```
+
+The installer checks out this repository into each Pi's managed application folder,
+installs Python dependencies, imports existing calibration, stops only known old manual
+sensor/game processes, and installs persistent systemd user services. `loginctl enable-linger`
+starts those services at boot even without SSH login. Existing project plans, hardware
+proof-of-concept files and old working folders are retained.
+
+After setup reports success, all SSH windows may be closed. The single browser URL is
+the entry point. This is a LAN website hosted on Pi A, not GitHub Pages or a public cloud
+backend. Campus Wi-Fi must allow the devices to reach each other. If DHCP changes either
+Pi's IP, rerun setup_pair.sh with its new A/B IP arguments; this is not a fixed public domain.
+
+## Git updates
+
+Source lives on branch `Fall2026`, in `final-project/escape-together/`. The background
+updater checks Git every 60 seconds. It never overwrites local tracked source edits and
+only fast-forwards. Invalid Python syntax is rejected before activation. Dependency-file
+changes are installed automatically. Source changes are applied when no one is in setup
+and no game is running, or after the game reports completion. Active games and active
+calibration defer updates; no ZIP download or scp is needed for subsequent releases.
+The A updater obtains a local maintenance lock before activation. Automatic browser
+reconnect uses stable role links stored outside Git. Pi B checks A's idle state before
+updating its own controller process.
+
+Runtime calibration and player keys live in `~/.local/share/escape-together/state/`,
+separately from source. They are never committed or replaced by a Git update. Actual
+live game progress remains in the running game server; an intentional Restart starts a
+new game, while in-game recalibration preserves the current checkpoint and position.
+
+## Developer checks
+
+```bash
+python -m unittest discover -s tests -p 'live*.py' -v
+node tests/live-ui.cjs
+node tests/calibration-flow.test.cjs
+bash -n deploy/install.sh
+bash -n deploy/setup_pair.sh
+```
+
+The tests use simulated devices and exercise real local HTTP/WebSocket connections,
+role joins, maintenance protection, game behavior, and a real temporary Git remote for
+automatic update validation. Service installation, boot behavior, physical hardware and
+visual rendering still require checking on the actual Pi devices.
+
+Service diagnostics (developer use only):
+
+```bash
+systemctl --user status escape-sensor escape-game escape-update.timer
+journalctl --user -u escape-sensor -u escape-game -u escape-update -n 50 --no-pager
+```
+
+See [LIVE_SETUP.md](LIVE_SETUP.md) for gameplay and calibration details. Prior build notes:
+
+---
+
+# Escape Together — real Challenge 2, version 4
+
+Version 4 adds two scan/steer rounds, in-game recalibration that preserves progress,
+and an explicit per-player manual color confirmation fallback.
+
+Version 3 introduced separate setup / challenge / success screens. Begin calibration
+once, follow the timed prompts and hold each item or joystick position while it samples.
+Only server-confirmed captures receive checkmarks. During color search the map is small;
+after a shared unlock it expands and shows the player's steering direction. Completion
+arrives from the server and opens a dedicated congratulations screen.
+
+**Live two-Pi connection:** see `LIVE_SETUP.md`. Keep both sensor servers running,
+then run `bash start_game.sh` on Pi A and open the two printed player links.
+This connects Challenge 2 only; the original mock documentation follows below.
+
+Open `frontend/index.html?mock=1&player=A` (or `player=B`) in a browser. Select **Challenge 3 · Voice** and `DESCRIBE_AND_DECODE`, then click **Apply snapshot**. The two mock windows are independent: no recording, audio transfer or multiplayer network exists.
+
+## Test the two rounds in one mock window
+
+Round 1: A is decoder; B is speaker. A sees the chart and three slots, B sees three picture icons and a left-facing bird. The mock-only **Simulate partner recording** button makes a recording available to the decoder. In the speaker view, use the simulated radio actions; preview before sending. Toggle **Simulate failed send** to try failure and retry. No microphone is accessed.
+
+Use left/right arrow keys to move focus. On a lock slot, press up/down once and release to select the next/previous symbol; first up selects circle and first down selects star. On command items, hold down for 0.8 s and release before the next input. The visual progress bar shows the hold. Mouse clicks are also available in mock mode; clicking a slot cycles upward. The symbol IDs are circle, diamond, triangle, square, star.
+
+For the provided mock first round, decode the speaker's left-reading picture paper; submit from the focused command after all slots are filled. Wrong submissions retain the slots. To test from the speaker side, **Simulate partner opening lock** supplies the other player's mock result. After the snapshot says the lock opened, click **Confirm next round** to deliver a mock round-change snapshot. Roles swap, inputs and mock audio reset. Repeat for the second lock. The simulation button is a test shortcut, not an actual partner or network. Selecting the round dropdown directly is also available for isolated UI tests but does not imply a previous lock was completed.
+
+To inspect the first two challenges, use the existing mock panel. The prior map playtest remains available via `?mock=1&player=A&playtest=1`. `backup/original-playable.html` is retained. Prior Phase 0/1/2 and Paper Maze Playtest folders are untouched.
+
+## Architecture
+
+- `level3-view.js`: role-filtered presentation, mock keyboard focus and hold feedback; no puzzle fixture or answer validation.
+- `joystick-menu.js`: focus, neutral rearm, axis dead zone/threshold and 800 ms hold logic; no hardware access.
+- `mock-puzzle.js`: local test rounds, role projections, mock audio, mock answer validation and round state. It is loaded only when `mock=1` and is not secure or authoritative.
+- `mock-provider.js` / `app.js`: existing snapshot flow with mock-only puzzle integration. In production, the UI accepts role-projected snapshots; actions are disabled until a real connection and input integration exist.
+- `index.html`: editable inline SVG picture and geometric lock assets; no real audio or camera code.
+- `map-geometry.json`: unchanged canonical `paper-maze-v1` geometry. Do not use old prototype coordinates for the server.
+
+Run `node tests/phase3.test.cjs`, `node tests/phase3-ui.test.cjs`, `node tests/playtest-ui.test.cjs`, `node tests/playtest.test.cjs`, `node tests/map.test.cjs`, `node tests/phase2.test.cjs`, `node tests/phase1.test.cjs`, `node tests/phase0.test.cjs`, and `node tests/backup.test.cjs`.
+
+Real microphone recording, upload, playback, physical controls, server role filtering, validation, cross-window synchronization and reconnect handling remain unimplemented. Browser visual/keyboard testing remains necessary. See `FRONTEND_BACKEND_HANDOFF.md` before connecting to Sina's backend.
+
+## Challenge 3 visual update
+
+Speaker and decoder presentation now use layered paper clue cards, a radio panel, illustrated decoding cards and independent lock dials. The editable SVG symbols, state provider, keyboard navigation and mock recording workflow remain separate. Symbol-change, hold, incorrect-answer and unlock feedback are visual only. This copy leaves the original Phase 3A folder intact.
