@@ -1,21 +1,11 @@
 # Observant Systems: Overnight Sensation
 
-**Team:**
-
 **Members:** Xiaowei David Zhang Chen (xz2229, davidzhanggg), Ziqiao Gao (zg375, zg375)
 
 **Project name:** AI Dream Machine
 
 <details>
-	<summary><strong>Instructions for Students (Click to Expand)</strong></summary>
-  
-	**Submission Cleanup Reminder:**
-	- This README.md contains extra instructional text for guidance.
-	- Before submitting, remove all instructional text and example prompts from this file.
-	- You may delete these sections or use the toggle/hide feature in VS Code to collapse them for a cleaner look.
-	- Your final submission should be neat, focused on your own work, and easy to read for grading.
-  
-	This helps ensure your README.md is clear, professional, and uniquely yours!
+	<summary><strong>Instructions (Click to Expand)</strong></summary>
 
 For lab this week, we focus on creating interactive systems that can detect and respond to events or stimuli in the environment of the Pi, like the Boat Detector we mentioned in lecture. 
 Your **observant device** could, for example, count items, find objects, recognize an event or continuously monitor a room.
@@ -23,6 +13,8 @@ Your **observant device** could, for example, count items, find objects, recogni
 This lab will help you think through the design of observant systems, particularly corner cases that the algorithms need to be aware of.
 
 **New this year: the AI runs on the Pi.** Your Pi 5 can run an object detector ([YOLO](https://docs.ultralytics.com/)) and a small language model ([Qwen](https://ollama.com/library/qwen3.5) through [Ollama](https://ollama.com)) completely offline. In Part 1 you get both running and connect them: YOLO *sees*, Qwen *reasons* about what was seen. These models are slow, but they have all night. In Part 2 you use them to design a **night-time interaction**: what you tell the device before bed, what it does while you sleep, and what it shows you when you wake up.
+
+Please check the instructions in [prep.md](prep.md) and complete them before lab. The installs in Part A take a while, so prep.md also tells you how to get a head start.
 
 </details>
 
@@ -32,8 +24,9 @@ Thanks to ChatGPT help us debug and implement our code!
 
 ## Overview
 
-**Part 1: the tools**
-
+<details>
+	<summary><strong>Part 1: The Tools (Click to Expand)</strong></summary>
+	
 A) [Set up your Pi for on-device AI](#part-a)
 
 B) [See: recognize people in real time with YOLO](#part-b)
@@ -44,7 +37,11 @@ D) [Reason: run Qwen on the Pi with Ollama](#part-d)
 
 E) [Connect: from YOLO readings to Qwen reasoning](#part-e)
 
-**Part 2: Overnight Sensation**
+</details>
+
+
+<details>
+	<summary><strong>Part 2: Overnight Sensation (Click to Expand)</strong></summary>
 
 F) [Read Part 2 and storyboard your night-time interaction](#part-f)
 
@@ -56,16 +53,9 @@ I) [Design the interaction when awake](#part-i)
 
 The tools from earlier versions of this lab (MobileNet, Teachable Machine, Moondream, audio analysis, classic OpenCV) live in the [legacy folder](legacy/README.md). They are optional, but any of them can be the sensor in your Part 2 system.
 
-
-## Prep for Part 1
-
-Please check the instructions in [prep.md](prep.md) and complete them before lab. The installs in Part A take a while, so prep.md also tells you how to get a head start.
+</details>
 
 ## The Report
-
-This readme.md page in your own repository should be edited to include the work you have done. You can delete everything but the headers and the sections between the \*\*\***stars**\*\*\*. Write the answers to the questions under the starred sentences. Include any material that explains what you did in this lab hub folder, and link it in the readme.
-
----
 
 # Part 1
 
@@ -367,10 +357,10 @@ Two house rules. Sample rather than stream: one look every 5 to 30 seconds is pl
 </details>
 
 ## Part F. 
-### Read Part 2 and storyboard your night-time interaction
-
 <details>
 	<summary><strong>Part F Details (Click to Expand)</strong></summary>
+
+### Read Part 2 and storyboard your night-time interaction
 
 Storyboard a night-time interaction built on your observant system, in three panels:
 
