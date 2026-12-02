@@ -1,6 +1,6 @@
 # Recreating the Masters of Interactive Light
 
-**NAME OF BOTH COLLABORATOR(S) HERE:** Xiaowei David Zhang Chen & Simin Xu
+**NAMES:** Xiaowei David Zhang Chen & Simin Xu
 
 **THE MASTERWORK YOU DREW FROM THE HAT:** Firefly Synchrony
 
