@@ -1,0 +1,128 @@
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from game_server import Game
+
+GEOMETRY = json.loads((Path(__file__).resolve().parents[1] / "map-geometry.json").read_text())
+REFS = {"neutral": {"x": 500, "y": 500}, "right": {"x": 900, "y": 500},
+        "down": {"x": 500, "y": 100}, "red": [.8, .1, .1],
+        "yellow": [.48, .48, .04], "blue": [.1, .1, .8], "empty": [1/3]*3}
+
+
+def packet(seq=1, rgb=(80, 10, 10), x=500, y=500):
+    return {"type": "hardware_input", "seq": seq,
+            "joystickValid": True, "joystick": {"x": x, "y": y, "pressed": False},
+            "colorRaw": dict(zip(("r", "g", "b", "clear"), (*rgb, sum(rgb)))),
+            "sensorValid": True, "colorAgeMs": 0}
+
+
+class LiveGameTests(unittest.TestCase):
+    def setUp(self):
+        self.game = Game(GEOMETRY, {p: json.loads(json.dumps(REFS)) for p in "AB"})
+        self.game.views = {"A": 1, "B": 1}
+
+    def feed(self, now, seq=1, a=(80, 10, 10), b=(10, 10, 80)):
+        self.game.ingest("A", packet(seq, a), now)
+        self.game.ingest("B", packet(seq, b), now)
+
+    def test_sign_calibration_stale_and_duplicate_input(self):
+        self.game.ingest("A", packet(x=900, y=100), 1)
+        self.assertEqual(self.game.axes("A"), (1, 1))
+        self.game.ingest("A", packet(x=0), 1.4)
+        self.assertEqual(self.game.inputs["A"]["time"], 1)
+        self.assertFalse(self.game.fresh("A", 1.6))
+        self.assertIsNone(self.game.detected("A", 1.6))
+        self.assertIsNone(self.game.snapshot("A", 10, 1.6)["publicState"]["hardware"]["A"]["colorRaw"])
+
+    def test_untrusted_sensor_values_and_dark_empty_rejection(self):
+        with self.assertRaises(ValueError):
+            self.game.ingest("A", [], 0)
+        bad = packet(); bad["joystick"]["x"] = float("nan")
+        self.game.ingest("A", bad, 0)
+        self.assertFalse(self.game.fresh("A", 0))
+        self.game.ingest("A", packet(2, (1, 1, 1)), .1)
+        self.assertIsNone(self.game.detected("A", .1))
+        self.game.ingest("A", packet(3, (50, 50, 50)), .2)
+        self.assertIsNone(self.game.detected("A", .2))
+
+    def test_both_colors_hold_reveal_neutral_pause_and_failure(self):
+        self.feed(0)
+        self.game.start(0)
+        for i in range(1, 45):
+            now = i*.02
+            self.feed(now, i+1)
+            self.game.tick(.02, now)
+        self.assertEqual(self.game.cleared, [0])
+        self.assertEqual(self.game.phase, "NAVIGATE")
+        self.game.position = {"x": 65, "y": 323}
+        self.game.ingest("B", packet(100, y=900), .9)
+        self.game.tick(.05, .9)
+        self.assertTrue(self.game.wait_neutral)
+        self.assertEqual(self.game.position, GEOMETRY["start"])
+        self.assertEqual(self.game.cleared, [0])
+        self.game.tick(.05, 2)
+        self.assertTrue(self.game.pause_reason(2))
+        self.assertEqual(self.game.holds, {"A": 0, "B": 0})
+
+    def test_checkpoints_next_gate_completion_and_restart(self):
+        self.feed(1)
+        self.game.start(1)
+        self.game.cleared, self.game.wait_neutral, self.game.phase = [0], False, "NAVIGATE"
+        self.game.position = {"x": 275, "y": 155}
+        self.game.tick(.02, 1)
+        self.assertEqual((self.game.gate, self.game.checkpoint, self.game.phase), (1, 1, "COLOR_TASK"))
+        self.game.cleared, self.game.phase = [0, 1], "NAVIGATE"
+        self.game.position = {"x": 550, "y": 165}
+        self.game.tick(.02, 1)
+        self.assertEqual((self.game.gate, self.game.checkpoint), (2, 2))
+        self.game.cleared, self.game.phase = [0, 1, 2], "NAVIGATE"
+        self.game.position = dict(GEOMETRY["exit"])
+        for i in range(1, 31):
+            self.feed(1+i*.02, 1+i)
+            self.game.tick(.02, 1+i*.02)
+        self.assertEqual(self.game.phase, "COMPLETE")
+        self.game.reset()
+        self.assertEqual(self.game.cleared, [])
+        self.assertTrue(self.game.ready("A"))
+        self.assertFalse(self.game.started)
+
+    def test_single_player_cannot_unlock_and_disconnect_resets_hold(self):
+        self.feed(0, b=(50, 50, 50))
+        self.game.start(0)
+        for i in range(1, 50):
+            now = i*.02
+            self.feed(now, i+1, b=(50, 50, 50))
+            self.game.tick(.02, now)
+        self.assertTrue(self.game.done["A"])
+        self.assertFalse(self.game.done["B"])
+        self.assertEqual(self.game.cleared, [])
+        self.game.holds["B"] = .6
+        self.game.views["B"] = 0
+        self.game.tick(.02, 1)
+        self.assertEqual(self.game.holds["B"], 0)
+
+    def test_calibration_requires_stable_samples_and_distinct_colors(self):
+        self.game.calibration["A"] = {}
+        with self.assertRaises(ValueError):
+            self.game.capture("A", "red", 1)
+        for i in range(10):
+            self.game.ingest("A", packet(i+1), .5+i*.05)
+        self.game.capture("A", "neutral", 1)
+        self.game.capture("A", "red", 1)
+        with self.assertRaises(ValueError):
+            self.game.capture("A", "blue", 1)
+        with self.assertRaises(ValueError):
+            self.game.capture("A", "right", 1)
+
+    def test_geometry_has_connected_clear_centerlines_and_no_off_map_points(self):
+        for i, path in enumerate(self.game.paths):
+            for point in path:
+                self.assertTrue(self.game.inside(point, [i]))
+        self.assertFalse(self.game.inside((0, 0), range(3)))
+
+
+if __name__ == "__main__":
+    unittest.main()

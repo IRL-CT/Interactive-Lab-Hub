@@ -1,0 +1,398 @@
+"""Single-room LAN server for Escape Together Challenge 2. Run on Pi A."""
+import argparse
+import asyncio
+from collections import deque
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import math
+from pathlib import Path
+import secrets
+import statistics
+import threading
+import time
+from urllib.parse import parse_qs, urlsplit
+
+from websockets.asyncio.client import connect
+from websockets.asyncio.server import serve
+from websockets.exceptions import ConnectionClosed, WebSocketException
+
+ROOT = Path(__file__).resolve().parent
+COLORS = ("red", "yellow", "blue", "empty")
+TARGETS = ({"A": "red", "B": "blue"}, {"A": "yellow", "B": "red"},
+           {"A": "blue", "B": "yellow"})
+
+
+def number(value, low, high):
+    return type(value) in (int, float) and math.isfinite(value) and low <= value <= high
+
+
+def chroma(raw):
+    values = [raw[k] for k in ("r", "g", "b")]
+    total = sum(values)
+    if total < 6 or raw["clear"] < 3 or max(values) >= 65500:
+        raise ValueError("Too dark or saturated. Adjust lighting, then capture again.")
+    return [v / total for v in values]
+
+
+def distance(a, b):
+    return math.dist(a, b)
+
+
+class Game:
+    def __init__(self, geometry, calibration=None):
+        self.geometry = geometry
+        self.calibration = calibration if calibration is not None else {"A": {}, "B": {}}
+        self.inputs = {p: None for p in "AB"}
+        self.history = {p: deque(maxlen=40) for p in "AB"}
+        self.views = {p: 0 for p in "AB"}
+        self.paths = []
+        for segment in geometry["segments"]:
+            points, start = [tuple(segment["start"])], segment["start"]
+            for curve in segment["curves"]:
+                for i in range(1, 101):
+                    t, u = i / 100, 1 - i / 100
+                    points.append(tuple(u**3 * start[k] + 3*u*u*t*curve["c1"][k]
+                                        + 3*u*t*t*curve["c2"][k] + t**3*curve["end"][k]
+                                        for k in (0, 1)))
+                start = curve["end"]
+            self.paths.append(points)
+        self.reset()
+
+    def reset(self):
+        self.position = dict(self.geometry["start"])
+        self.checkpoint, self.gate = 0, 0
+        self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
+        self.cleared, self.started = [], False
+        self.phase, self.notice, self.exit_hold = "COLOR_TASK", "Calibrate both controllers, then start.", 0.0
+        self.wait_neutral = True
+
+    def ingest(self, player, data, now):
+        if not isinstance(data, dict) or data.get("type") != "hardware_input":
+            raise ValueError("Invalid sensor envelope")
+        seq = data.get("seq")
+        if type(seq) is not int or seq < 0:
+            raise ValueError("Invalid sequence")
+        prior = self.inputs[player]
+        if prior and seq <= prior["seq"]:
+            return
+        joy = data.get("joystick")
+        if data.get("joystickValid") is not True or not isinstance(joy, dict) or any(
+            not number(joy.get(k), 0, 1023) for k in ("x", "y")
+        ):
+            joy = None
+        raw, age = data.get("colorRaw"), data.get("colorAgeMs")
+        if (data.get("sensorValid") is not True or not number(age, 0, 499)
+            or not isinstance(raw, dict) or any(not number(raw.get(k), 0, 65535)
+                                                for k in ("r", "g", "b", "clear"))):
+            raw, age = None, None
+        sample = {"seq": seq, "time": now, "joystick": joy, "colorRaw": raw,
+                  "colorTime": now - age / 1000 if age is not None else None}
+        self.inputs[player] = sample
+        self.history[player].append(sample)
+
+    def fresh(self, player, now):
+        sample = self.inputs[player]
+        return bool(sample and now - sample["time"] < 0.5 and sample["joystick"] is not None)
+
+    def color_fresh(self, player, now):
+        sample = self.inputs[player]
+        return bool(sample and sample["colorTime"] is not None and now - sample["colorTime"] < 0.5)
+
+    def capture(self, player, kind, now):
+        if self.started:
+            raise ValueError("Restart the challenge before recalibrating.")
+        if kind not in (*COLORS, "neutral", "right", "down"):
+            raise ValueError("Unknown calibration step")
+        field = "colorRaw" if kind in COLORS else "joystick"
+        samples = [s[field] for s in self.history[player]
+                   if now - s["time"] < 0.65 and s[field] is not None
+                   and (field != "colorRaw" or now - s["colorTime"] < 0.5)]
+        if len(samples) < 6:
+            raise ValueError("Keep the object/control steady for one second, then retry.")
+        config = self.calibration[player]
+        if field == "joystick":
+            value = {k: statistics.median(s[k] for s in samples) for k in ("x", "y")}
+            if any(max(s[k] for s in samples) - min(s[k] for s in samples) > 80 for k in ("x", "y")):
+                raise ValueError("Hold the joystick steady for one second.")
+            if kind != "neutral":
+                if "neutral" not in config:
+                    raise ValueError("Capture neutral first.")
+                axis = "x" if kind == "right" else "y"
+                if abs(value[axis] - config["neutral"][axis]) < 150:
+                    raise ValueError(f"Hold the joystick fully {kind}, then capture again.")
+            if kind == "neutral":
+                config.pop("right", None)
+                config.pop("down", None)
+        else:
+            vectors = [chroma(s) for s in samples]
+            value = [statistics.mean(v[k] for v in vectors) for k in range(3)]
+            if max(distance(v, value) for v in vectors) > 0.05:
+                raise ValueError("Color readings are unstable. Fix the distance and lighting.")
+            for other in COLORS:
+                if other != kind and other in config and distance(value, config[other]) < 0.035:
+                    raise ValueError(f"Too similar to {other}. Adjust the object/lighting and retry.")
+        config[kind] = value
+
+    def ready(self, player):
+        return all(k in self.calibration[player] for k in (*COLORS, "neutral", "right", "down"))
+
+    def axes(self, player):
+        sample, config = self.inputs[player], self.calibration[player]
+        if not sample or not sample["joystick"] or not self.ready(player):
+            return (0.0, 0.0)
+        values = []
+        for axis, direction in (("x", "right"), ("y", "down")):
+            delta = sample["joystick"][axis] - config["neutral"][axis]
+            span = config[direction][axis] - config["neutral"][axis]
+            value = max(-1, min(1, delta / span))
+            values.append(0.0 if abs(value) < 0.18 else math.copysign(min(1, (abs(value)-0.18)/0.82), value))
+        return tuple(values)
+
+    def detected(self, player, now):
+        if not self.ready(player) or not self.color_fresh(player, now):
+            return None
+        try:
+            value = chroma(self.inputs[player]["colorRaw"])
+        except ValueError:
+            return None
+        refs = self.calibration[player]
+        best = min(COLORS, key=lambda c: distance(value, refs[c]))
+        threshold = min(0.16, min(distance(refs[best], refs[c]) for c in COLORS if c != best) * 0.45)
+        return best if best != "empty" and distance(value, refs[best]) <= threshold else None
+
+    def start(self, now):
+        if not all(self.ready(p) and self.fresh(p, now) and self.color_fresh(p, now)
+                   and self.views[p] for p in "AB"):
+            raise ValueError("Both players must open their links and finish calibration with sensors connected.")
+        self.started = True
+        self.notice = "Find and scan your target color."
+
+    def inside(self, point, ids):
+        clearance = self.geometry["pathWidth"] / 2 - self.geometry["playerRadius"]
+        for idx in ids:
+            for a, b in zip(self.paths[idx], self.paths[idx][1:]):
+                dx, dy = b[0]-a[0], b[1]-a[1]
+                den = dx*dx+dy*dy
+                t = max(0, min(1, ((point[0]-a[0])*dx+(point[1]-a[1])*dy)/den)) if den else 0
+                if math.hypot(point[0]-a[0]-t*dx, point[1]-a[1]-t*dy) <= clearance:
+                    return True
+        return False
+
+    def pause_reason(self, now):
+        if not self.started:
+            return "Complete calibration, then press Start challenge."
+        if not all(self.fresh(p, now) and self.views[p] for p in "AB"):
+            return "Waiting for both players and fresh joystick data."
+        return ""
+
+    def tick(self, dt, now):
+        dt = max(0, min(0.05, dt))
+        if self.pause_reason(now):
+            self.holds = {p: 0.0 for p in "AB"}
+            self.exit_hold, self.wait_neutral = 0.0, True
+            return
+        if self.phase == "COMPLETE":
+            return
+        x, y = self.axes("A")[0], self.axes("B")[1]
+        neutral = all(self.axes(p) == (0.0, 0.0) for p in "AB")
+        if self.phase == "COLOR_TASK":
+            for p in "AB":
+                if not self.done[p]:
+                    matches = self.detected(p, now) == TARGETS[self.gate][p]
+                    self.holds[p] = self.holds[p] + dt if matches else 0.0
+                    if self.holds[p] >= 0.8:
+                        self.done[p] = True
+            if all(self.done.values()):
+                self.cleared.append(self.gate)
+                self.phase, self.wait_neutral = "REVEAL", True
+                self.notice = "Path revealed! Return both joysticks to neutral."
+            return
+        if self.wait_neutral:
+            if neutral:
+                self.wait_neutral, self.phase = False, "NAVIGATE"
+                self.notice = "A guides horizontally; B guides vertically."
+            else:
+                self.notice = "Release both joysticks to continue."
+            return
+        magnitude = max(1, math.hypot(x, y))
+        candidate = (self.position["x"] + x/magnitude*110*dt, self.position["y"] + y/magnitude*110*dt)
+        if x or y:
+            if self.inside(candidate, self.cleared):
+                self.position = dict(zip(("x", "y"), candidate))
+                self.notice = "A guides horizontally; B guides vertically."
+            elif self.inside(candidate, range(3)):
+                self.notice = "Scan both colors to reveal the next path."
+            else:
+                self.position = dict(self.geometry["checkpoints"][self.checkpoint-1]
+                                     if self.checkpoint else self.geometry["start"])
+                self.position.pop("id", None)
+                self.phase, self.wait_neutral = "REVEAL", True
+                self.exit_hold = 0.0
+                self.notice = "Off the path! Back to checkpoint. Release both joysticks."
+                return
+        point = (self.position["x"], self.position["y"])
+        if self.checkpoint < 2 and self.checkpoint in self.cleared:
+            target = self.geometry["checkpoints"][self.checkpoint]
+            if distance(point, (target["x"], target["y"])) <= 18:
+                self.checkpoint += 1
+                self.gate = self.checkpoint
+                self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
+                self.phase, self.notice = "COLOR_TASK", "Checkpoint reached! Scan your next colors."
+        target = self.geometry["exit"]
+        if self.checkpoint == 2 and 2 in self.cleared and distance(point, (target["x"], target["y"])) <= 22 and neutral:
+            self.exit_hold += dt
+            self.notice = "Hold both joysticks at neutral to finish."
+            if self.exit_hold >= 0.5:
+                self.phase, self.notice = "COMPLETE", "Challenge 2 completed!"
+        else:
+            self.exit_hold = 0.0
+
+    def snapshot(self, player, version, now):
+        diagnostics = {}
+        for p in "AB":
+            sample = self.inputs[p]
+            diagnostics[p] = {"online": self.fresh(p, now), "ready": self.ready(p),
+                              "steps": list(self.calibration[p]), "axes": self.axes(p),
+                              "color": self.detected(p, now),
+                              "colorRaw": sample["colorRaw"] if self.color_fresh(p, now) else None,
+                              "joystick": sample["joystick"] if self.fresh(p, now) else None}
+        reason = self.pause_reason(now)
+        return {"stateVersion": version, "currentPlayer": player,
+                "partnerConnected": bool(self.views["B" if player == "A" else "A"]),
+                "connection": "connected", "level": 2, "phase": self.phase,
+                "paused": bool(reason), "pauseReason": reason,
+                "publicState": {"navigation": {"phase": self.phase, "gateIndex": self.gate,
+                    "targets": TARGETS[self.gate], "gateCompleted": dict(self.done),
+                    "clearedSegments": list(self.cleared), "lastReachedCheckpoint": self.checkpoint,
+                    "position": dict(self.position)}, "hardware": diagnostics,
+                    "notice": self.notice, "started": self.started},
+                "privateState": {"objective": "Guide horizontally." if player == "A" else "Guide vertically."}}
+
+
+async def run(args):
+    geometry = json.loads((ROOT / "map-geometry.json").read_text())
+    calibration_path = ROOT / "calibration.json"
+    game = Game(geometry)
+    if calibration_path.exists():
+        try:
+            saved = json.loads(calibration_path.read_text())
+            if not isinstance(saved, dict) or any(not isinstance(saved.get(p), dict) for p in "AB"):
+                raise ValueError("Invalid calibration file")
+            # Replay only validated finite calibration shapes from this server's own file.
+            for p in "AB":
+                for kind, value in saved[p].items():
+                    if kind in COLORS and isinstance(value, list) and len(value) == 3 and all(number(v, 0, 1) for v in value):
+                        game.calibration[p][kind] = value
+                    elif kind in ("neutral", "right", "down") and isinstance(value, dict) and all(number(value.get(k), 0, 1023) for k in ("x", "y")):
+                        game.calibration[p][kind] = value
+                cfg = game.calibration[p]
+                for kind, axis in (("right", "x"), ("down", "y")):
+                    if kind in cfg and ("neutral" not in cfg or abs(cfg[kind][axis]-cfg["neutral"][axis]) < 150):
+                        del cfg[kind]
+        except (OSError, ValueError, TypeError) as exc:
+            raise SystemExit(f"Cannot load calibration.json: {exc}. Rename that file and retry.")
+    tokens = {p: secrets.token_urlsafe(24) for p in "AB"}
+    version = int(time.time() * 1_000_000)
+
+    async def sensor(player, url):
+        while True:
+            try:
+                async with connect(url, open_timeout=5, max_size=16384) as ws:
+                    game.inputs[player] = None
+                    game.history[player].clear()
+                    print(f"Sensor {player} connected", flush=True)
+                    async for message in ws:
+                        game.ingest(player, json.loads(message), time.monotonic())
+            except (OSError, ValueError, WebSocketException, TimeoutError) as exc:
+                print(f"Sensor {player}: {exc}; retrying in 2 seconds", flush=True)
+            finally:
+                game.inputs[player] = None
+                game.history[player].clear()
+            await asyncio.sleep(2)
+
+    async def browser(ws):
+        nonlocal version
+        query = parse_qs(urlsplit(ws.request.path).query)
+        token = query.get("token", [""])[0]
+        player = next((p for p in "AB" if token.isascii() and secrets.compare_digest(token, tokens[p])), None)
+        if player is None:
+            await ws.close(1008, "Use a player link printed by game_server.py")
+            return
+        game.views[player] += 1
+
+        async def snapshots():
+            nonlocal version
+            while True:
+                version += 1
+                await ws.send(json.dumps(game.snapshot(player, version, time.monotonic()), allow_nan=False))
+                await asyncio.sleep(0.05)
+
+        sender = asyncio.create_task(snapshots())
+        try:
+            async for raw in ws:
+                try:
+                    msg = json.loads(raw)
+                    if not isinstance(msg, dict):
+                        raise ValueError("Invalid command")
+                    if msg.get("type") == "calibrate":
+                        game.capture(player, msg.get("step"), time.monotonic())
+                        temp = calibration_path.with_suffix(".tmp")
+                        temp.write_text(json.dumps(game.calibration, indent=2))
+                        temp.replace(calibration_path)
+                        text = f"Saved {msg['step']} for player {player}."
+                    elif msg.get("type") == "start":
+                        game.start(time.monotonic())
+                        text = "Challenge started."
+                    elif msg.get("type") == "restart":
+                        game.reset()
+                        text = "Challenge reset. Calibration kept."
+                    else:
+                        raise ValueError("Unknown command")
+                    await ws.send(json.dumps({"type": "notice", "message": text}))
+                except (ValueError, TypeError, OSError) as exc:
+                    await ws.send(json.dumps({"type": "notice", "message": str(exc)}))
+        except ConnectionClosed:
+            pass
+        finally:
+            game.views[player] -= 1
+            sender.cancel()
+            await asyncio.gather(sender, return_exceptions=True)
+
+    handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / "frontend"))
+    http = ThreadingHTTPServer(("0.0.0.0", args.http_port), handler)
+    threading.Thread(target=http.serve_forever, daemon=True).start()
+    print("\nOpen these two PRIVATE player links (keep both browser windows open):", flush=True)
+    for p in "AB":
+        print(f"Player {p}: http://{args.host}:{args.http_port}/?token={tokens[p]}&port={args.ws_port}", flush=True)
+    print("Only Challenge 2 is connected in this build. Ctrl+C to stop.\n", flush=True)
+    try:
+        async with serve(browser, "0.0.0.0", args.ws_port, max_size=2048):
+            tasks = [asyncio.create_task(sensor(p, getattr(args, f"pi_{p.lower()}"))) for p in "AB"]
+            try:
+                last = time.monotonic()
+                while True:
+                    now = time.monotonic()
+                    game.tick(now - last, now)
+                    last = now
+                    await asyncio.sleep(0.02)
+            finally:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+    finally:
+        http.shutdown()
+        http.server_close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="10.56.129.216")
+    parser.add_argument("--pi-a", default="ws://127.0.0.1:8765")
+    parser.add_argument("--pi-b", default="ws://10.56.130.50:8765")
+    parser.add_argument("--http-port", type=int, default=8080)
+    parser.add_argument("--ws-port", type=int, default=8766)
+    try:
+        asyncio.run(run(parser.parse_args()))
+    except KeyboardInterrupt:
+        print("Game server stopped.")

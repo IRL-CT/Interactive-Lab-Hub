@@ -1,0 +1,125 @@
+import asyncio
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import sys
+import tempfile
+import unittest
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+
+from websockets.asyncio.client import connect
+from websockets.asyncio.server import serve
+from websockets.exceptions import ConnectionClosed
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class NetworkTests(unittest.IsolatedAsyncioTestCase):
+    async def test_two_sensors_two_roles_calibration_unlock_and_disconnect(self):
+        root = Path(__file__).resolve().parents[1]
+        self.frames = {p: {"joystick": {"x": 500, "y": 500, "pressed": False},
+                            "colorRaw": {"r": 50, "g": 50, "b": 50, "clear": 150}}
+                       for p in "AB"}
+
+        async def fake_sensor(ws, player):
+            seq = 0
+            try:
+                while True:
+                    seq += 1
+                    await ws.send(json.dumps({"type": "hardware_input", "seq": seq,
+                                             "joystickValid": True, "sensorValid": True,
+                                             "colorAgeMs": 0, **self.frames[player]}))
+                    await asyncio.sleep(.05)
+            except ConnectionClosed:
+                pass
+
+        async def receive(ws, predicate):
+            async with asyncio.timeout(5):
+                while True:
+                    msg = json.loads(await ws.recv())
+                    if predicate(msg):
+                        return msg
+
+        async def command(ws, data):
+            await ws.send(json.dumps(data))
+            return await receive(ws, lambda m: m.get("type") == "notice")
+
+        async with serve(lambda ws: fake_sensor(ws, "A"), "127.0.0.1", 0) as sensor_a, \
+                serve(lambda ws: fake_sensor(ws, "B"), "127.0.0.1", 0) as sensor_b:
+            with tempfile.TemporaryDirectory() as directory:
+                tmp = Path(directory)
+                shutil.copy(root / "game_server.py", tmp)
+                shutil.copy(root / "map-geometry.json", tmp)
+                shutil.copytree(root / "frontend", tmp / "frontend")
+                http_port, ws_port = free_port(), free_port()
+                proc = await asyncio.create_subprocess_exec(
+                    sys.executable, "-u", str(tmp / "game_server.py"), "--host", "127.0.0.1",
+                    "--http-port", str(http_port), "--ws-port", str(ws_port),
+                    "--pi-a", f"ws://127.0.0.1:{sensor_a.sockets[0].getsockname()[1]}",
+                    "--pi-b", f"ws://127.0.0.1:{sensor_b.sockets[0].getsockname()[1]}",
+                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+                try:
+                    links = {}
+                    async with asyncio.timeout(5):
+                        while len(links) < 2:
+                            line = (await proc.stdout.readline()).decode()
+                            if not line:
+                                self.fail("Game server exited during startup")
+                            if line.startswith("Player "):
+                                links[line[7]] = line.split(": ", 1)[1].strip()
+                    # Local HTTP and the real WebSocket server are exercised together.
+                    def fetch_page():
+                        with urlopen(f"http://127.0.0.1:{http_port}/", timeout=3) as response:
+                            return response.read().decode()
+                    self.assertIn('src="live-connection.js"', await asyncio.to_thread(fetch_page))
+                    if os.environ.get("ESCAPE_BROWSER_TEST") == "1":
+                        browser = await asyncio.create_subprocess_exec(
+                            "node", str(root / "tests/live-browser.cjs"), links["A"], links["B"],
+                            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+                        output, _ = await asyncio.wait_for(browser.communicate(), 45)
+                        self.assertEqual(browser.returncode, 0, output.decode())
+                    async with connect(f"ws://127.0.0.1:{ws_port}/?token=invalid") as invalid:
+                        with self.assertRaises(ConnectionClosed):
+                            await invalid.recv()
+                    async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}") as a, \
+                            connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}") as b:
+                        await receive(a, lambda m: m.get("publicState", {}).get("hardware", {}).get("B", {}).get("online"))
+                        for step in ("neutral", "right", "down", "empty", "red", "yellow", "blue"):
+                            for p in "AB":
+                                self.frames[p]["joystick"] = {"x": 900 if step == "right" else 500,
+                                                               "y": 100 if step == "down" else 500,
+                                                               "pressed": False}
+                                rgb = {"red": (80, 10, 10), "yellow": (48, 48, 4),
+                                       "blue": (10, 10, 80)}.get(step, (50, 50, 50))
+                                self.frames[p]["colorRaw"] = dict(zip(("r", "g", "b", "clear"), (*rgb, sum(rgb))))
+                            await asyncio.sleep(.8)
+                            for ws in (a, b):
+                                notice = await command(ws, {"type": "calibrate", "step": step})
+                                self.assertIn(f"Saved {step}", notice["message"])
+                        saved = json.loads((tmp / "calibration.json").read_text())
+                        self.assertIn("blue", saved["A"])
+                        self.assertIn("neutral", saved["B"])
+                        self.assertEqual((await command(a, {"type": "start"}))["message"], "Challenge started.")
+                        self.frames["A"]["colorRaw"] = {"r": 80, "g": 10, "b": 10, "clear": 100}
+                        state = await receive(a, lambda m: m.get("publicState", {}).get("navigation", {}).get("clearedSegments") == [0])
+                        self.assertEqual(state["currentPlayer"], "A")
+                        await b.close()
+                        paused = await receive(a, lambda m: m.get("paused") and not m.get("partnerConnected", True))
+                        self.assertEqual(paused["publicState"]["navigation"]["clearedSegments"], [0])
+                finally:
+                    if proc.returncode is None:
+                        proc.terminate()
+                    logs, _ = await asyncio.wait_for(proc.communicate(), 5)
+                    if logs and b"retrying" in logs:
+                        print(logs.decode())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,81 @@
+# Escape Together — real Challenge 2 connection
+
+This build connects **Challenge 2 only** to both physical Pi controllers. The original
+mock views for Challenges 1 and 3 remain available with `?mock=1`; camera recognition
+and cross-player audio transfer are not connected yet. Camera/microphone USB detection
+and local audio tests do not establish those game features.
+
+## Start
+
+Keep `sensor_server.py` running on **both** Pi devices, on port 8765.
+Copy this folder to `/home/pi/escape-live` on Pi A (`10.56.129.216`).
+In a third Mac Terminal window:
+
+```sh
+ssh pi@10.56.129.216
+cd ~/escape-live
+bash start_game.sh
+```
+
+Open the **two private player links** printed in the terminal. They work on one computer
+in two browser windows or on two computers that can reach Pi A. Keep both windows open.
+The links grant control of one player in this LAN demo. Share each only with its player.
+Each server restart prints new links. Ports: HTTP 8080, game WebSocket 8766, sensors 8765.
+
+## Calibrate each player's own devices
+
+Keep the joystick/object still for at least one second before clicking each capture:
+
+1. Release joystick → capture neutral.
+2. Hold fully right → capture RIGHT (this determines sign and usable range).
+3. Hold fully down → capture DOWN.
+4. Remove colored objects → capture EMPTY background.
+5. Present RED, YELLOW, BLUE at the chosen fixed distance/lighting → capture each.
+
+Calibration requires six recent readings, rejects unstable/dark/saturated samples and
+color references that are too similar. Saved references are stored on Pi A in
+`calibration.json`, using an atomic replacement. Recalibrate when illumination, mounting,
+target material or sensor changes. Capturing a new neutral clears the saved direction
+calibration. A browser refresh preserves the game and saved calibration.
+
+The RGB classifier compares normalized channels to calibrated references, including the
+empty background. It rejects distant matches. This is a simple fixed-lighting classifier,
+not general color recognition: different uncalibrated materials may need new references.
+
+## Play
+
+After both players finish calibration, press **Start challenge** in either window.
+A steers horizontally, B vertically. Scan the assigned colors for 0.8 seconds. Both scans
+are needed to reveal each road. Release both sticks to neutral after a reveal, failure
+or reconnect. Off-path movement returns to the last reached checkpoint, preserving
+unlocked roads. At the exit, release both sticks for 0.5 seconds to finish.
+
+The server owns collision, color confirmation, timers, checkpoints and snapshots. It uses
+the provided `paper-maze-v1` geometry, samples each cubic at 100 steps and uses a 28-unit
+centerline clearance. Shortcut: sampled centerline collision, revisit if the map geometry
+or sharp-turn requirements change. Player links bind roles; fixed sensor endpoints bind
+hardware to A/B. This is a trusted-LAN prototype, not a public internet deployment.
+Pi WebSocket sensor ports provide read-only raw controls without authentication; keep
+these ports on the trusted demo LAN. No camera frames or audio are transmitted by this build.
+
+## Troubleshooting
+
+- `Address already in use`: close the previous game server with Ctrl+C; sensor servers
+  on 8765 should remain running.
+- `Sensor B ... retrying`: confirm B's IP and that `sensor_server.py` is running there.
+  Override with `bash start_game.sh --pi-b ws://NEW_IP:8765`.
+- New Pi A IP: `bash start_game.sh --host NEW_IP`.
+- Calibration says colors too similar: adjust illumination and distance, use larger solid
+  matte color samples, and recalibrate empty and all colors under the same lighting.
+- Browser cannot connect: test the printed URL from the Mac on the same dorm network.
+  Dorm Wi-Fi client isolation/firewall rules can block LAN ports even when SSH works.
+
+Validation: `python -m unittest discover -s tests -p 'live*.py' -v` and the original
+Node regression tests. Eight Python tests pass, including a real local HTTP/WebSocket
+test with two simulated sensor servers, two player connections, calibration persistence,
+color unlock and disconnect pause. All nine original Node regression files pass.
+Browser launch could not run in the build environment because the Chromium executable
+is missing. Real browser and physical joystick/color playtesting remain to be done locally.
+Optional browser check when Playwright and a browser are available:
+`ESCAPE_BROWSER_TEST=1 python -m unittest discover -s tests -p live_network.py -v`
+(set `CHROMIUM_PATH` if using a system Chromium executable).

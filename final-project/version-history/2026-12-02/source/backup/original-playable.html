@@ -1,0 +1,454 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape Together — Face Calibration</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chango&display=swap" rel="stylesheet"><style>
+:root{--ink:#203e38;--paper:#f6ead7;--cream:#fff7e8;--coral:#ee6b65;--yellow:#f5bd4d;--blue:#376eb4;--green:#78b79e;--lilac:#aa83c8}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");z-index:3}main{max-width:1440px;margin:auto;padding:28px 5vw 34px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px;gap:20px}.brand{font-weight:900;letter-spacing:.12em;font-size:14px;text-transform:uppercase}.brand span{display:inline-block;background:var(--coral);width:15px;height:15px;clip-path:polygon(50% 0,100% 30%,85% 100%,10% 85%,0 25%);margin-right:9px;vertical-align:-2px}.chapter{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.intro{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:28px 0 22px}.intro h1{font-family:Chango, sans-serif;font-size:clamp(38px,5vw,70px);line-height:.95;letter-spacing:-.055em;margin:0;font-weight:700}.intro p{font-size:16px;line-height:1.45;margin:10px 0 0;max-width:590px}.intro .prompt{max-width:250px;font-size:14px;font-weight:bold;line-height:1.4}.prompt:before{content:'✳';font-size:26px;color:var(--coral);display:block}.faces{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{position:relative;overflow:hidden;background:#fdf6e7;min-width:0;padding:20px 22px 10px;text-align:center}.card:first-child{background:#dfd1e6}.card:nth-child(2){background:#f5c9af}.card:before,.card:after{content:'';position:absolute;pointer-events:none}.card:first-child:before{width:110px;height:110px;background:#f8c557;clip-path:polygon(50% 0,61% 32%,94% 13%,76% 45%,100% 55%,68% 62%,79% 96%,50% 76%,24% 100%,31% 66%,0 56%,31% 43%,12% 13%,40% 30%);top:22%;left:-48px}.card:nth-child(2):after{width:120px;height:135px;background:#79b69f;clip-path:polygon(0 0,80% 13%,100% 100%,20% 80%);right:-63px;bottom:14%;transform:rotate(-16deg)}.card-head{display:flex;justify-content:space-between;align-items:center;text-align:left;position:relative;z-index:1}.card h2{font-size:15px;letter-spacing:.09em;text-transform:uppercase;margin:0}.card-head small{font-family:Georgia,serif;font-style:italic;font-size:14px}.card svg{display:block;margin:-2px auto -10px;width:min(100%,360px);height:auto;position:relative;z-index:1}.card-foot{font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:1}.bridge{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;margin:20px 0}.bridge:before,.bridge:after{content:'';height:1px;background:var(--ink);opacity:.4}.status{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tag{background:#e2d5e7;padding:9px 15px;font-size:14px;font-weight:800;clip-path:polygon(2% 0,100% 3%,98% 100%,0 96%)}.tag.on{background:var(--green)}.progress-row{display:flex;gap:18px;align-items:center}.meter{height:13px;background:#dfd0ba;flex:1;overflow:hidden}.fill{height:100%;background:var(--coral);width:0;transition:width .08s linear}.complete{font-size:14px;font-weight:800;min-width:135px}.solved .fill{background:var(--green)}.solved .card:nth-child(2) svg{animation:celebrate .5s ease-in-out 2 alternate}@keyframes celebrate{to{transform:rotate(3deg) scale(1.03)}}.controls{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.control{background:#f8d063;padding:16px 20px 14px;clip-path:polygon(0 3%,99% 0,100% 97%,1% 100%)}.control:nth-child(2){background:#96c7b4}.control-top{display:flex;justify-content:space-between;align-items:center;gap:8px}label{font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.06em}.keys{font-size:13px;font-weight:bold}.value{font-family:Georgia,serif;font-size:21px}input[type=range]{width:100%;margin:12px 0 2px;accent-color:var(--ink);cursor:pointer}.bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:22px}.presets{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.preset-label{font-size:13px;font-weight:bold;margin-right:5px}button{font:inherit;color:var(--ink);cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.presets button{border:1.5px solid var(--ink);background:transparent;padding:7px 12px;font-size:13px;font-weight:bold;border-radius:0}.presets button.selected{background:var(--ink);color:#fff7e8}.restart{background:transparent;border:0;border-bottom:2px solid var(--ink);font-weight:800;padding:5px 0;white-space:nowrap}.restart:hover,.presets button:hover{color:var(--blue)}.note{font-size:12px;line-height:1.4;max-width:650px;opacity:.72;margin:16px 0 0}@media(max-width:700px){main{padding:20px 18px 28px}.intro{align-items:start;padding:24px 0}.intro .prompt{display:none}.card{padding:14px 10px 10px}.card-head{display:block}.card-head small{display:block;margin-top:4px;font-size:12px}.card h2{font-size:12px}.card-foot{font-size:10px}.faces{gap:8px}.card svg{margin:4px auto}.controls{grid-template-columns:1fr;gap:8px}.bridge{margin:16px 0}.bottom{align-items:flex-start;flex-direction:column}.chapter{font-size:11px}.progress-row{gap:8px}.complete{min-width:125px;font-size:12px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Cut-paper stage */
+body{background:#124b49;color:#f9edd5} main{position:relative;isolation:isolate;overflow:hidden;max-width:1600px;padding:26px 7vw 38px}
+main:before,main:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+main:before{width:190px;height:190px;left:-85px;top:170px;border:34px solid #eebc4e;border-radius:50%;box-shadow:28px 65px 0 -5px #72b89c}
+main:after{width:200px;height:200px;right:-110px;top:250px;border:38px solid #aa83c8;border-radius:50%;box-shadow:-25px 380px 0 2px #ee7967}
+.top{border-color:rgba(249,237,213,.45)}.brand span{background:#f5bd4d}.intro{display:block;text-align:center;padding:30px 0 26px}.intro h1{color:#f9edd5}.intro p{margin:12px auto 0;color:#f9edd5}
+.faces{gap:22px;position:relative}.card{background:#f9edd5!important;color:#203e38;padding:25px 26px 16px;clip-path:polygon(1% 1%,18% 3%,31% 1%,48% 3%,66% 1%,81% 3%,99% 1%,97% 18%,99% 33%,98% 50%,100% 67%,98% 82%,99% 99%,80% 97%,64% 99%,49% 97%,32% 99%,17% 97%,1% 99%,2% 81%,0 66%,2% 49%,1% 33%,3% 17%)}
+.card:nth-child(2){clip-path:polygon(2% 2%,18% 1%,35% 3%,49% 1%,66% 3%,82% 1%,99% 3%,98% 19%,100% 34%,98% 51%,99% 67%,97% 82%,99% 99%,81% 98%,65% 100%,49% 98%,33% 99%,17% 97%,1% 99%,2% 82%,0 66%,2% 50%,1% 34%,3% 18%)}
+.card:first-child:before{background:#f6c451;top:28%;left:-60px}.card:nth-child(2):after{background:#80bca8;right:-72px}
+.card-head{padding:0 5px}.card-head small{color:#526b5d}.card-foot{color:#526b5d}.bridge:before,.bridge:after{background:#f9edd5;opacity:.5}.tag{color:#203e38}.meter{background:#dbc9a9}.complete{color:#f9edd5}.bottom{color:#f9edd5}.presets button{border-color:#f9edd5;color:#f9edd5}.presets button.selected{background:#f9edd5;color:#203e38}.presets button:hover,.restart:hover{color:#f5bd4d}.restart{color:#f9edd5;border-color:#f9edd5}.note{color:#f9edd5}
+.paper-scrap{position:absolute;z-index:-1;pointer-events:none}.scrap-one{width:63px;height:63px;background:#ef7665;left:2%;top:46%;clip-path:polygon(50% 0,61% 34%,98% 27%,72% 53%,86% 91%,50% 72%,17% 97%,25% 59%,0 37%,38% 35%);transform:rotate(-14deg)}.scrap-two{width:55px;height:80px;background:#f5bd4d;right:2%;top:56%;clip-path:polygon(0 20%,65% 0,100% 75%,45% 100%);transform:rotate(18deg)}.scrap-three{width:28px;height:28px;background:#aa83c8;left:4%;bottom:15%;clip-path:polygon(7% 0,100% 19%,81% 100%,0 72%);transform:rotate(-18deg)}
+@media(max-width:700px){main{padding:20px 16px 28px}.intro{padding:25px 0 20px}.card{padding:16px 13px 12px}.faces{gap:8px}.paper-scrap{opacity:.65}.scrap-one{left:-20px}.scrap-two{right:-25px}main:before{left:-135px}main:after{right:-160px}}
+
+.control{color:#203e38;clip-path:polygon(1% 4%,15% 1%,29% 3%,44% 0,59% 3%,75% 1%,90% 4%,99% 1%,98% 26%,100% 49%,98% 74%,99% 97%,84% 99%,68% 97%,53% 100%,37% 97%,21% 99%,1% 96%,2% 73%,0 49%,2% 26%)}
+.control:nth-child(2){clip-path:polygon(1% 2%,16% 4%,32% 1%,48% 3%,64% 0,80% 3%,99% 1%,98% 24%,100% 48%,98% 73%,99% 98%,83% 96%,67% 99%,51% 97%,35% 100%,19% 97%,1% 99%,2% 75%,0 50%,2% 26%)}
+[hidden]{display:none!important}
+#reset{margin-left:auto}
+.navigation{max-width:980px;margin:0 auto}.navigation .intro{padding-bottom:12px}.navigation-map{width:100%;height:auto;display:block;background:#f9edd5;clip-path:polygon(1% 1%,22% 2%,44% 1%,63% 2%,81% 1%,99% 2%,98% 24%,99% 49%,98% 75%,99% 99%,78% 98%,56% 99%,35% 98%,1% 99%,2% 75%,1% 50%,2% 25%)}.navigation-info{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-top:18px}.navigation-info p{margin:0;line-height:1.5}.navigation-info button{margin-left:auto}.navigation-status{font-weight:800;min-height:1.5em}.navigation-controls{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.navigation-controls span{background:#f5bd4d;color:#203e38;padding:9px 14px;font-weight:bold}.navigation-controls span+span{background:#96c7b4}.nav-button{color:#f9edd5;background:transparent;border:0;border-bottom:2px solid #f9edd5;font-weight:800;padding:5px 0;cursor:pointer}.nav-checkpoint{fill:#f9edd5;stroke:#326fba;stroke-width:4}.nav-checkpoint.active{fill:#72b89c;stroke:#203e38}.nav-player{fill:#ee6b65;stroke:#203e38;stroke-width:3}.nav-exit{fill:#f5bd4d;stroke:#203e38;stroke-width:3}.navigation-finish{text-align:center;padding:12vh 0}.navigation-finish h1{font-family:Chango,sans-serif;font-size:clamp(38px,5vw,70px)}
+
+/* Player labels and markers are cut from colored paper. */
+.navigation-controls span{padding:11px 18px;clip-path:polygon(2% 5%,15% 1%,31% 3%,46% 0%,63% 3%,80% 1%,98% 4%,100% 25%,98% 50%,100% 76%,98% 97%,82% 99%,65% 97%,48% 100%,31% 97%,16% 99%,1% 96%,2% 73%,0 49%,2% 25%)}
+.navigation-controls span+span{clip-path:polygon(2% 2%,18% 4%,35% 1%,52% 3%,68% 0%,83% 3%,99% 1%,98% 24%,100% 49%,98% 74%,99% 98%,83% 96%,66% 99%,49% 97%,33% 100%,17% 97%,1% 99%,2% 75%,0 50%,2% 25%)}
+.nav-player,.nav-exit{stroke:none}.nav-checkpoint.active{stroke:#326fba}
+
+.nav-background-decor{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.nav-background-decor i{display:block;position:absolute}
+.nav-background-decor i:nth-child(1){top:25%;left:1%;width:74px;height:80px;background:#f5bd4d;clip-path:polygon(49% 0,60% 31%,92% 16%,75% 45%,100% 56%,68% 62%,78% 94%,50% 75%,23% 100%,31% 66%,0 56%,29% 43%,12% 14%,40% 30%);transform:rotate(-12deg)}
+.nav-background-decor i:nth-child(2){top:46%;right:1%;width:92px;height:80px;background:#aa83c8;clip-path:polygon(5% 12%,74% 0,100% 37%,77% 94%,15% 100%,0 58%);transform:rotate(15deg)}
+.nav-background-decor i:nth-child(3){top:72%;left:2%;width:70px;height:110px;background:#72b89c;clip-path:polygon(50% 0,72% 22%,100% 35%,84% 56%,94% 78%,54% 100%,22% 86%,0 59%,18% 37%,10% 16%);transform:rotate(20deg)}
+.nav-background-decor i:nth-child(4){top:78%;right:2%;width:80px;height:75px;background:#f5bd4d;clip-path:polygon(12% 1%,94% 10%,100% 69%,66% 100%,0 80%);transform:rotate(-16deg)}
+@media(max-width:700px){.nav-background-decor i{transform:scale(.6)!important;opacity:.8}.nav-background-decor i:nth-child(1),.nav-background-decor i:nth-child(3){left:-25px}.nav-background-decor i:nth-child(2),.nav-background-decor i:nth-child(4){right:-25px}}
+
+/* Brief feedback and a paper-colored hold meter for Challenge 2. */
+.nav-checkpoint,.nav-player{transform-box:fill-box;transform-origin:center}
+.nav-checkpoint.pulse{animation:nav-checkpoint-pop 300ms ease-out}
+.nav-player.fail-flash{animation:nav-fail-flash 300ms ease-out}
+@keyframes nav-checkpoint-pop{50%{transform:scale(1.35)}}
+@keyframes nav-fail-flash{35%{transform:scale(1.35);fill:#f5bd4d}70%{transform:scale(.85)}}
+.nav-hold{margin-top:18px;color:#f9edd5}.nav-hold-head{display:flex;justify-content:space-between;gap:14px;font-size:14px;font-weight:800}.nav-hold-track{height:13px;margin-top:8px;background:#dbc9a9;overflow:hidden;clip-path:polygon(0 15%,14% 0,31% 12%,48% 0,65% 12%,83% 0,100% 14%,99% 90%,83% 100%,65% 88%,48% 100%,31% 88%,14% 100%,0 87%)}.nav-hold-fill{width:0;height:100%;background:#72b89c;transition:width .08s linear}
+@media(prefers-reduced-motion:reduce){.nav-checkpoint.pulse,.nav-player.fail-flash{animation:none}.nav-hold-fill{transition:none}}
+</style></head><body><main><span class="paper-scrap scrap-one" aria-hidden="true"></span><span class="paper-scrap scrap-two" aria-hidden="true"></span><span class="paper-scrap scrap-three" aria-hidden="true"></span>
+<div id="nav-background-decor" class="nav-background-decor" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top"><div class="brand"><span></span>Escape Together</div><div class="chapter" id="chapter-label">A cooperative puzzle · Challenge 01</div></header>
+<div id="challenge-1"><section class="intro"><div><h1>Face to face.</h1><p>Work together to match the expression. Each turn changes the face you share.</p></div></section>
+<section class="faces" aria-label="Compare the expressions"><div class="card"><div class="card-head"><h2>Target face</h2><small>the one to match</small></div><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="400" viewBox="0 0 480 480" role="img" aria-label="Editable vector PaperFace designed for Escape Together">
+    
+    <g id="target-component" data-name="PaperFace component">
+      <g id="target-backing-paper" data-name="01 · Backing paper">
+        <path d="M102 140 L132 92 L215 98 L274 66 L360 98 L408 170 L396 250 L412 304 L358 402 L276 431 L190 410 L110 390 L74 306 L90 236 L76 180 Z" fill="#124B52"/>
+        <path d="M90 127 L128 84 L209 92 L263 63 L355 88 L404 158 L389 240 L403 293 L349 388 L267 412 L186 398 L98 378 L64 290 L78 221 L68 164 Z" fill="#A881C8"/>
+        <path d="M109 133 L153 103 L231 114 L274 89 L353 113 L389 173 L376 236 L397 288 L343 373 L270 398 L197 385 L116 366 L84 290 L95 230 L87 171 Z" fill="#F36B67"/>
+        <path d="M100 187 L115 159 L128 170 L121 240 L100 252Z" fill="#FF9E9A" opacity=".7"/>
+      </g>
+      <g id="target-side-tabs" data-name="02 · Side tabs and torn-paper pieces">
+        <path d="M87 251 L51 235 L56 288 L87 307 Z" fill="#F8BC46"/>
+        <path d="M391 240 L423 223 L418 277 L391 290 Z" fill="#72B89C"/>
+        <path d="M54 247 L77 251 L74 265 Z" fill="#F39A5B"/>
+        <path d="M398 248 L420 240 L411 257 Z" fill="#326FBA"/>
+      </g>
+      <g id="target-hair-paper" data-name="03 · Geometric crown / hair">
+        <path d="M91 177 L131 99 L202 125 L255 86 L341 119 L393 178 L319 168 L269 185 L212 156 L155 186 Z" fill="#326FBA"/>
+        <path d="M111 157 L145 112 L199 128 L181 177 L148 168 Z" fill="#72B89C"/>
+        <path d="M253 99 L340 112 L360 160 L316 186 L276 158 Z" fill="#F8BC46"/>
+        <path d="M273 91 L293 75 L305 107 L280 121 Z" fill="#F39A5B"/>
+        <path d="M340 124 L360 160 L315 183" fill="none" stroke="#E89C32" stroke-width="3" opacity=".6"/>
+        <path d="M138 115 L151 143 L176 132" fill="none" stroke="#B9E1AF" stroke-width="3" opacity=".6"/>
+      </g>
+      <g id="target-fixed-cheeks" data-name="04 · Fixed cheeks and decoration">
+        <path d="M141 280 L160 267 L182 279 L180 304 L160 314 L140 301Z" fill="#F39A5B"/>
+        <path d="M311 280 L335 270 L352 283 L346 309 L321 317 L308 299Z" fill="#FF9E9A"/>
+        <path d="M139 317 L165 328 L145 333 Z" fill="#FEA486" opacity=".55"/>
+        <path d="M317 337 L346 328 L335 341 Z" fill="#E45960" opacity=".5"/>
+        <path d="M112 211 L122 206 M117 221 L130 219 M359 205 L372 210" stroke="#FCA699" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      </g>
+      <g id="target-eyes" data-name="Eyes with moving paper eyelids">
+        <defs><clipPath id="target-left-eye-clip"><ellipse cx="186" cy="235" rx="26" ry="25"/></clipPath><clipPath id="target-right-eye-clip"><ellipse cx="290" cy="235" rx="26" ry="25"/></clipPath></defs>
+        <ellipse cx="186" cy="235" rx="26" ry="25" fill="#FFF5DF"/><ellipse cx="290" cy="235" rx="26" ry="25" fill="#FFF5DF"/>
+        <ellipse id="target-left-eye" cx="186" cy="237" rx="14" ry="17" fill="#243D37"/><ellipse id="target-right-eye" cx="290" cy="237" rx="14" ry="17" fill="#243D37"/>
+        <g clip-path="url(#target-left-eye-clip)"><rect id="target-left-lid" x="159" y="209" width="54" height="25" fill="#DB5D59"/></g>
+        <g clip-path="url(#target-right-eye-clip)"><rect id="target-right-lid" x="263" y="209" width="54" height="25" fill="#DB5D59"/></g>
+      </g>
+      <g id="target-mouth-layer" data-name="06 · ANIMATED mouth · adjust Q control point">
+        <path id="target-mouth" data-part="mouth" d="M184 327 Q238 392.00 294 327" fill="none" stroke="#243D37" stroke-width="12" stroke-linecap="round"/>
+      </g>
+      <g id="target-collar" data-name="07 · Fixed collar and bottom details">
+        <path d="M188 387 L222 402 L208 447 L172 433 Z" fill="#72B89C"/>
+        <path d="M282 392 L311 380 L324 429 L271 437 Z" fill="#F8BC46"/>
+        <path d="M215 407 L246 419 L270 404 L256 455 L229 443 Z" fill="#124B52"/>
+      </g>
+    </g>
+    </svg><div class="card-foot">Look closely</div></div><div class="card"><div class="card-head"><h2>Your face</h2><small>made together</small></div><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="400" viewBox="0 0 480 480" role="img" aria-label="Editable vector PaperFace designed for Escape Together">
+    
+    <g id="current-component" data-name="PaperFace component">
+      <g id="current-backing-paper" data-name="01 · Backing paper">
+        <path d="M102 140 L132 92 L215 98 L274 66 L360 98 L408 170 L396 250 L412 304 L358 402 L276 431 L190 410 L110 390 L74 306 L90 236 L76 180 Z" fill="#124B52"/>
+        <path d="M90 127 L128 84 L209 92 L263 63 L355 88 L404 158 L389 240 L403 293 L349 388 L267 412 L186 398 L98 378 L64 290 L78 221 L68 164 Z" fill="#A881C8"/>
+        <path d="M109 133 L153 103 L231 114 L274 89 L353 113 L389 173 L376 236 L397 288 L343 373 L270 398 L197 385 L116 366 L84 290 L95 230 L87 171 Z" fill="#F36B67"/>
+        <path d="M100 187 L115 159 L128 170 L121 240 L100 252Z" fill="#FF9E9A" opacity=".7"/>
+      </g>
+      <g id="current-side-tabs" data-name="02 · Side tabs and torn-paper pieces">
+        <path d="M87 251 L51 235 L56 288 L87 307 Z" fill="#F8BC46"/>
+        <path d="M391 240 L423 223 L418 277 L391 290 Z" fill="#72B89C"/>
+        <path d="M54 247 L77 251 L74 265 Z" fill="#F39A5B"/>
+        <path d="M398 248 L420 240 L411 257 Z" fill="#326FBA"/>
+      </g>
+      <g id="current-hair-paper" data-name="03 · Geometric crown / hair">
+        <path d="M91 177 L131 99 L202 125 L255 86 L341 119 L393 178 L319 168 L269 185 L212 156 L155 186 Z" fill="#326FBA"/>
+        <path d="M111 157 L145 112 L199 128 L181 177 L148 168 Z" fill="#72B89C"/>
+        <path d="M253 99 L340 112 L360 160 L316 186 L276 158 Z" fill="#F8BC46"/>
+        <path d="M273 91 L293 75 L305 107 L280 121 Z" fill="#F39A5B"/>
+        <path d="M340 124 L360 160 L315 183" fill="none" stroke="#E89C32" stroke-width="3" opacity=".6"/>
+        <path d="M138 115 L151 143 L176 132" fill="none" stroke="#B9E1AF" stroke-width="3" opacity=".6"/>
+      </g>
+      <g id="current-fixed-cheeks" data-name="04 · Fixed cheeks and decoration">
+        <path d="M141 280 L160 267 L182 279 L180 304 L160 314 L140 301Z" fill="#F39A5B"/>
+        <path d="M311 280 L335 270 L352 283 L346 309 L321 317 L308 299Z" fill="#FF9E9A"/>
+        <path d="M139 317 L165 328 L145 333 Z" fill="#FEA486" opacity=".55"/>
+        <path d="M317 337 L346 328 L335 341 Z" fill="#E45960" opacity=".5"/>
+        <path d="M112 211 L122 206 M117 221 L130 219 M359 205 L372 210" stroke="#FCA699" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      </g>
+      <g id="current-eyes" data-name="Eyes with moving paper eyelids">
+        <defs><clipPath id="current-left-eye-clip"><ellipse cx="186" cy="235" rx="26" ry="25"/></clipPath><clipPath id="current-right-eye-clip"><ellipse cx="290" cy="235" rx="26" ry="25"/></clipPath></defs>
+        <ellipse cx="186" cy="235" rx="26" ry="25" fill="#FFF5DF"/><ellipse cx="290" cy="235" rx="26" ry="25" fill="#FFF5DF"/>
+        <ellipse id="current-left-eye" cx="186" cy="237" rx="14" ry="17" fill="#243D37"/><ellipse id="current-right-eye" cx="290" cy="237" rx="14" ry="17" fill="#243D37"/>
+        <g clip-path="url(#current-left-eye-clip)"><rect id="current-left-lid" x="159" y="209" width="54" height="25" fill="#DB5D59"/></g>
+        <g clip-path="url(#current-right-eye-clip)"><rect id="current-right-lid" x="263" y="209" width="54" height="25" fill="#DB5D59"/></g>
+      </g>
+      <g id="current-mouth-layer" data-name="06 · ANIMATED mouth · adjust Q control point">
+        <path id="current-mouth" data-part="mouth" d="M184 327 Q238 326.00 294 327" fill="none" stroke="#243D37" stroke-width="12" stroke-linecap="round"/>
+      </g>
+      <g id="current-collar" data-name="07 · Fixed collar and bottom details">
+        <path d="M188 387 L222 402 L208 447 L172 433 Z" fill="#72B89C"/>
+        <path d="M282 392 L311 380 L324 429 L271 437 Z" fill="#F8BC46"/>
+        <path d="M215 407 L246 419 L270 404 L256 455 L229 443 Z" fill="#124B52"/>
+      </g>
+    </g>
+    </svg><div class="card-foot">Make it match</div></div></section>
+<div class="bridge"><div class="status" aria-live="polite"><div id="eye-state" class="tag">Eyes adjusting</div><div id="mouth-state" class="tag">Mouth adjusting</div></div></div>
+<div class="progress-row"><div class="meter" aria-label="Match hold progress"><div class="fill" id="progress"></div></div><div id="timer" class="complete" aria-live="polite">Hold: 0.0 / 1.5s</div></div>
+<div class="controls"><div class="control"><div class="control-top"><label for="p1">Player 1 <span class="keys"> · A / D</span></label><span class="value" id="p1val">0</span></div><input id="p1" type="range" min="-10" max="10" value="0" step="1" aria-label="Player 1 control"></div><div class="control"><div class="control-top"><label for="p2">Player 2 <span class="keys"> · J / L</span></label><span class="value" id="p2val">0</span></div><input id="p2" type="range" min="-10" max="10" value="0" step="1" aria-label="Player 2 control"></div></div>
+<div class="bottom"><div class="presets" id="debug-presets" hidden aria-label="Choose a test expression"><span class="preset-label">Try an expression:</span><button data-preset="happy">Happy</button><button data-preset="sleepy">Sleepy</button><button data-preset="concerned">Concerned</button><button data-preset="alert">Alert</button></div><button id="reset" class="restart">Restart challenge</button></div><p class="note">Testing mode: use the sliders or A / D and J / L keys to simulate the two rotary controllers. Hold a match for 1.5 seconds.</p>
+</div><section id="challenge-2" class="navigation" hidden aria-labelledby="challenge-2-title">
+<div class="intro"><h1 id="challenge-2-title">Coordinate Navigation</h1><p>Guide the piece together. Stay on the path and pause at the exit.</p></div>
+<svg class="navigation-map" viewBox="0 0 800 450" role="img" aria-label="A cut-paper landscape with a winding path, two checkpoints and an exit">
+<!-- Flat, layered paper scenery sits beneath the playable path. -->
+<g aria-hidden="true">
+  <path d="M22 219 L30 190 60 174 112 177 147 196 153 219 120 227 60 229Z" fill="#dce6ce"/>
+  <path d="M633 218 L642 194 675 180 727 183 755 198 762 219 733 228 670 226Z" fill="#dce6ce"/>
+  <!-- Each canopy is one flat, irregular piece of cut paper. -->
+  <path d="M69 157 L92 157 95 226 70 229Z" fill="#d57d62"/>
+  <path d="M81 24 L46 73 58 72 28 119 43 117 15 166 145 166 118 119 131 120 105 73 119 75Z" fill="#519b82"/>
+  <path d="M688 156 L710 157 713 229 689 230Z" fill="#d57d62"/>
+  <path d="M700 27 L666 73 678 72 648 119 661 118 633 168 767 168 739 118 752 120 725 73 737 74Z" fill="#519b82"/>
+  <!-- Larger cloud cutouts -->
+  <g transform="translate(-45 -18) scale(1.22)">
+  <path d="M201 104 L205 91 217 85 225 87 236 77 251 78 261 87 271 87 281 96 282 108 273 115 214 115Z" fill="#f8d38a"/>
+  <path transform="translate(-90 0)" d="M558 91 L563 82 575 78 582 80 592 72 604 74 613 82 624 83 631 92 630 103 619 110 571 109 560 104Z" fill="#f8d38a"/>
+  </g>
+  <!-- Larger paper house, anchored at its base -->
+  <g transform="translate(-135.3 -102) scale(1.3)">
+  <path d="M424 281 L476 282 478 340 425 340Z" fill="#ee6b65"/>
+  <path d="M414 283 L451 248 489 283 478 291 424 290Z" fill="#326fba"/>
+  <path d="M434 298 L450 298 450 314 434 314Z" fill="#f5bd4d"/>
+  <path d="M442 298 L442 314 M434 306 L450 306" stroke="#ee6b65" stroke-width="2"/>
+  <path d="M459 309 L470 309 470 340 459 340Z" fill="#f9edd5"/>
+  <circle cx="467" cy="326" r="1.8" fill="#203e38"/>
+  </g>
+  <!-- pond, bench and flowers -->
+  <g transform="translate(-137.5 -85) scale(1.25)">
+  <path d="M512 326 L518 313 535 305 560 306 578 315 582 326 574 338 555 344 529 343 515 336Z" fill="#90b3d1"/>
+  <path d="M527 320 L563 320 567 330 530 330Z" fill="#d57d62"/>
+  <path d="M533 330 L537 330 537 338 533 338 M559 330 L563 330 563 338 559 338Z" fill="#a96054"/>
+  </g>
+  <g transform="translate(-114 -102) scale(1.3)">
+  <path d="M370 340 L371 318 M392 340 L391 324" stroke="#519b82" stroke-width="4"/>
+  <path d="M371 335 L359 326 362 335 371 340 M371 335 L380 327 379 336 371 340 M391 338 L382 331 384 338 391 342 M391 338 L400 330 398 338 391 342" fill="#72b89c"/>
+  <path d="M361 317 L365 310 373 307 380 311 382 317 378 323 369 325 363 322Z M384 325 L388 319 394 318 400 322 400 328 395 332 389 331Z" fill="#f5bd4d"/>
+  <circle cx="371" cy="316" r="3" fill="#d57d62"/><circle cx="392" cy="325" r="2.5" fill="#d57d62"/>
+  </g>
+  <path d="M318 393 L315 377 323 385 328 374 333 386 341 379 338 393Z M608 396 L605 379 613 386 617 375 623 387 631 380 628 396Z" fill="#72b89c"/>
+</g>
+<!-- The unchanged 80-unit path follows the collision centerline exactly. -->
+<polyline points="75,370 210,370 410,170 555,170 665,285 745,285" fill="none" stroke="#a6cbb2" stroke-width="80" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75" cy="370" r="17" fill="#f9edd5"/><circle id="nav-checkpoint-1" class="nav-checkpoint" cx="210" cy="370" r="13"/><circle id="nav-checkpoint-2" class="nav-checkpoint" cx="555" cy="170" r="13"/>
+<circle class="nav-exit" cx="745" cy="285" r="19"/><text x="745" y="290" text-anchor="middle" fill="#203e38" font-size="15" font-weight="bold">★</text>
+<circle id="nav-player" class="nav-player" cx="75" cy="370" r="12"/>
+</svg><div class="navigation-controls"><span>PLAYER 1 · A / D · horizontal</span><span>PLAYER 2 · W / S · vertical</span></div>
+<div class="nav-hold"><div class="nav-hold-head"><span id="nav-hold-label">Reach the exit</span><span id="nav-hold-time">0.0 / 0.5s</span></div><div id="nav-hold-progress" class="nav-hold-track" role="progressbar" aria-label="Exit hold progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="nav-hold-fill" class="nav-hold-fill"></div></div></div>
+<div class="navigation-info"><p id="nav-status" class="navigation-status" role="status" aria-live="polite">Move together to reach the exit.</p><button id="nav-restart" class="nav-button">Restart challenge</button></div></section>
+<section id="escape-success" class="navigation-finish" hidden><h1>Escape Successful!</h1><p>You found your way together.</p><button id="new-game" class="nav-button">New game</button></section>
+</main><script>
+const presets = { happy:[.5,.8], sleepy:[.2,.5], concerned:[.5,.2], alert:[.8,.5] };
+const HOLD_MS = 1500, TRANSITION_MS = 1600, TOLERANCE = .05;
+const $ = id => document.getElementById(id);
+const p1 = $('p1'), p2 = $('p2');
+let targetName, target, state = 'playing', holdStart = null, transitionTimer = null;
+
+// The mapping is shared by every input method.
+function calculateFace(a, b) {
+  return { eye:.5 + .025 * (a + b), mouth:.5 + .025 * (a - b) };
+}
+function clamp(value) { return Math.max(-10, Math.min(10, Number(value) || 0)); }
+function displayFace(prefix, eye, mouth) {
+  for (const side of ['left','right']) {
+    $(prefix+'-'+side+'-lid').setAttribute('height', ((1-Math.max(0,Math.min(1,eye)))*52).toFixed(2));
+  }
+  $(prefix+'-mouth').setAttribute('d', `M184 327 Q238 ${(326+(mouth-.5)*220).toFixed(2)} 294 327`);
+}
+function setIndicators(eyeMatched, mouthMatched) {
+  for (const [name, matched] of [['eye',eyeMatched],['mouth',mouthMatched]]) {
+    const node = $(name+'-state');
+    node.classList.toggle('on', matched);
+    node.textContent = matched ? `✓ ${name === 'eye' ? 'Eyes' : 'Mouth'} matched` : `${name === 'eye' ? 'Eyes' : 'Mouth'} adjusting`;
+  }
+}
+function showProgress(ms) {
+  $('progress').style.width = `${Math.min(1, ms/HOLD_MS)*100}%`;
+  $('timer').textContent = `Hold: ${(ms/1000).toFixed(1)} / 1.5s`;
+}
+function renderInputs() {
+  for (const input of [p1,p2]) {
+    const value = clamp(input.value);
+    input.value = value;
+    $(input.id+'val').textContent = value > 0 ? '+'+value : value;
+  }
+  const face = calculateFace(Number(p1.value), Number(p2.value));
+  displayFace('current', face.eye, face.mouth);
+  return face;
+}
+function handleInput() {
+  if (state === 'completed' || state === 'transitioning') return;
+  const face = renderInputs();
+  const eyes = Math.abs(face.eye-target[0]) <= TOLERANCE + 1e-8;
+  const mouth = Math.abs(face.mouth-target[1]) <= TOLERANCE + 1e-8;
+  setIndicators(eyes, mouth);
+  if (eyes && mouth) {
+    if (state !== 'holding') { state = 'holding'; holdStart = performance.now(); }
+  } else {
+    state = 'playing'; holdStart = null; showProgress(0);
+  }
+}
+function cancelTransition() {
+  if (transitionTimer !== null) clearTimeout(transitionTimer);
+  transitionTimer = null;
+}
+function resetChallenge() {
+  navigation.stop();
+  cancelTransition();
+  state = 'playing'; holdStart = null;
+  $('challenge-1').hidden = false; $('challenge-2').hidden = true; $('escape-success').hidden = true;
+  $('nav-background-decor').hidden = true; $('chapter-label').textContent = 'A cooperative puzzle · Challenge 01';
+  document.body.classList.remove('solved');
+  p1.disabled = p2.disabled = false;
+  p1.value = p2.value = 0;
+  renderInputs(); setIndicators(false, false); showProgress(0);
+}
+function chooseTarget(name) {
+  if (!presets[name]) return;
+  targetName = name; target = presets[name];
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    const active = btn.dataset.preset === name;
+    btn.classList.toggle('selected', active); btn.setAttribute('aria-pressed', active);
+  });
+  displayFace('target', ...target);
+  resetChallenge();
+}
+function startNewGame() {
+  const names = Object.keys(presets);
+  chooseTarget(names[Math.floor(Math.random()*names.length)]);
+}
+// Future challenges can be added to this screen registry.
+const challenges = { 2: $('challenge-2') };
+function transitionToChallenge(number) {
+  if (state !== 'completed' || !challenges[number]) return;
+  state = 'transitioning'; transitionTimer = null;
+  $('challenge-1').hidden = true;
+  challenges[number].hidden = false;
+  if (number === 2) { $('chapter-label').textContent = 'A cooperative puzzle · Challenge 02'; $('nav-background-decor').hidden = false; navigation.start(); }
+}
+function completeChallenge() {
+  if (state !== 'holding') return;
+  state = 'completed'; holdStart = null;
+  p1.disabled = p2.disabled = true;
+  $('progress').style.width = '100%';
+  $('timer').textContent = '✓ Challenge completed!';
+  document.body.classList.add('solved');
+  transitionTimer = setTimeout(() => transitionToChallenge(2), TRANSITION_MS);
+}
+function tick(now) {
+  if (state === 'holding') {
+    const elapsed = Math.min(HOLD_MS, Math.max(0, now-holdStart));
+    showProgress(elapsed);
+    if (elapsed >= HOLD_MS) completeChallenge();
+  }
+  requestAnimationFrame(tick);
+}
+for (const btn of document.querySelectorAll('[data-preset]')) btn.addEventListener('click', () => chooseTarget(btn.dataset.preset));
+$('debug-presets').hidden = new URLSearchParams(location.search).get('debug') !== '1';
+$('reset').addEventListener('click', resetChallenge);
+$('new-game').addEventListener('click', startNewGame);
+p1.addEventListener('input', handleInput); p2.addEventListener('input', handleInput);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || state === 'completed' || state === 'transitioning') return;
+  const map = {a:[p1,-1], d:[p1,1], j:[p2,-1], l:[p2,1]};
+  const action = map[event.key.toLowerCase()];
+  if (!action) return;
+  event.preventDefault();
+  action[0].value = clamp(Number(action[0].value) + action[1]);
+  handleInput();
+});
+
+// Challenge 2 owns its input, simulation, rendering and lifecycle.
+const navigation = (() => {
+  const points = [{x:75,y:370},{x:210,y:370},{x:410,y:170},{x:555,y:170},{x:665,y:285},{x:745,y:285}];
+  const checkpoints = [points[1], points[3]], exit = points[5];
+  const radius = 12, pathRadius = 40, speed = 140, checkpointRadius = 18, exitRadius = 22;
+  const deadZone = 0.12, exitHoldDuration = 0.5;
+  let active = false, phase = 'idle', position = {...points[0]}, checkpoint = 0;
+  let exitHold = 0, lastFrame = null, finishTimer = null, generation = 0;
+  const keys = new Set();
+  let joystick = {x:0,y:0};
+  const axis = value => Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
+  // Normalize once on input: both movement and neutral checks read these values.
+  function processAxis(value) {
+    const raw = axis(value), magnitude = Math.abs(raw);
+    return magnitude <= deadZone ? 0 : axis(Math.sign(raw) * (magnitude-deadZone)/(1-deadZone));
+  }
+  // Future WebSocket code can pass its parsed message to this adapter.
+  const inputAdapter = {
+    read() { return {...joystick}; },
+    setMessage(message) {
+      if (!message || message.type !== 'joysticks' || !message.players || !message.players.p1 || !message.players.p2) return false;
+      joystick = {x:processAxis(message.players.p1.x), y:processAxis(message.players.p2.y)};
+      return true;
+    },
+    clear() { keys.clear(); joystick = {x:0,y:0}; },
+    fromKeys() {
+      this.setMessage({type:'joysticks', players:{p1:{x:Number(keys.has('d'))-Number(keys.has('a'))},p2:{y:Number(keys.has('s'))-Number(keys.has('w'))}}});
+    }
+  };
+  function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y); }
+  function segmentDistance(p,a,b) {
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));
+    return Math.hypot(p.x-(a.x+t*dx), p.y-(a.y+t*dy));
+  }
+  function onPath(p) { return points.slice(1).some((b,i)=>segmentDistance(p,points[i],b) <= pathRadius-radius+1e-7); }
+  function animateOnce(node, animationClass) {
+    node.classList.remove(animationClass);
+    void node.getBoundingClientRect();
+    node.classList.add(animationClass);
+  }
+  function clearAnimations() {
+    $('nav-player').classList.remove('fail-flash');
+    checkpoints.forEach((_,i)=>$('nav-checkpoint-'+(i+1)).classList.remove('pulse'));
+  }
+  function renderHold() {
+    const progress = Math.min(1, Math.max(0, exitHold/exitHoldDuration));
+    $('nav-hold-fill').style.width = `${progress*100}%`;
+    $('nav-hold-progress').setAttribute('aria-valuenow', Math.round(progress*100));
+    $('nav-hold-time').textContent = `${Math.min(exitHold,exitHoldDuration).toFixed(1)} / 0.5s`;
+    $('nav-hold-label').textContent = phase==='completed' || phase==='transitioning' ? 'Challenge Completed!' : exitHold>0 ? 'Hold at the exit' : 'Reach the exit';
+  }
+  function render() {
+    $('nav-player').setAttribute('cx',position.x); $('nav-player').setAttribute('cy',position.y);
+    checkpoints.forEach((_,i)=>$('nav-checkpoint-'+(i+1)).classList.toggle('active',i<checkpoint));
+    renderHold();
+  }
+  function fail() {
+    phase='waiting'; exitHold=0;
+    position={...(checkpoint ? checkpoints[checkpoint-1] : points[0])};
+    $('nav-status').textContent='Off the Path! Release both joysticks to continue.';
+    animateOnce($('nav-player'), 'fail-flash');
+  }
+  function complete() {
+    if (phase !== 'playing') return;
+    phase='completed'; exitHold=exitHoldDuration; inputAdapter.clear();
+    $('nav-status').textContent='✓ Challenge completed!';
+    finishTimer=setTimeout(()=>{
+      if (!active || phase !== 'completed') return;
+      phase='transitioning'; active=false; finishTimer=null;
+      $('challenge-2').hidden=true; $('escape-success').hidden=false;
+    },1600);
+  }
+  // Simulation is independent of SVG rendering and uses seconds.
+  function update(dt, input) {
+    if (!active) return;
+    const x=axis(input.x), y=axis(input.y), neutral=x===0 && y===0;
+    if (phase==='waiting') {
+      if (neutral) { phase='playing'; $('nav-status').textContent='Move together to reach the exit.'; }
+      return;
+    }
+    if (phase!=='playing') return;
+    const magnitude=Math.hypot(x,y), scale=magnitude>1 ? 1/magnitude : 1;
+    const next={x:position.x+x*scale*speed*dt,y:position.y+y*scale*speed*dt};
+    if (!onPath(next)) { fail(); return; }
+    position=next;
+    if (checkpoint<checkpoints.length && distance(position,checkpoints[checkpoint])<=checkpointRadius) {
+      checkpoint++; $('nav-status').textContent=`Checkpoint ${checkpoint} reached!`;
+      animateOnce($('nav-checkpoint-'+checkpoint), 'pulse');
+    }
+    if (distance(position,exit)<=exitRadius && neutral) {
+      exitHold+=dt;
+      if (exitHold>=exitHoldDuration) complete();
+      else $('nav-status').textContent='Hold at the exit…';
+    } else {
+      if (exitHold>0) $('nav-status').textContent='Move together to reach the exit.';
+      exitHold=0;
+    }
+  }
+  function frame(now, run) {
+    if (!active || run !== generation) return;
+    const dt=lastFrame===null ? 0 : Math.min(.05,Math.max(0,(now-lastFrame)/1000));
+    lastFrame=now; update(dt,inputAdapter.read()); render();
+    if (active) requestAnimationFrame(time => frame(time, run));
+  }
+  function stop() {
+    active=false; phase='idle'; lastFrame=null; generation++; inputAdapter.clear();
+    if (finishTimer!==null) clearTimeout(finishTimer);
+    finishTimer=null;
+  }
+  function start() {
+    stop(); clearAnimations(); position={...points[0]}; checkpoint=0; exitHold=0;
+    active=true; phase='playing'; $('nav-status').textContent='Move together to reach the exit.';
+    render(); const run=generation; requestAnimationFrame(time => frame(time, run));
+  }
+  function restart() { start(); }
+  document.addEventListener('keydown', event=>{
+    const key=event.key.toLowerCase();
+    if (!active || !['a','d','w','s'].includes(key) || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (phase==='playing' || phase==='waiting') { keys.add(key); inputAdapter.fromKeys(); }
+  });
+  document.addEventListener('keyup', event=>{
+    const key=event.key.toLowerCase();
+    if (!active || !['a','d','w','s'].includes(key)) return;
+    keys.delete(key); inputAdapter.fromKeys();
+  });
+  window.addEventListener('blur',()=>{
+    inputAdapter.clear(); lastFrame=null; exitHold=0; renderHold();
+    if (active && phase==='playing') { phase='waiting'; $('nav-status').textContent='Paused. Release both controls to continue.'; }
+  });
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) {inputAdapter.clear();lastFrame=null;exitHold=0;renderHold();if(active && phase==='playing'){phase='waiting';$('nav-status').textContent='Paused. Release both controls to continue.';}} });
+  $('nav-player').addEventListener('animationend', ()=>$('nav-player').classList.remove('fail-flash'));
+  checkpoints.forEach((_,i)=>{ const node=$('nav-checkpoint-'+(i+1)); node.addEventListener('animationend',()=>node.classList.remove('pulse')); });
+  $('nav-restart').addEventListener('click', restart);
+  return {start,stop,inputAdapter};
+})();
+
+startNewGame(); requestAnimationFrame(tick);
+</script></body></html>
