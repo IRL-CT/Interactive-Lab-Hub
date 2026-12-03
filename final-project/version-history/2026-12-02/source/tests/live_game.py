@@ -77,7 +77,7 @@ class LiveGameTests(unittest.TestCase):
         self.game.cleared, self.game.phase = [0, 1], "NAVIGATE"
         self.game.position = {"x": 550, "y": 165}
         self.game.tick(.02, 1)
-        self.assertEqual((self.game.gate, self.game.checkpoint), (2, 2))
+        self.assertEqual((self.game.gate, self.game.checkpoint), (1, 2))
         self.game.cleared, self.game.phase = [0, 1, 2], "NAVIGATE"
         self.game.position = dict(GEOMETRY["exit"])
         for i in range(1, 31):
@@ -133,14 +133,15 @@ class LiveGameTests(unittest.TestCase):
         self.assertFalse(self.game.ready("A"))
         self.assertEqual(self.game.axes("A"), (1, 1))
 
-    def test_reset_calibration_scopes_and_cancels_pending_capture(self):
+    def test_recalibration_does_not_reset_game_or_partner_capture(self):
         self.game.started = True
         self.game.capturing["B"] = "red"
         epoch = self.game.calibration_epoch["B"]
         self.game.reset_calibration("A", "colors")
-        self.assertFalse(self.game.started)
-        self.assertIsNone(self.game.capturing["B"])
-        self.assertGreater(self.game.calibration_epoch["B"], epoch)
+        self.assertTrue(self.game.started)
+        self.assertEqual(self.game.capturing["B"], "red")
+        self.assertEqual(self.game.calibration_epoch["B"], epoch)
+        self.assertTrue(self.game.recalibrating["A"])
         self.assertIn("right", self.game.calibration["A"])
         self.assertNotIn("red", self.game.calibration["A"])
         self.assertTrue(self.game.ready("B"))
@@ -149,6 +150,84 @@ class LiveGameTests(unittest.TestCase):
         self.assertTrue(self.game.ready("B"))
         with self.assertRaises(ValueError):
             self.game.reset_calibration("B", "invalid")
+
+    def test_recalibration_preserves_checkpoint_roads_position_and_locked_tasks(self):
+        self.feed(1)
+        self.game.start(1)
+        self.game.checkpoint, self.game.gate = 1, 1
+        self.game.cleared = [0]
+        self.game.position = {"x": 275, "y": 155}
+        self.game.done["B"] = True
+        before = (dict(self.game.position), list(self.game.cleared), dict(self.game.done))
+        self.game.reset_calibration("A", "colors")
+        self.game.tick(.05, 1)
+        self.assertEqual((self.game.checkpoint, self.game.gate, self.game.phase), (1, 1, "COLOR_TASK"))
+        self.assertEqual((self.game.position, self.game.cleared, self.game.done), before)
+        self.assertIn("recalibrating", self.game.pause_reason(1))
+        with self.assertRaises(ValueError):
+            self.game.resume_calibration("A", 1)
+        self.game.calibration["A"] = json.loads(json.dumps(REFS))
+        self.game.resume_calibration("A", 1)
+        self.assertFalse(self.game.recalibrating["A"])
+        self.assertEqual((self.game.position, self.game.cleared, self.game.done), before)
+        self.assertEqual(self.game.pause_reason(1), "")
+
+    def test_cancel_recalibration_restores_references_and_keeps_play_position(self):
+        self.feed(1)
+        self.game.start(1)
+        self.game.phase = "NAVIGATE"
+        self.game.position = {"x": 115, "y": 325}
+        self.game.cleared = [0]
+        self.game.reset_calibration("A", "all")
+        self.game.calibration["A"]["neutral"] = {"x": 400, "y": 400}
+        self.game.cancel_calibration("A")
+        self.assertEqual(self.game.calibration["A"], REFS)
+        self.assertEqual(self.game.position, {"x": 115, "y": 325})
+        self.assertEqual(self.game.phase, "NAVIGATE")
+        self.assertTrue(self.game.wait_neutral)
+
+    def test_manual_confirmation_is_own_current_task_and_cannot_skip_rounds(self):
+        self.feed(1, a=(50,50,50), b=(50,50,50))
+        self.game.start(1)
+        with self.assertRaises(ValueError):
+            self.game.manual_confirm("A", 1, 1)
+        self.game.manual_confirm("A", 0, 1)
+        self.game.tick(.02, 1)
+        self.assertEqual(self.game.cleared, [])
+        self.assertTrue(self.game.done["A"])
+        self.assertFalse(self.game.done["B"])
+        self.game.manual_confirm("B", 0, 1)
+        self.game.tick(.02, 1)
+        self.assertEqual(self.game.cleared, [0])
+        self.assertTrue(all(self.game.manual_confirmed.values()))
+        with self.assertRaises(ValueError):
+            self.game.manual_confirm("A", 0, 1)
+
+    def test_exactly_two_color_rounds_unlock_all_three_map_segments(self):
+        self.feed(1)
+        self.game.start(1)
+        for player in "AB":
+            self.game.manual_confirm(player, 0, 1)
+        self.game.tick(.02, 1)
+        self.assertEqual(self.game.cleared, [0])
+        self.game.phase, self.game.wait_neutral = "NAVIGATE", False
+        self.game.position = {"x": 275, "y": 155}
+        self.game.tick(.02, 1)
+        self.assertEqual((self.game.gate, self.game.phase), (1, "COLOR_TASK"))
+        for player in "AB":
+            self.game.manual_confirm(player, 1, 1)
+        self.game.tick(.02, 1)
+        self.assertEqual(self.game.cleared, [0,1,2])
+        self.game.phase, self.game.wait_neutral = "NAVIGATE", False
+        self.game.position = {"x": 550, "y": 165}
+        self.game.tick(.02, 1)
+        self.assertEqual((self.game.checkpoint, self.game.gate, self.game.phase), (2,1,"NAVIGATE"))
+        self.assertEqual(self.game.snapshot("A", 1, 1)["publicState"]["navigation"]["colorRoundCount"], 2)
+        self.game.position = dict(GEOMETRY["exit"])
+        for i in range(30):
+            self.feed(1+i*.02, i+2)
+            self.game.tick(.02, 1+i*.02)
+        self.assertEqual(self.game.phase, "COMPLETE")
 
     def test_capture_uses_recent_window_not_old_position(self):
         self.game.calibration["A"] = {}

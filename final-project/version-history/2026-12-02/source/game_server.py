@@ -19,8 +19,8 @@ from websockets.exceptions import ConnectionClosed, WebSocketException
 
 ROOT = Path(__file__).resolve().parent
 COLORS = ("red", "yellow", "blue", "empty")
-TARGETS = ({"A": "red", "B": "blue"}, {"A": "yellow", "B": "red"},
-           {"A": "blue", "B": "yellow"})
+TARGETS = ({"A": "red", "B": "blue"}, {"A": "yellow", "B": "red"})
+UNLOCKS = ((0,), (1, 2))
 
 
 def number(value, low, high):
@@ -52,6 +52,8 @@ class Game:
         self.views = {p: 0 for p in "AB"}
         self.capturing = {p: None for p in "AB"}
         self.calibration_epoch = {p: 0 for p in "AB"}
+        self.recalibrating = {p: False for p in "AB"}
+        self.calibration_backup = {p: None for p in "AB"}
         self.paths = []
         for segment in geometry["segments"]:
             points, start = [tuple(segment["start"])], segment["start"]
@@ -69,9 +71,14 @@ class Game:
         for p in "AB":
             self.capturing[p] = None
             self.calibration_epoch[p] += 1
+            if self.calibration_backup[p] is not None:
+                self.calibration[p] = self.calibration_backup[p]
+            self.calibration_backup[p] = None
+            self.recalibrating[p] = False
         self.position = dict(self.geometry["start"])
         self.checkpoint, self.gate = 0, 0
         self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
+        self.manual_confirmed = {p: False for p in "AB"}
         self.cleared, self.started = [], False
         self.phase, self.notice, self.exit_hold = "COLOR_TASK", "Calibrate both controllers, then start.", 0.0
         self.wait_neutral = True
@@ -110,8 +117,8 @@ class Game:
         return bool(sample and sample["colorTime"] is not None and now - sample["colorTime"] < 0.5)
 
     def capture(self, player, kind, now):
-        if self.started:
-            raise ValueError("Restart the challenge before recalibrating.")
+        if self.started and not self.recalibrating[player]:
+            raise ValueError("Choose Recalibrate to pause and keep your game progress first.")
         if kind not in (*COLORS, "neutral", "right", "down"):
             raise ValueError("Unknown calibration step")
         field = "colorRaw" if kind in COLORS else "joystick"
@@ -150,13 +157,49 @@ class Game:
     def reset_calibration(self, player, scope):
         if scope not in ("colors", "all"):
             raise ValueError("Unknown reset scope")
-        self.reset()
+        if self.started and not self.recalibrating[player]:
+            self.calibration_backup[player] = json.loads(json.dumps(self.calibration[player]))
+        self.recalibrating[player] = self.started
+        # Freeze play without touching position, gates, revealed roads or completed scans.
+        self.capturing[player] = None
+        self.calibration_epoch[player] += 1
+        self.holds[player], self.exit_hold, self.wait_neutral = 0.0, 0.0, True
         if scope == "all":
             self.calibration[player].clear()
         else:
             for color in COLORS:
                 self.calibration[player].pop(color, None)
         self.history[player].clear()
+        self.notice = f"Player {player} is recalibrating. Your progress is saved."
+
+    def resume_calibration(self, player, now):
+        if not self.recalibrating[player]:
+            raise ValueError("No recalibration is in progress for your controller.")
+        if self.capturing[player] or not self.ready(player) or not self.fresh(player, now):
+            raise ValueError("Finish your calibration and reconnect your controller first.")
+        self.recalibrating[player] = False
+        self.calibration_backup[player] = None
+        self.wait_neutral = True
+        self.notice = f"Calibration saved. Continue from checkpoint {self.checkpoint}."
+
+    def cancel_calibration(self, player):
+        if not self.recalibrating[player] or self.calibration_backup[player] is None:
+            raise ValueError("No saved calibration to restore.")
+        self.calibration_epoch[player] += 1
+        self.capturing[player] = None
+        self.calibration[player] = self.calibration_backup[player]
+        self.calibration_backup[player] = None
+        self.recalibrating[player] = False
+        self.wait_neutral = True
+        self.notice = "Previous calibration restored. Your game progress is unchanged."
+
+    def manual_confirm(self, player, gate, now):
+        if (not self.started or self.phase != "COLOR_TASK" or type(gate) is not int
+                or gate != self.gate or self.pause_reason(now) or any(self.capturing.values())):
+            raise ValueError("Manual confirmation is available only for your current active color task.")
+        if not self.done[player]:
+            self.done[player], self.holds[player], self.manual_confirmed[player] = True, 0.3, True
+            self.notice = f"Player {player} manually confirmed their target color."
 
     def ready(self, player):
         return all(k in self.calibration[player] for k in (*COLORS, "neutral", "right", "down"))
@@ -190,6 +233,8 @@ class Game:
         return best if best != "empty" and distance(value, refs[best]) <= threshold else None
 
     def start(self, now):
+        if self.started:
+            raise ValueError("This game is already running. Use Resume after recalibrating.")
         if any(self.capturing.values()):
             raise ValueError("Wait for calibration capture to finish.")
         if not all(self.ready(p) and self.fresh(p, now) and self.color_fresh(p, now)
@@ -212,6 +257,9 @@ class Game:
     def pause_reason(self, now):
         if not self.started:
             return "Complete calibration, then press Start challenge."
+        if any(self.recalibrating.values()):
+            players = ", ".join(p for p in "AB" if self.recalibrating[p])
+            return f"Player {players} recalibrating. Position, checkpoint and scan progress are saved."
         if not all(self.fresh(p, now) and self.views[p] for p in "AB"):
             return "Waiting for both players and fresh joystick data."
         return ""
@@ -234,7 +282,7 @@ class Game:
                     if self.holds[p] >= 0.3:
                         self.done[p] = True
             if all(self.done.values()):
-                self.cleared.append(self.gate)
+                self.cleared = sorted(set(self.cleared).union(UNLOCKS[self.gate]))
                 self.phase, self.wait_neutral = "REVEAL", True
                 self.reveal_until = now + 0.65
                 self.notice = "Path revealed! Return both joysticks to neutral."
@@ -269,9 +317,13 @@ class Game:
             target = self.geometry["checkpoints"][self.checkpoint]
             if distance(point, (target["x"], target["y"])) <= 18:
                 self.checkpoint += 1
-                self.gate = self.checkpoint
-                self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
-                self.phase, self.notice = "COLOR_TASK", "Checkpoint reached! Scan your next colors."
+                if self.checkpoint < len(TARGETS):
+                    self.gate = self.checkpoint
+                    self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
+                    self.manual_confirmed = {p: False for p in "AB"}
+                    self.phase, self.notice = "COLOR_TASK", "Checkpoint reached! Scan your final colors."
+                else:
+                    self.notice = "Final checkpoint reached. Keep guiding the piece to the exit."
         target = self.geometry["exit"]
         if self.checkpoint == 2 and 2 in self.cleared and distance(point, (target["x"], target["y"])) <= 22 and neutral:
             self.exit_hold += dt
@@ -288,6 +340,7 @@ class Game:
             diagnostics[p] = {"online": self.fresh(p, now), "ready": self.ready(p),
                               "steps": list(self.calibration[p]), "axes": self.axes(p),
                               "capturing": self.capturing[p],
+                              "recalibrating": self.recalibrating[p],
                               "color": self.detected(p, now),
                               "colorRaw": sample["colorRaw"] if self.color_fresh(p, now) else None,
                               "joystick": sample["joystick"] if self.fresh(p, now) else None}
@@ -298,6 +351,7 @@ class Game:
                 "paused": bool(reason), "pauseReason": reason,
                 "publicState": {"navigation": {"phase": self.phase, "gateIndex": self.gate,
                     "targets": TARGETS[self.gate], "gateCompleted": dict(self.done),
+                    "colorRoundCount": len(TARGETS), "manualConfirmed": dict(self.manual_confirmed),
                     "scanProgress": {p: min(1, self.holds[p] / 0.3) for p in "AB"},
                     "clearedSegments": list(self.cleared), "lastReachedCheckpoint": self.checkpoint,
                     "position": dict(self.position)}, "hardware": diagnostics,
@@ -386,8 +440,8 @@ async def run(args):
                         step = msg.get("step")
                         if step not in (*COLORS, "neutral", "right", "down"):
                             raise ValueError("Unknown calibration step")
-                        if game.started or game.capturing[player]:
-                            raise ValueError("Finish the current capture or restart the challenge first.")
+                        if (game.started and not game.recalibrating[player]) or game.capturing[player]:
+                            raise ValueError("Choose Recalibrate first, or finish your current capture.")
                         epoch = game.calibration_epoch[player]
                         game.capturing[player] = step
                         try:
@@ -408,12 +462,24 @@ async def run(args):
                     elif msg.get("type") == "reset_calibration":
                         game.reset_calibration(player, msg.get("scope"))
                         save_calibration()
-                        text = f"Reset {msg['scope']} calibration for player {player}. The challenge is back in setup."
+                        text = f"Recalibrating {msg['scope']} for player {player}. Game progress is preserved."
+                    elif msg.get("type") == "resume_calibration":
+                        game.resume_calibration(player, time.monotonic())
+                        save_calibration()
+                        text = "Calibration saved. Your game continues from the same position and checkpoint."
+                    elif msg.get("type") == "cancel_calibration":
+                        game.cancel_calibration(player)
+                        save_calibration()
+                        text = "Previous calibration restored. Continue your saved game."
+                    elif msg.get("type") == "manual_confirm_color":
+                        game.manual_confirm(player, msg.get("gateIndex"), time.monotonic())
+                        text = "Your color was manually confirmed. Both players must finish their own task."
                     elif msg.get("type") == "start":
                         game.start(time.monotonic())
                         text = "Challenge started."
                     elif msg.get("type") == "restart":
                         game.reset()
+                        save_calibration()
                         text = "Challenge reset. Calibration kept."
                     else:
                         raise ValueError("Unknown command")

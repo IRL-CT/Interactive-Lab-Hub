@@ -78,7 +78,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     def fetch_page():
                         with urlopen(f"http://127.0.0.1:{http_port}/", timeout=3) as response:
                             return response.read().decode()
-                    self.assertIn('src="live-connection.js?v=3"', await asyncio.to_thread(fetch_page))
+                    self.assertIn('src="live-connection.js?v=4"', await asyncio.to_thread(fetch_page))
                     if os.environ.get("ESCAPE_BROWSER_TEST") == "1":
                         browser = await asyncio.create_subprocess_exec(
                             "node", str(root / "tests/live-browser.cjs"), links["A"], links["B"],
@@ -120,6 +120,17 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.frames["A"]["colorRaw"] = {"r": 80, "g": 10, "b": 10, "clear": 100}
                         state = await receive(a, lambda m: m.get("publicState", {}).get("navigation", {}).get("clearedSegments") == [0])
                         self.assertEqual(state["currentPlayer"], "A")
+                        saved_position = state["publicState"]["navigation"]["position"]
+                        notice = await command(a, {"type": "reset_calibration", "scope": "colors"})
+                        self.assertTrue(notice["ok"])
+                        paused_setup = await receive(a, lambda m: m.get("publicState", {}).get("hardware", {}).get("A", {}).get("recalibrating"))
+                        self.assertTrue(paused_setup["paused"])
+                        self.assertTrue(paused_setup["publicState"]["started"])
+                        self.assertEqual(paused_setup["publicState"]["navigation"]["position"], saved_position)
+                        self.assertEqual(paused_setup["publicState"]["navigation"]["clearedSegments"], [0])
+                        self.assertTrue((await command(a, {"type": "cancel_calibration"}))["ok"])
+                        resumed = await receive(a, lambda m: "publicState" in m and not m["publicState"]["hardware"]["A"]["recalibrating"])
+                        self.assertEqual(resumed["publicState"]["navigation"]["clearedSegments"], [0])
                         await b.close()
                         paused = await receive(a, lambda m: m.get("paused") and not m.get("partnerConnected", True))
                         self.assertEqual(paused["publicState"]["navigation"]["clearedSegments"], [0])

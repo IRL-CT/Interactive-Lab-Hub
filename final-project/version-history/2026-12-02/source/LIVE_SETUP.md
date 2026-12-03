@@ -116,3 +116,47 @@ Version 3 validation: thirteen Python tests (including real local WebSocket/HTTP
 all nine original Node regression files, automatic-calibration state tests and client screen
 transition/event tests using a DOM/WebSocket harness. Actual visual browser rendering and
 physical Pi playtesting remain local checks; the build environment has no Chromium binary.
+
+
+## Version 4 — two scan rounds and recalibration without losing progress
+
+There are still three project challenges. This build connects Challenge 2 only and
+changes its internal color/joystick cycles from three to **two**:
+
+1. A red / B blue unlocks segment 0, from the start to checkpoint 1.
+2. A yellow / B red unlocks segments 1 and 2 together, from checkpoint 1 through
+   checkpoint 2 to the exit. Checkpoint 2 remains a recovery point, with no third scan.
+
+**In-game recalibration:** select Recalibrate colors or Recalibrate controller.
+The server pauses both players while preserving the current position, checkpoint,
+current scan round, already revealed roads and both players' completed color tasks.
+Only the requesting player's selected calibration references are cleared. Follow the
+same guided calibration prompts, then click **Resume saved game**. Movement requires
+both sticks to return to neutral before continuing. The other player remains on the
+challenge page with a pause message. If both recalibrate, both must resume separately.
+
+**Cancel:** Cancel · keep previous calibration restores your references from before
+recalibration and returns to your saved game. Failed calibration does not force a restart.
+
+**Manual fallback:** during an active color task, Manually confirm my target color
+explicitly uses the player's confirmation instead of sensor classification. It is marked
+as manual, completes only the signed-in player's current task and cannot skip rounds or
+confirm the other player's task. Both must still finish before the road unlocks.
+This is intended for playtesting when lighting or the sensor makes a color unreliable.
+
+Restart challenge and Play again deliberately start a new game. Recalibration itself
+never restarts the game. Progress preservation is within the running game server; the
+one-time ZIP installation below requires a server restart, and stopping that process
+still loses the current in-memory game. Browser refresh/reconnect retains that game.
+
+Installing version 4: transfer EscapeTogether-Live-L2-v4.zip to Pi A, stop only the game
+server, extract it into your home directory and run bash ~/escape-live/start_game.sh.
+Both sensor servers on port 8765 stay running. Open the new private player links.
+Existing calibration.json is excluded from the ZIP and is preserved on installation.
+
+Version 4 validation: seventeen Python tests, including real HTTP/WebSocket integration
+for recalibration pause/cancel with preserved revealed roads. Unit coverage includes exact
+checkpoint/position/task preservation, resume, calibration cancellation, per-player manual
+confirmation, stale-round rejection and completing the game after exactly two scan rounds.
+Client event tests cover recalibrate/resume/cancel/manual actions and all screen transitions.
+Physical hardware and visual browser rendering still require local testing.

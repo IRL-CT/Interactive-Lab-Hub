@@ -1,6 +1,9 @@
-# Escape Together — real Challenge 2, version 3
+# Escape Together — real Challenge 2, version 4
 
-Version 3 introduces separate setup / challenge / success screens. Begin calibration
+Version 4 adds two scan/steer rounds, in-game recalibration that preserves progress,
+and an explicit per-player manual color confirmation fallback.
+
+Version 3 introduced separate setup / challenge / success screens. Begin calibration
 once, follow the timed prompts and hold each item or joystick position while it samples.
 Only server-confirmed captures receive checkmarks. During color search the map is small;
 after a shared unlock it expands and shows the player's steering direction. Completion
