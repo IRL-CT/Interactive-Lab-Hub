@@ -49,7 +49,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
 
         async def command(ws, data):
             await ws.send(json.dumps(data))
-            return await receive(ws, lambda m: m.get("type") == "notice")
+            return await receive(ws, lambda m: m.get("type") == "notice" and not m.get("busy"))
 
         async with serve(lambda ws: fake_sensor(ws, "A"), "127.0.0.1", 0) as sensor_a, \
                 serve(lambda ws: fake_sensor(ws, "B"), "127.0.0.1", 0) as sensor_b:
@@ -78,7 +78,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     def fetch_page():
                         with urlopen(f"http://127.0.0.1:{http_port}/", timeout=3) as response:
                             return response.read().decode()
-                    self.assertIn('src="live-connection.js"', await asyncio.to_thread(fetch_page))
+                    self.assertIn('src="live-connection.js?v=2"', await asyncio.to_thread(fetch_page))
                     if os.environ.get("ESCAPE_BROWSER_TEST") == "1":
                         browser = await asyncio.create_subprocess_exec(
                             "node", str(root / "tests/live-browser.cjs"), links["A"], links["B"],
@@ -99,13 +99,23 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                                 rgb = {"red": (80, 10, 10), "yellow": (48, 48, 4),
                                        "blue": (10, 10, 80)}.get(step, (50, 50, 50))
                                 self.frames[p]["colorRaw"] = dict(zip(("r", "g", "b", "clear"), (*rgb, sum(rgb))))
-                            await asyncio.sleep(.8)
                             for ws in (a, b):
                                 notice = await command(ws, {"type": "calibrate", "step": step})
                                 self.assertIn(f"Saved {step}", notice["message"])
                         saved = json.loads((tmp / "calibration.json").read_text())
                         self.assertIn("blue", saved["A"])
                         self.assertIn("neutral", saved["B"])
+                        notice = await command(a, {"type": "reset_calibration", "scope": "colors"})
+                        self.assertTrue(notice["ok"])
+                        saved = json.loads((tmp / "calibration.json").read_text())
+                        self.assertNotIn("red", saved["A"])
+                        self.assertIn("right", saved["A"])
+                        self.assertIn("red", saved["B"])
+                        for step in ("empty", "red", "yellow", "blue"):
+                            rgb = {"red": (80, 10, 10), "yellow": (48, 48, 4),
+                                   "blue": (10, 10, 80)}.get(step, (50, 50, 50))
+                            self.frames["A"]["colorRaw"] = dict(zip(("r", "g", "b", "clear"), (*rgb, sum(rgb))))
+                            self.assertIn("Saved", (await command(a, {"type": "calibrate", "step": step}))["message"])
                         self.assertEqual((await command(a, {"type": "start"}))["message"], "Challenge started.")
                         self.frames["A"]["colorRaw"] = {"r": 80, "g": 10, "b": 10, "clear": 100}
                         state = await receive(a, lambda m: m.get("publicState", {}).get("navigation", {}).get("clearedSegments") == [0])

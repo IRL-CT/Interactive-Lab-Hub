@@ -39,6 +39,10 @@ def distance(a, b):
     return math.dist(a, b)
 
 
+def direction_axis(config, direction):
+    return max(("x", "y"), key=lambda axis: abs(config[direction][axis] - config["neutral"][axis]))
+
+
 class Game:
     def __init__(self, geometry, calibration=None):
         self.geometry = geometry
@@ -46,6 +50,8 @@ class Game:
         self.inputs = {p: None for p in "AB"}
         self.history = {p: deque(maxlen=40) for p in "AB"}
         self.views = {p: 0 for p in "AB"}
+        self.capturing = {p: None for p in "AB"}
+        self.calibration_epoch = {p: 0 for p in "AB"}
         self.paths = []
         for segment in geometry["segments"]:
             points, start = [tuple(segment["start"])], segment["start"]
@@ -60,6 +66,9 @@ class Game:
         self.reset()
 
     def reset(self):
+        for p in "AB":
+            self.capturing[p] = None
+            self.calibration_epoch[p] += 1
         self.position = dict(self.geometry["start"])
         self.checkpoint, self.gate = 0, 0
         self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
@@ -106,10 +115,10 @@ class Game:
             raise ValueError("Unknown calibration step")
         field = "colorRaw" if kind in COLORS else "joystick"
         samples = [s[field] for s in self.history[player]
-                   if now - s["time"] < 0.65 and s[field] is not None
+                   if now - s["time"] < 0.35 and s[field] is not None
                    and (field != "colorRaw" or now - s["colorTime"] < 0.5)]
-        if len(samples) < 6:
-            raise ValueError("Keep the object/control steady for one second, then retry.")
+        if len(samples) < 3:
+            raise ValueError("Not enough fresh samples. Check the Pi connection and try again.")
         config = self.calibration[player]
         if field == "joystick":
             value = {k: statistics.median(s[k] for s in samples) for k in ("x", "y")}
@@ -118,31 +127,49 @@ class Game:
             if kind != "neutral":
                 if "neutral" not in config:
                     raise ValueError("Capture neutral first.")
-                axis = "x" if kind == "right" else "y"
+                axis = max(("x", "y"), key=lambda k: abs(value[k] - config["neutral"][k]))
                 if abs(value[axis] - config["neutral"][axis]) < 150:
                     raise ValueError(f"Hold the joystick fully {kind}, then capture again.")
+                other = "down" if kind == "right" else "right"
+                if other in config and direction_axis(config, other) == axis:
+                    raise ValueError(f"This movement uses the same axis as {other}. Push {kind} at a right angle to {other}.")
             if kind == "neutral":
                 config.pop("right", None)
                 config.pop("down", None)
         else:
             vectors = [chroma(s) for s in samples]
             value = [statistics.mean(v[k] for v in vectors) for k in range(3)]
-            if max(distance(v, value) for v in vectors) > 0.05:
+            if max(distance(v, value) for v in vectors) > 0.08:
                 raise ValueError("Color readings are unstable. Fix the distance and lighting.")
             for other in COLORS:
-                if other != kind and other in config and distance(value, config[other]) < 0.035:
+                if other != kind and other in config and distance(value, config[other]) < 0.025:
                     raise ValueError(f"Too similar to {other}. Adjust the object/lighting and retry.")
         config[kind] = value
+
+    def reset_calibration(self, player, scope):
+        if scope not in ("colors", "all"):
+            raise ValueError("Unknown reset scope")
+        self.reset()
+        if scope == "all":
+            self.calibration[player].clear()
+        else:
+            for color in COLORS:
+                self.calibration[player].pop(color, None)
+        self.history[player].clear()
 
     def ready(self, player):
         return all(k in self.calibration[player] for k in (*COLORS, "neutral", "right", "down"))
 
     def axes(self, player):
         sample, config = self.inputs[player], self.calibration[player]
-        if not sample or not sample["joystick"] or not self.ready(player):
+        if not sample or not sample["joystick"] or "neutral" not in config:
             return (0.0, 0.0)
         values = []
-        for axis, direction in (("x", "right"), ("y", "down")):
+        for direction in ("right", "down"):
+            if direction not in config:
+                values.append(0.0)
+                continue
+            axis = direction_axis(config, direction)
             delta = sample["joystick"][axis] - config["neutral"][axis]
             span = config[direction][axis] - config["neutral"][axis]
             value = max(-1, min(1, delta / span))
@@ -162,6 +189,8 @@ class Game:
         return best if best != "empty" and distance(value, refs[best]) <= threshold else None
 
     def start(self, now):
+        if any(self.capturing.values()):
+            raise ValueError("Wait for calibration capture to finish.")
         if not all(self.ready(p) and self.fresh(p, now) and self.color_fresh(p, now)
                    and self.views[p] for p in "AB"):
             raise ValueError("Both players must open their links and finish calibration with sensors connected.")
@@ -201,7 +230,7 @@ class Game:
                 if not self.done[p]:
                     matches = self.detected(p, now) == TARGETS[self.gate][p]
                     self.holds[p] = self.holds[p] + dt if matches else 0.0
-                    if self.holds[p] >= 0.8:
+                    if self.holds[p] >= 0.3:
                         self.done[p] = True
             if all(self.done.values()):
                 self.cleared.append(self.gate)
@@ -254,6 +283,7 @@ class Game:
             sample = self.inputs[p]
             diagnostics[p] = {"online": self.fresh(p, now), "ready": self.ready(p),
                               "steps": list(self.calibration[p]), "axes": self.axes(p),
+                              "capturing": self.capturing[p],
                               "color": self.detected(p, now),
                               "colorRaw": sample["colorRaw"] if self.color_fresh(p, now) else None,
                               "joystick": sample["joystick"] if self.fresh(p, now) else None}
@@ -287,13 +317,25 @@ async def run(args):
                     elif kind in ("neutral", "right", "down") and isinstance(value, dict) and all(number(value.get(k), 0, 1023) for k in ("x", "y")):
                         game.calibration[p][kind] = value
                 cfg = game.calibration[p]
-                for kind, axis in (("right", "x"), ("down", "y")):
-                    if kind in cfg and ("neutral" not in cfg or abs(cfg[kind][axis]-cfg["neutral"][axis]) < 150):
-                        del cfg[kind]
+                for kind in ("right", "down"):
+                    if kind in cfg:
+                        if "neutral" not in cfg:
+                            del cfg[kind]
+                            continue
+                        axis = direction_axis(cfg, kind)
+                        if abs(cfg[kind][axis]-cfg["neutral"][axis]) < 150:
+                            del cfg[kind]
+                if all(k in cfg for k in ("neutral", "right", "down")) and direction_axis(cfg, "right") == direction_axis(cfg, "down"):
+                    del cfg["down"]
         except (OSError, ValueError, TypeError) as exc:
             raise SystemExit(f"Cannot load calibration.json: {exc}. Rename that file and retry.")
     tokens = {p: secrets.token_urlsafe(24) for p in "AB"}
     version = int(time.time() * 1_000_000)
+
+    def save_calibration():
+        temp = calibration_path.with_suffix(".tmp")
+        temp.write_text(json.dumps(game.calibration, indent=2))
+        temp.replace(calibration_path)
 
     async def sensor(player, url):
         while True:
@@ -336,11 +378,32 @@ async def run(args):
                     if not isinstance(msg, dict):
                         raise ValueError("Invalid command")
                     if msg.get("type") == "calibrate":
-                        game.capture(player, msg.get("step"), time.monotonic())
-                        temp = calibration_path.with_suffix(".tmp")
-                        temp.write_text(json.dumps(game.calibration, indent=2))
-                        temp.replace(calibration_path)
-                        text = f"Saved {msg['step']} for player {player}."
+                        step = msg.get("step")
+                        if step not in (*COLORS, "neutral", "right", "down"):
+                            raise ValueError("Unknown calibration step")
+                        if game.started or game.capturing[player]:
+                            raise ValueError("Finish the current capture or restart the challenge first.")
+                        epoch = game.calibration_epoch[player]
+                        game.capturing[player] = step
+                        try:
+                            await ws.send(json.dumps({"type": "notice", "message": f"Capturing {step}: hold still…", "busy": True}))
+                            await asyncio.sleep(0.5)
+                            if epoch != game.calibration_epoch[player]:
+                                raise ValueError("Capture cancelled because setup was reset.")
+                            if ws.state.name != "OPEN":
+                                raise ValueError("Capture cancelled: player disconnected.")
+                            game.capture(player, step, time.monotonic())
+                            save_calibration()
+                            text = f"Saved {step} for player {player}."
+                            if step == "neutral":
+                                text += " Now capture RIGHT and DOWN."
+                        finally:
+                            if epoch == game.calibration_epoch[player]:
+                                game.capturing[player] = None
+                    elif msg.get("type") == "reset_calibration":
+                        game.reset_calibration(player, msg.get("scope"))
+                        save_calibration()
+                        text = f"Reset {msg['scope']} calibration for player {player}. The challenge is back in setup."
                     elif msg.get("type") == "start":
                         game.start(time.monotonic())
                         text = "Challenge started."
@@ -349,9 +412,9 @@ async def run(args):
                         text = "Challenge reset. Calibration kept."
                     else:
                         raise ValueError("Unknown command")
-                    await ws.send(json.dumps({"type": "notice", "message": text}))
+                    await ws.send(json.dumps({"type": "notice", "message": text, "ok": True, "busy": False}))
                 except (ValueError, TypeError, OSError) as exc:
-                    await ws.send(json.dumps({"type": "notice", "message": str(exc)}))
+                    await ws.send(json.dumps({"type": "notice", "message": str(exc), "ok": False, "busy": False}))
         except ConnectionClosed:
             pass
         finally:

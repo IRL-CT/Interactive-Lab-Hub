@@ -109,13 +109,57 @@ class LiveGameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.game.capture("A", "red", 1)
         for i in range(10):
-            self.game.ingest("A", packet(i+1), .5+i*.05)
+            self.game.ingest("A", packet(i+1), .7+i*.03)
         self.game.capture("A", "neutral", 1)
         self.game.capture("A", "red", 1)
         with self.assertRaises(ValueError):
             self.game.capture("A", "blue", 1)
         with self.assertRaises(ValueError):
             self.game.capture("A", "right", 1)
+
+    def test_joystick_preview_works_before_any_color_calibration(self):
+        self.game.calibration["A"] = {k: REFS[k] for k in ("neutral", "right", "down")}
+        self.game.ingest("A", packet(x=900, y=100), 0)
+        self.assertFalse(self.game.ready("A"))
+        self.assertEqual(self.game.axes("A"), (1, 1))
+
+    def test_reset_calibration_scopes_and_cancels_pending_capture(self):
+        self.game.started = True
+        self.game.capturing["B"] = "red"
+        epoch = self.game.calibration_epoch["B"]
+        self.game.reset_calibration("A", "colors")
+        self.assertFalse(self.game.started)
+        self.assertIsNone(self.game.capturing["B"])
+        self.assertGreater(self.game.calibration_epoch["B"], epoch)
+        self.assertIn("right", self.game.calibration["A"])
+        self.assertNotIn("red", self.game.calibration["A"])
+        self.assertTrue(self.game.ready("B"))
+        self.game.reset_calibration("A", "all")
+        self.assertEqual(self.game.calibration["A"], {})
+        self.assertTrue(self.game.ready("B"))
+        with self.assertRaises(ValueError):
+            self.game.reset_calibration("B", "invalid")
+
+    def test_capture_uses_recent_window_not_old_position(self):
+        self.game.calibration["A"] = {}
+        self.game.ingest("A", packet(1, x=900), .5)
+        for i in range(8):
+            self.game.ingest("A", packet(i+2, x=500), .7+i*.04)
+        self.game.capture("A", "neutral", 1)
+        self.assertEqual(self.game.calibration["A"]["neutral"]["x"], 500)
+
+    def test_rotated_joystick_direction_calibration(self):
+        self.game.calibration["A"] = {"neutral": {"x": 500, "y": 500}}
+        for i in range(8):
+            self.game.ingest("A", packet(i+1, x=500, y=100), .7+i*.04)
+        self.game.capture("A", "right", 1)
+        self.assertEqual(self.game.axes("A"), (1, 0))
+        for i in range(8):
+            self.game.ingest("A", packet(i+10, x=900, y=500), 1.7+i*.04)
+        self.game.capture("A", "down", 2)
+        self.assertEqual(self.game.axes("A"), (0, 1))
+        self.game.ingest("A", packet(100, x=500, y=100), 3)
+        self.assertEqual(self.game.axes("A"), (1, 0))
 
     def test_geometry_has_connected_clear_centerlines_and_no_off_map_points(self):
         for i, path in enumerate(self.game.paths):

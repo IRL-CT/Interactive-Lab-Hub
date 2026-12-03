@@ -24,7 +24,7 @@ Each server restart prints new links. Ports: HTTP 8080, game WebSocket 8766, sen
 
 ## Calibrate each player's own devices
 
-Keep the joystick/object still for at least one second before clicking each capture:
+Position the joystick/object, click its **Capture** button, and keep it still during the automatic 0.5-second capture:
 
 1. Release joystick → capture neutral.
 2. Hold fully right → capture RIGHT (this determines sign and usable range).
@@ -32,11 +32,20 @@ Keep the joystick/object still for at least one second before clicking each capt
 4. Remove colored objects → capture EMPTY background.
 5. Present RED, YELLOW, BLUE at the chosen fixed distance/lighting → capture each.
 
-Calibration requires six recent readings, rejects unstable/dark/saturated samples and
+Calibration requires three recent readings from the final 0.35 seconds of the capture, rejects unstable/dark/saturated samples and
 color references that are too similar. Saved references are stored on Pi A in
 `calibration.json`, using an atomic replacement. Recalibrate when illumination, mounting,
 target material or sensor changes. Capturing a new neutral clears the saved direction
 calibration. A browser refresh preserves the game and saved calibration.
+
+Version 2 adds **Reset my COLORS** and **Reset ALL my calibration**. Each clears only
+that player's selected references and saves the change to disk. Both restart the shared
+challenge; the partner's calibration is kept. Reset cancels any pending capture so it
+cannot restore an old sample. Raw joystick meters work immediately, even before colors
+are calibrated. Direction previews work as each axis is calibrated. Direction calibration
+also detects a joystick mounted at a 90-degree rotation; no wire changes are needed.
+Capture progress, successful checkmarks, next-step prompts and red error messages are shown
+on the page. A new neutral capture clears the two direction references deliberately.
 
 The RGB classifier compares normalized channels to calibrated references, including the
 empty background. It rejects distant matches. This is a simple fixed-lighting classifier,
@@ -45,7 +54,7 @@ not general color recognition: different uncalibrated materials may need new ref
 ## Play
 
 After both players finish calibration, press **Start challenge** in either window.
-A steers horizontally, B vertically. Scan the assigned colors for 0.8 seconds. Both scans
+A steers horizontally, B vertically. Scan the assigned colors for 0.3 seconds. Both scans
 are needed to reveal each road. Release both sticks to neutral after a reveal, failure
 or reconnect. Off-path movement returns to the last reached checkpoint, preserving
 unlocked roads. At the exit, release both sticks for 0.5 seconds to finish.
@@ -71,7 +80,8 @@ these ports on the trusted demo LAN. No camera frames or audio are transmitted b
   Dorm Wi-Fi client isolation/firewall rules can block LAN ports even when SSH works.
 
 Validation: `python -m unittest discover -s tests -p 'live*.py' -v` and the original
-Node regression tests. Eight Python tests pass, including a real local HTTP/WebSocket
+Node regression tests. `node tests/live-ui.cjs` checks the actual client event handlers
+with a DOM/WebSocket harness (not a visual browser). Twelve Python tests pass, including a real local HTTP/WebSocket
 test with two simulated sensor servers, two player connections, calibration persistence,
 color unlock and disconnect pause. All nine original Node regression files pass.
 Browser launch could not run in the build environment because the Chromium executable

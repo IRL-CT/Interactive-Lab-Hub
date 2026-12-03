@@ -1,4 +1,4 @@
-# Escape Together — Phase 3A + real Challenge 2
+# Escape Together — real Challenge 2, version 2
 
 **Live two-Pi connection:** see `LIVE_SETUP.md`. Keep both sensor servers running,
 then run `bash start_game.sh` on Pi A and open the two printed player links.
