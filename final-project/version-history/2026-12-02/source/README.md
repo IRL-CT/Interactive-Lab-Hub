@@ -1,4 +1,10 @@
-# Escape Together — real Challenge 2, version 2
+# Escape Together — real Challenge 2, version 3
+
+Version 3 introduces separate setup / challenge / success screens. Begin calibration
+once, follow the timed prompts and hold each item or joystick position while it samples.
+Only server-confirmed captures receive checkmarks. During color search the map is small;
+after a shared unlock it expands and shows the player's steering direction. Completion
+arrives from the server and opens a dedicated congratulations screen.
 
 **Live two-Pi connection:** see `LIVE_SETUP.md`. Keep both sensor servers running,
 then run `bash start_game.sh` on Pi A and open the two printed player links.

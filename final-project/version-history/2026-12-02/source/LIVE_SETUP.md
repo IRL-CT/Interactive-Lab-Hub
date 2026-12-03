@@ -89,3 +89,30 @@ is missing. Real browser and physical joystick/color playtesting remain to be do
 Optional browser check when Playwright and a browser are available:
 `ESCAPE_BROWSER_TEST=1 python -m unittest discover -s tests -p live_network.py -v`
 (set `CHROMIUM_PATH` if using a system Chromium executable).
+
+## Version 3 screen flow and automatic calibration
+
+- **Setup:** click Begin calibration once. The page gives 1.8–3.8 seconds to prepare each
+  joystick position or named color, then asks the server to sample for 0.5 seconds.
+  A checkmark appears only after an accepted server snapshot includes that reference.
+  Errors stop the sequence at that step; Retry resumes there. Pause/Continue is available.
+  When the browser tab is hidden or the controller disconnects, automatic calibration
+  pauses rather than capturing an unattended reference. Keep the active calibration page
+  visible. Users still supply the named objects; this is automatic sampling, not automatic
+  verification of an unknown object's true color before its reference is learned.
+- **Challenge:** after both players are ready, click Start challenge. A small map sits
+  above the dominant color task cards. A successful shared scan expands the map, announces
+  the unlocked path for at least 0.65 seconds, and shows A's horizontal/B's vertical role.
+  New checkpoints switch back to color search. Scan progress is server-supplied.
+- **Success:** a server-confirmed COMPLETE snapshot opens a dedicated congratulations
+  screen with paper confetti, a short seal animation and Play again.
+- Reset and manual captures live in the collapsed Controller settings & diagnostics panel.
+  Existing calibration.json remains untouched by installing the ZIP. Reset your calibration
+  in that panel to try the new guided flow from the beginning.
+- CSS and scripts have versioned asset URLs. Mock mode is unchanged; the additional screen
+  styling is scoped to body.live-mode. Map geometry and SVG artwork remain intact.
+
+Version 3 validation: thirteen Python tests (including real local WebSocket/HTTP integration),
+all nine original Node regression files, automatic-calibration state tests and client screen
+transition/event tests using a DOM/WebSocket harness. Actual visual browser rendering and
+physical Pi playtesting remain local checks; the build environment has no Chromium binary.

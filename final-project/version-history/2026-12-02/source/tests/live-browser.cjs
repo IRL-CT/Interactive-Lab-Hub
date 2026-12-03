@@ -12,12 +12,14 @@ const {chromium} = require('playwright');
       await page.waitForFunction(()=>window.EscapeTogether?.getLatest()?.connection==='connected');
       const player=index===0?'A':'B';
       assert.equal(await page.locator('#identity').textContent(),`Player ${player}`);
-      assert.equal(await page.locator('#level-2').isVisible(),true);
+      assert.equal(await page.locator('#live-setup').isVisible(),true);
+      assert.equal(await page.locator('#level-2').isVisible(),false);
       assert.equal(await page.locator('#level-1').isVisible(),false);
-      await page.waitForFunction(()=>!document.querySelector('[data-step="neutral"]').disabled);
-      await page.locator('[data-step="neutral"]').click();
+      await page.waitForFunction(()=>!document.getElementById('live-begin').disabled);
+      await page.locator('#live-begin').click();
       await page.waitForFunction(()=>document.getElementById('live-message').textContent.includes('Saved neutral'));
-      assert.match(await page.locator('#live-status').textContent(),/Pi A connected · Pi B connected/);
+      await page.locator('#live-pause').click();
+      assert.match(await page.locator('#live-status').textContent(),/Your controller connected/);
       // Ensure disconnect feedback is visible even when a snapshot no longer arrives.
       await page.context().setOffline(true);
       await page.waitForFunction(()=>document.getElementById('pause-info').textContent.includes('disconnected'));

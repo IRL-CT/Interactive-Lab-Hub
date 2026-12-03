@@ -78,7 +78,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     def fetch_page():
                         with urlopen(f"http://127.0.0.1:{http_port}/", timeout=3) as response:
                             return response.read().decode()
-                    self.assertIn('src="live-connection.js?v=2"', await asyncio.to_thread(fetch_page))
+                    self.assertIn('src="live-connection.js?v=3"', await asyncio.to_thread(fetch_page))
                     if os.environ.get("ESCAPE_BROWSER_TEST") == "1":
                         browser = await asyncio.create_subprocess_exec(
                             "node", str(root / "tests/live-browser.cjs"), links["A"], links["B"],

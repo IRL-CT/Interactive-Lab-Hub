@@ -75,6 +75,7 @@ class Game:
         self.cleared, self.started = [], False
         self.phase, self.notice, self.exit_hold = "COLOR_TASK", "Calibrate both controllers, then start.", 0.0
         self.wait_neutral = True
+        self.reveal_until = 0.0
 
     def ingest(self, player, data, now):
         if not isinstance(data, dict) or data.get("type") != "hardware_input":
@@ -235,9 +236,12 @@ class Game:
             if all(self.done.values()):
                 self.cleared.append(self.gate)
                 self.phase, self.wait_neutral = "REVEAL", True
+                self.reveal_until = now + 0.65
                 self.notice = "Path revealed! Return both joysticks to neutral."
             return
         if self.wait_neutral:
+            if now < self.reveal_until:
+                return
             if neutral:
                 self.wait_neutral, self.phase = False, "NAVIGATE"
                 self.notice = "A guides horizontally; B guides vertically."
@@ -294,6 +298,7 @@ class Game:
                 "paused": bool(reason), "pauseReason": reason,
                 "publicState": {"navigation": {"phase": self.phase, "gateIndex": self.gate,
                     "targets": TARGETS[self.gate], "gateCompleted": dict(self.done),
+                    "scanProgress": {p: min(1, self.holds[p] / 0.3) for p in "AB"},
                     "clearedSegments": list(self.cleared), "lastReachedCheckpoint": self.checkpoint,
                     "position": dict(self.position)}, "hardware": diagnostics,
                     "notice": self.notice, "started": self.started},

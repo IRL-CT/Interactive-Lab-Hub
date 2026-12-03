@@ -51,15 +51,15 @@ class LiveGameTests(unittest.TestCase):
     def test_both_colors_hold_reveal_neutral_pause_and_failure(self):
         self.feed(0)
         self.game.start(0)
-        for i in range(1, 45):
+        for i in range(1, 55):
             now = i*.02
             self.feed(now, i+1)
             self.game.tick(.02, now)
         self.assertEqual(self.game.cleared, [0])
         self.assertEqual(self.game.phase, "NAVIGATE")
         self.game.position = {"x": 65, "y": 323}
-        self.game.ingest("B", packet(100, y=900), .9)
-        self.game.tick(.05, .9)
+        self.game.ingest("B", packet(100, y=900), 1.1)
+        self.game.tick(.05, 1.1)
         self.assertTrue(self.game.wait_neutral)
         self.assertEqual(self.game.position, GEOMETRY["start"])
         self.assertEqual(self.game.cleared, [0])
@@ -88,6 +88,16 @@ class LiveGameTests(unittest.TestCase):
         self.assertEqual(self.game.cleared, [])
         self.assertTrue(self.game.ready("A"))
         self.assertFalse(self.game.started)
+
+    def test_reveal_is_visible_before_navigation_and_has_scan_progress(self):
+        self.feed(0)
+        self.game.start(0)
+        for i in range(1, 20):
+            self.feed(i*.02, i+1)
+            self.game.tick(.02, i*.02)
+        self.assertEqual(self.game.phase, "REVEAL")
+        self.assertEqual(self.game.position, GEOMETRY["start"])
+        self.assertEqual(self.game.snapshot("A", 1, .38)["publicState"]["navigation"]["scanProgress"], {"A": 1, "B": 1})
 
     def test_single_player_cannot_unlock_and_disconnect_resets_hold(self):
         self.feed(0, b=(50, 50, 50))
