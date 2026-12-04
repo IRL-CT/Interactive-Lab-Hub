@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const params=new URLSearchParams(location.search);
-if(params.get('mock')==='1'||params.get('camera')==='1')return;
+if(params.get('mock')==='1'||params.get('camera')==='1'||params.get('chapter')==='3')return;
 document.body.classList.add('live-mode');
 const $=id=>document.getElementById(id),token=params.get('token'),main=document.querySelector('main'),level=$('level-2');
 const panel=document.createElement('section');panel.id='live-setup';panel.className='flow-page setup-page';
@@ -28,7 +28,7 @@ const complete=document.createElement('section');complete.id='live-success';comp
 complete.innerHTML=`<div class="paper-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="success-seal" aria-hidden="true">★</div>
  <p class="flow-eyebrow">03 / MADE IT, TOGETHER</p><h1 id="success-title" tabindex="-1">Path cleared.<br>Teamwork unlocked.</h1>
  <p class="flow-lead">Challenge 2 completed! You matched colors and light, then guided each other all the way home.</p>
- <p class="success-checks">✓ All three paths revealed &nbsp; ✓ Both checkpoints reached</p><button id="live-play-again" class="flow-primary" type="button">Play again →</button>`;
+ <p class="success-checks">✓ All three paths revealed &nbsp; ✓ Both checkpoints reached</p><a id="live-next-puzzle" class="flow-primary">Continue to Challenge 3 →</a><button id="live-play-again" class="flow-primary" type="button">Play again →</button>`;
 main.append(complete);
 const tools=document.createElement('details');tools.id='live-settings';tools.className='live-settings';
 tools.innerHTML=`<summary>Controller settings &amp; diagnostics</summary><p id="live-hardware"></p>
@@ -96,6 +96,7 @@ $('live-manual-color').onclick=()=>{
 };
 function render(state){
  latest=state;
+ $('live-next-puzzle').href='/puzzle/'+state.currentPlayer;
  const pub=state.publicState,hardware=pub.hardware,who=state.currentPlayer,own=hardware[who],partner=hardware[who==='A'?'B':'A'],nav=pub.navigation;
  if(who==='B'&&stepRole!=='B'){
   wizard.stop();stepRole='B';steps.splice(3,steps.length-3,

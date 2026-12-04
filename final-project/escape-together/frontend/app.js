@@ -17,8 +17,8 @@
   const calibration=createCalibration({progress:$('calibration-progress'), instruction:$('calibration-instruction'), message:$('calibration-message'), capture:$('calibration-capture'), error:$('calibration-error'), reset:$('calibration-reset')},mockMode);
   let lastCleared = null, lastCheckpoint = null, lastLevel = null;
   let puzzle=null;
-  const level3=typeof window.createLevel3View==='function'?window.createLevel3View({mockMode,onAction:action=>{
-    if(!puzzle)return;
+  const level3=typeof window.createLevel3View==='function'?window.createLevel3View({mockMode,liveMode:params.get('chapter')==='3',onAction:action=>{
+    if(!puzzle){if(params.get('chapter')==='3')window.EscapePuzzleAction?.(action);return;}
     puzzle.setFailure($('mock-send-fail').checked);
     if(puzzle.perform(action)){if(action.type==='next_round')$('mock-round').value='1';mockUpdate();}
   }}):null;

@@ -1,6 +1,7 @@
 """Single-room LAN server for Escape Together Challenge 2. Run on Pi A."""
 import argparse
 from face_challenge import FaceChallenge
+from puzzle_game import Puzzle
 import asyncio
 from collections import deque
 from functools import partial
@@ -429,6 +430,9 @@ async def run(args):
     state_dir.mkdir(parents=True, exist_ok=True)
     calibration_path = state_dir / "calibration.json"
     game = Game(geometry)
+    puzzle = Puzzle()
+    camera_views = {p:0 for p in "AB"}
+    sensor_channels = {}
     face_path = state_dir / 'camera-calibration.json'
     face = FaceChallenge()
     if face_path.exists():
@@ -510,7 +514,8 @@ async def run(args):
     async def sensor(player, url):
         while True:
             try:
-                async with connect(url, open_timeout=5, max_size=131072) as ws:
+                async with connect(url, open_timeout=5, max_size=700000) as ws:
+                    sensor_channels[player] = ws
                     await ws.send(json.dumps({"type": "camera_role", "role": player}))
                     game.inputs[player] = None
                     game.history[player].clear()
@@ -518,14 +523,40 @@ async def run(args):
                     async for message in ws:
                         packet = json.loads(message)
                         now = time.monotonic()
+                        if packet.get('type') in ('audio_clip','audio_error'):
+                            puzzle.accept_audio(player, packet)
+                            continue
                         game.ingest(player, packet, now)
                         face.ingest(player, packet.get('camera'), now)
             except (OSError, ValueError, WebSocketException, TimeoutError) as exc:
                 print(f"Sensor {player}: {exc}; retrying in 2 seconds", flush=True)
             finally:
+                sensor_channels.pop(player, None)
                 game.inputs[player] = None
                 game.history[player].clear()
             await asyncio.sleep(2)
+
+    async def puzzle_action(player, action, round_id):
+        if game.updating(time.monotonic()):
+            raise ValueError('Installing an update. Please wait.')
+        if puzzle.paused(game, time.monotonic()):
+            raise ValueError('Open both Challenge 3 pages and connect both calibrated joysticks.')
+        old_capture,old_round,old_speaker=puzzle.capture_id,puzzle.round,('A' if puzzle.role('A')=='speaker' else 'B')
+        intent=puzzle.perform(player,action,round_id)
+        if action.get('type')=='next_round' and old_capture and old_speaker in sensor_channels:
+            try:
+                await sensor_channels[old_speaker].send(json.dumps({'type':'audio_stop','captureId':old_capture,'roundId':old_round}))
+            except (OSError,WebSocketException):
+                pass
+        if intent:
+            channel=sensor_channels.get(player)
+            if channel is None:
+                puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
+            else:
+                try:
+                    await channel.send(json.dumps(intent))
+                except (OSError, WebSocketException):
+                    puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
 
     async def browser(ws):
         nonlocal version
@@ -536,13 +567,19 @@ async def run(args):
             await ws.close(1008, "Use a player link printed by game_server.py")
             return
         game.views[player] += 1
+        is_camera=query.get("camera")==["1"]
+        if is_camera:
+            camera_views[player] += 1
+        is_puzzle=query.get("chapter")==["3"]
+        if is_puzzle:
+            puzzle.viewers[player] += 1
 
         async def snapshots():
             nonlocal version
             while True:
                 version += 1
                 now = time.monotonic()
-                snapshot = game.snapshot(player, version, now)
+                snapshot = puzzle.snapshot(player,version,game,now) if is_puzzle else game.snapshot(player, version, now)
                 if query.get('camera') == ['1']:
                     snapshot['cameraState'] = face.snapshot(player, now, game.views)
                 await ws.send(json.dumps(snapshot, allow_nan=False))
@@ -555,7 +592,34 @@ async def run(args):
                     msg = json.loads(raw)
                     if not isinstance(msg, dict):
                         raise ValueError("Invalid command")
-                    if msg.get('type') in ('face_enter', 'face_capture', 'face_restart'):
+                    if msg.get('type') == 'puzzle_enter':
+                        if not is_puzzle:
+                            raise ValueError('Use a Challenge 3 player link.')
+                        if game.updating(time.monotonic()):
+                            raise ValueError('Installing an update. Please wait.')
+                        if game.started and game.phase!='COMPLETE':
+                            raise ValueError('Finish or restart Challenge 2 before opening Challenge 3.')
+                        if face.active and not face.done and any(camera_views.values()):
+                            raise ValueError('Finish the camera challenge or close its pages before testing Challenge 3.')
+                        if not any(camera_views.values()):
+                            face.active=False
+                        puzzle.active=True
+                        text='Challenge 3 connected. Release both joysticks to begin.'
+                    elif msg.get('type') == 'puzzle_action':
+                        if not is_puzzle:
+                            raise ValueError('Use the Challenge 3 page.')
+                        if msg.get('roundToken')!=puzzle.round_token:
+                            raise ValueError('Puzzle round changed. Wait for the new screen.')
+                        await puzzle_action(player,msg.get('action'),msg.get('roundId'))
+                        text='Action accepted.'
+                    elif msg.get('type') == 'puzzle_restart':
+                        if not is_puzzle or game.updating(time.monotonic()):
+                            raise ValueError('Open the Challenge 3 page and wait for any update to finish.')
+                        if game.started and game.phase!='COMPLETE':
+                            raise ValueError('Finish or restart Challenge 2 before testing Challenge 3.')
+                        puzzle.active=True;puzzle.round=0;puzzle.opened.clear();puzzle.reset_round()
+                        text='Both locks reset. Joystick calibration kept.'
+                    elif msg.get('type') in ('face_enter', 'face_capture', 'face_restart'):
                         if game.updating(time.monotonic()):
                             raise ValueError('Installing an update. Please wait.')
                         if game.started and game.phase != 'COMPLETE':
@@ -617,6 +681,8 @@ async def run(args):
                         save_controller_settings()
                         text = 'Left/right setting saved. Release both joysticks to continue.'
                     elif msg.get("type") == "start":
+                        if puzzle.active and not puzzle.done and any(puzzle.viewers.values()):
+                            raise ValueError('Finish or close Challenge 3 before starting Challenge 2.')
                         if face.active and not face.done:
                             raise ValueError('Finish the shared camera challenge first.')
                         game.start(time.monotonic())
@@ -634,6 +700,10 @@ async def run(args):
             pass
         finally:
             game.views[player] -= 1
+            if is_camera:
+                camera_views[player] -= 1
+            if is_puzzle:
+                puzzle.viewers[player] -= 1
             sender.cancel()
             await asyncio.gather(sender, return_exceptions=True)
 
@@ -641,7 +711,7 @@ async def run(args):
 
     async def update_lock(begin):
         if begin:
-            if not game.safe_to_update() or (face.active and any(game.views.values())):
+            if not game.safe_to_update() or (face.active and any(game.views.values())) or (puzzle.active and not puzzle.done and any(puzzle.viewers.values())):
                 return False
             game.maintenance_until = time.monotonic() + 120
         else:
@@ -663,15 +733,29 @@ async def run(args):
 
         def do_GET(self):
             request = urlsplit(self.path)
+            if request.path == '/audio.wav':
+                query=parse_qs(request.query)
+                token=query.get('token',[''])[0]
+                player=next((p for p in 'AB' if token.isascii() and secrets.compare_digest(token,tokens[p])),None)
+                clip_id=query.get('id',[''])[0]
+                data=puzzle.audio_for(player,clip_id) if player else None
+                if data is None:
+                    self.json_response({'ok':False},404)
+                else:
+                    self.send_response(200)
+                    self.send_header('Content-Type','audio/wav')
+                    self.send_header('Content-Length',str(len(data)))
+                    self.end_headers();self.wfile.write(data)
+                return
             if request.path == "/healthz":
                 self.json_response({"ok": True, "revision": revision, "started": game.started,
-                                    "phase": game.phase, "safeToUpdate": game.safe_to_update() and not (face.active and any(game.views.values())),
+                                    "phase": game.phase, "safeToUpdate": game.safe_to_update() and not (face.active and any(game.views.values())) and not (puzzle.active and not puzzle.done and any(puzzle.viewers.values())),
                                     "updating": game.updating(time.monotonic())})
                 return
-            if request.path in ("/join/A", "/join/B", "/camera/A", "/camera/B"):
+            if request.path in ("/join/A", "/join/B", "/camera/A", "/camera/B", "/puzzle/A", "/puzzle/B"):
                 player = request.path[-1]
                 self.send_response(303)
-                self.send_header("Location", "/?" + urlencode({"token": tokens[player], "port": args.ws_port, **({"camera": "1"} if request.path.startswith("/camera/") else {})}))
+                self.send_header("Location", "/?" + urlencode({"token": tokens[player], "port": args.ws_port, **({"camera": "1"} if request.path.startswith("/camera/") else {"chapter": "3"} if request.path.startswith("/puzzle/") else {})}))
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
@@ -701,7 +785,7 @@ async def run(args):
     print("\nOpen these two PRIVATE player links (keep both browser windows open):", flush=True)
     for p in "AB":
         print(f"Player {p}: http://{args.host}:{args.http_port}/?token={tokens[p]}&port={args.ws_port}", flush=True)
-    print("Camera Challenge 1 and color/joystick Challenge 2 are connected. Challenge 3 remains a local mock. Ctrl+C to stop.\n", flush=True)
+    print("Camera Challenge 1 and color/joystick Challenge 2 are connected. Challenge 3 has live roles, joysticks and Pi microphone recording. Ctrl+C to stop.\n", flush=True)
     try:
         async with serve(browser, "0.0.0.0", args.ws_port, max_size=2048):
             tasks = [asyncio.create_task(sensor(p, getattr(args, f"pi_{p.lower()}"))) for p in "AB"]
@@ -709,8 +793,13 @@ async def run(args):
                 last = time.monotonic()
                 while True:
                     now = time.monotonic()
-                    face.tick(now - last, now, game.views)
+                    face.tick(now - last, now, camera_views)
                     game.tick(now - last, now)
+                    for player,action,round_id in puzzle.joystick_actions(game,now):
+                        try:
+                            await puzzle_action(player,action,round_id)
+                        except ValueError as exc:
+                            puzzle.feedback=str(exc)
                     last = now
                     await asyncio.sleep(0.02)
             finally:

@@ -14,6 +14,8 @@ from urllib.error import HTTPError
 from websockets.asyncio.client import connect
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
+from live_puzzle import audio_packet
+from puzzle_game import ROUNDS, CHART, SYMBOLS
 
 
 def free_port():
@@ -30,6 +32,12 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                        for p in "AB"}
 
         async def fake_sensor(ws, player):
+            async def commands():
+                async for message in ws:
+                    msg=json.loads(message)
+                    if msg.get('type')=='audio_record':
+                        await ws.send(json.dumps(audio_packet(msg['captureId'],msg['roundId'])))
+            receiver=asyncio.create_task(commands())
             seq = 0
             try:
                 while True:
@@ -40,6 +48,9 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     await asyncio.sleep(.05)
             except ConnectionClosed:
                 pass
+            finally:
+                receiver.cancel()
+                await asyncio.gather(receiver,return_exceptions=True)
 
         async def receive(ws, predicate):
             async with asyncio.timeout(5):
@@ -58,6 +69,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                 tmp = Path(directory)
                 shutil.copy(root / "game_server.py", tmp)
                 shutil.copy(root / "face_challenge.py", tmp)
+                shutil.copy(root / "puzzle_game.py", tmp)
                 shutil.copy(root / "map-geometry.json", tmp)
                 shutil.copytree(root / "frontend", tmp / "frontend")
                 http_port, ws_port = free_port(), free_port()
@@ -183,6 +195,44 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         await b.close()
                         paused = await receive(a, lambda m: m.get("paused") and not m.get("partnerConnected", True))
                         self.assertEqual(paused["publicState"]["navigation"]["clearedSegments"], [0])
+                        self.assertTrue((await command(a, {'type':'restart'}))['ok'])
+                        await a.close()
+                    # Real third-challenge sockets and audio download, using simulated Pi recording.
+                    async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}&chapter=3") as a, \
+                            connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}&chapter=3") as b:
+                        self.assertTrue((await command(a,{'type':'puzzle_enter'}))['ok'])
+                        self.assertTrue((await command(b,{'type':'puzzle_enter'}))['ok'])
+                        state=await receive(a,lambda m:m.get('level')==3 and not m.get('paused'))
+                        current_token=state['publicState']['puzzle']['roundToken']
+                        async def action(ws,kind,**fields):
+                            return await command(ws,{'type':'puzzle_action','roundId':0,'roundToken':current_token,'action':{'type':kind,**fields}})
+                        self.assertFalse((await action(a,'record'))['ok'])
+                        self.assertTrue((await action(b,'record'))['ok'])
+                        speaker_state=await receive(b,lambda m:m.get('publicState',{}).get('puzzle',{}).get('recordingState')=='PREVIEW')
+                        clip_id=speaker_state['publicState']['puzzle']['audioId']
+                        token_a=urlsplit(links['A']).query.split('token=')[1].split('&')[0]
+                        token_b=urlsplit(links['B']).query.split('token=')[1].split('&')[0]
+                        def audio_status(token):
+                            try:
+                                with urlopen(f'http://127.0.0.1:{http_port}/audio.wav?token={token}&id={clip_id}',timeout=3) as response:
+                                    return response.status,response.read()
+                            except HTTPError as exc:return exc.code,b''
+                        self.assertEqual((await asyncio.to_thread(audio_status,token_a))[0],404)
+                        self.assertEqual((await asyncio.to_thread(audio_status,token_b))[1][:4],b'RIFF')
+                        self.assertTrue((await action(b,'preview'))['ok']);self.assertTrue((await action(b,'send'))['ok'])
+                        self.assertEqual((await asyncio.to_thread(audio_status,token_a))[1][:4],b'RIFF')
+                        self.assertTrue((await action(a,'play'))['ok'])
+                        data=ROUNDS[0];pics=data['pictures'][::-1]
+                        for i,picture in enumerate(pics):
+                            for n in range(SYMBOLS.index(CHART[picture])+1):self.assertTrue((await action(a,'lock_edit',slot=i,direction='up'))['ok'])
+                        self.assertTrue((await action(a,'lock_submit'))['ok'])
+                        self.assertTrue((await action(a,'next_round'))['ok'])
+                        swapped=await receive(a,lambda m:m.get('publicState',{}).get('puzzle',{}).get('roundId')==1)
+                        self.assertEqual(swapped['privateState']['role'],'speaker')
+                        self.assertNotIn('chart',swapped['privateState'])
+                        self.assertEqual((await asyncio.to_thread(audio_status,token_a))[0],404)
+                        self.assertFalse((await action(a,'record'))['ok']) # old round/token
+                        self.assertEqual((await asyncio.to_thread(api,'/api/maintenance/begin','POST'))[0],409)
                 finally:
                     if proc.returncode is None:
                         proc.terminate()

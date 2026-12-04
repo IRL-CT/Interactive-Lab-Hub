@@ -3,6 +3,7 @@ import asyncio
 import json
 import time
 from camera_feed import CameraFeed
+from pi_audio import PiRecorder
 
 
 class Reader:
@@ -63,12 +64,17 @@ async def main():
     atexit.register(camera.close)
 
     async def stream(websocket):
+        async def send_audio(packet):
+            await websocket.send(json.dumps(packet))
+        recorder=PiRecorder(send_audio)
         async def commands():
             async for raw in websocket:
                 try:
                     msg = json.loads(raw)
                     if isinstance(msg, dict) and msg.get('type') == 'camera_role' and msg.get('role') in ('A', 'B'):
                         camera.start(msg['role'])
+                    elif isinstance(msg, dict) and msg.get('type') in ('audio_record', 'audio_stop'):
+                        await recorder.command(msg)
                 except (ValueError, TypeError):
                     pass
         receiver = asyncio.create_task(commands())
@@ -81,6 +87,7 @@ async def main():
         except ConnectionClosed:
             print("Client disconnected", flush=True)
         finally:
+            await recorder.close()
             receiver.cancel()
             await asyncio.gather(receiver, return_exceptions=True)
 

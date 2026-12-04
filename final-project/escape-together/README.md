@@ -1,3 +1,46 @@
+# Challenge 3 is connected: pictures, voice and physical joysticks
+
+After Challenge 2, both players click **Continue to Challenge 3**. Direct test links:
+`http://10.56.129.216:8080/puzzle/A` and `/puzzle/B`. Finish or restart Challenge 2
+before testing the third challenge directly. Use two browser windows, or two computers
+on the same LAN. Existing joystick calibration and A's saved horizontal reversal apply.
+If a joystick is uncalibrated, finish its setup via `/join/A` or `/join/B` first.
+
+Round 1: B is the speaker; A is the decoder. The speaker alone receives the pictures
+and bird direction. The decoder alone receives the mapping chart and password dials.
+A left-facing bird reverses picture order. After a correct lock, choose Continue to
+swap roles. Complete the second lock to finish. Wrong attempts keep the current dials.
+The server validates actions, answers, roles and round tokens; old-round actions and
+recordings cannot affect the next round. Browser reconnect preserves the running puzzle.
+Restart both locks clears both rounds and audio while keeping hardware calibration.
+
+Physical controls: LEFT/RIGHT changes focus. UP/DOWN cycles symbols on a dial.
+For an action, hold DOWN for 0.8 seconds. Return the joystick to neutral between inputs.
+Server-side joystick handling prevents duplicate inputs from multiple windows for one
+role. Disconnecting either player or losing joystick data pauses both hardware menus.
+Mouse buttons remain available for testing and use the same server validation.
+
+Connect a USB microphone (or USB camera with microphone) to each Pi for the two speaker
+turns. Recording uses ALSA `arecord`, auto-selects a listed USB capture device when possible,
+and records mono 16 kHz WAV for at most 12 seconds. Choose Start recording, Stop recording,
+Preview, then Send. The decoder chooses Play. Each recording is held in memory on Pi A;
+temporary Pi capture files are removed. The decoder cannot fetch an unsent recording.
+Role change/restart clears the previous clip. The new **Enable sound** button should be
+clicked once on each browser window so joystick playback can start; native audio controls
+remain usable if the browser blocks programmatic playback. Sound plays on the computer,
+so no Pi speaker is required. This uses the existing trusted LAN model and HTTP player tokens.
+
+The speaker can also describe clues directly while testing together. A missing/failed
+microphone is reported as an error; it never fabricates an audio recording or silently
+marks a recording sent. Physical capture and real browser sound on your exact Pi/mic
+combination still require local testing.
+
+Validation includes server role/answer checks, two rounds, joystick neutral/rearm/hold,
+audio validation and role-filtered download, stale actions, missing microphone errors,
+ALSA device selection with a simulated recorder, and real HTTP/WebSocket integration
+with two simulated controllers through recording → preview → send → playback → role swap.
+Existing camera, brightness, navigation and mock UI regression checks are preserved.
+
 # Challenge 2: A uses color, B uses brightness
 
 B now calibrates only the joystick plus BRIGHT and DARK, with no RGB references required.
