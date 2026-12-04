@@ -2,6 +2,7 @@
 import asyncio
 import json
 import time
+from camera_feed import CameraFeed
 
 
 class Reader:
@@ -57,8 +58,20 @@ async def main():
     color.enable_color = True
     reader = Reader(joystick, color)
     latest = None
+    camera = CameraFeed()
+    import atexit
+    atexit.register(camera.close)
 
     async def stream(websocket):
+        async def commands():
+            async for raw in websocket:
+                try:
+                    msg = json.loads(raw)
+                    if isinstance(msg, dict) and msg.get('type') == 'camera_role' and msg.get('role') in ('A', 'B'):
+                        camera.start(msg['role'])
+                except (ValueError, TypeError):
+                    pass
+        receiver = asyncio.create_task(commands())
         print("Client connected", flush=True)
         try:
             while True:
@@ -67,6 +80,9 @@ async def main():
                 await asyncio.sleep(0.05)
         except ConnectionClosed:
             print("Client disconnected", flush=True)
+        finally:
+            receiver.cancel()
+            await asyncio.gather(receiver, return_exceptions=True)
 
     # A single loop reads hardware, regardless of the number of viewers.
     async with serve(stream, "0.0.0.0", 8765, max_size=4096):
@@ -74,8 +90,9 @@ async def main():
         last_log = 0.0
         while True:
             latest = reader.read()
+            latest["camera"] = camera.snapshot()
             if time.monotonic() - last_log >= 1:
-                print(json.dumps(latest), flush=True)
+                print(json.dumps({k: v for k, v in latest.items() if k != "camera"}), flush=True)
                 last_log = time.monotonic()
             await asyncio.sleep(0.05)
 

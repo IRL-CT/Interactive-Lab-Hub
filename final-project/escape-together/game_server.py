@@ -1,5 +1,6 @@
 """Single-room LAN server for Escape Together Challenge 2. Run on Pi A."""
 import argparse
+from face_challenge import FaceChallenge
 import asyncio
 from collections import deque
 from functools import partial
@@ -82,6 +83,7 @@ class Game:
         self.checkpoint, self.gate = 0, 0
         self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
         self.manual_confirmed = {p: False for p in "AB"}
+        self.scan_misses = {p: 0.0 for p in "AB"}
         self.cleared, self.started = [], False
         self.phase, self.notice, self.exit_hold = "COLOR_TASK", "Calibrate both controllers, then start.", 0.0
         self.wait_neutral = True
@@ -232,7 +234,7 @@ class Game:
             return None
         refs = self.calibration[player]
         best = min(COLORS, key=lambda c: distance(value, refs[c]))
-        threshold = min(0.16, min(distance(refs[best], refs[c]) for c in COLORS if c != best) * 0.45)
+        threshold = min(0.20, min(distance(refs[best], refs[c]) for c in COLORS if c != best) * 0.49)
         return best if best != "empty" and distance(value, refs[best]) <= threshold else None
 
     def start(self, now):
@@ -292,7 +294,16 @@ class Game:
             for p in "AB":
                 if not self.done[p]:
                     matches = self.detected(p, now) == TARGETS[self.gate][p]
-                    self.holds[p] = self.holds[p] + dt if matches else 0.0
+                    if matches:
+                        self.scan_misses[p] = 0.0
+                        self.holds[p] += dt
+                    else:
+                        self.scan_misses[p] += dt
+                        # A brief uncertain reading freezes progress; a wrong color or stale
+                        # sensor resets immediately. A long gap never completes a scan.
+                        other = self.detected(p, now)
+                        if other is not None or not self.color_fresh(p, now) or self.scan_misses[p] > 0.18:
+                            self.holds[p] = 0.0
                     if self.holds[p] >= 0.3:
                         self.done[p] = True
             if all(self.done.values()):
@@ -379,6 +390,23 @@ async def run(args):
     state_dir.mkdir(parents=True, exist_ok=True)
     calibration_path = state_dir / "calibration.json"
     game = Game(geometry)
+    face_path = state_dir / 'camera-calibration.json'
+    face = FaceChallenge()
+    if face_path.exists():
+        try:
+            saved = json.loads(face_path.read_text())
+            for p in 'AB':
+                cfg = saved.get(p, {})
+                if isinstance(cfg, dict) and all(k in ('closed', 'open') and number(v, 0, 5) for k, v in cfg.items()):
+                    face.calibration[p] = cfg
+        except (OSError, ValueError, AttributeError):
+            print('Ignoring invalid camera calibration; capture again.', flush=True)
+
+    def save_face():
+        temp = face_path.with_suffix('.tmp')
+        temp.write_text(json.dumps(face.calibration, indent=2))
+        temp.replace(face_path)
+
     if calibration_path.exists():
         try:
             saved = json.loads(calibration_path.read_text())
@@ -427,12 +455,16 @@ async def run(args):
     async def sensor(player, url):
         while True:
             try:
-                async with connect(url, open_timeout=5, max_size=16384) as ws:
+                async with connect(url, open_timeout=5, max_size=131072) as ws:
+                    await ws.send(json.dumps({"type": "camera_role", "role": player}))
                     game.inputs[player] = None
                     game.history[player].clear()
                     print(f"Sensor {player} connected", flush=True)
                     async for message in ws:
-                        game.ingest(player, json.loads(message), time.monotonic())
+                        packet = json.loads(message)
+                        now = time.monotonic()
+                        game.ingest(player, packet, now)
+                        face.ingest(player, packet.get('camera'), now)
             except (OSError, ValueError, WebSocketException, TimeoutError) as exc:
                 print(f"Sensor {player}: {exc}; retrying in 2 seconds", flush=True)
             finally:
@@ -454,7 +486,11 @@ async def run(args):
             nonlocal version
             while True:
                 version += 1
-                await ws.send(json.dumps(game.snapshot(player, version, time.monotonic()), allow_nan=False))
+                now = time.monotonic()
+                snapshot = game.snapshot(player, version, now)
+                if query.get('camera') == ['1']:
+                    snapshot['cameraState'] = face.snapshot(player, now, game.views)
+                await ws.send(json.dumps(snapshot, allow_nan=False))
                 await asyncio.sleep(0.05)
 
         sender = asyncio.create_task(snapshots())
@@ -464,7 +500,22 @@ async def run(args):
                     msg = json.loads(raw)
                     if not isinstance(msg, dict):
                         raise ValueError("Invalid command")
-                    if msg.get("type") == "calibrate":
+                    if msg.get('type') in ('face_enter', 'face_capture', 'face_restart'):
+                        if game.updating(time.monotonic()):
+                            raise ValueError('Installing an update. Please wait.')
+                        if game.started and game.phase != 'COMPLETE':
+                            raise ValueError('Challenge 2 is active. Finish it before restarting Challenge 1.')
+                        if msg['type'] == 'face_enter':
+                            face.active = not face.done
+                            text = 'Camera challenge connected.'
+                        elif msg['type'] == 'face_restart':
+                            face.reset()
+                            text = 'Camera challenge restarted. Calibration kept.'
+                        else:
+                            face.capture(player, msg.get('step'), time.monotonic())
+                            save_face()
+                            text = 'Camera pose saved.'
+                    elif msg.get("type") == "calibrate":
                         if game.updating(time.monotonic()):
                             raise ValueError("Installing an update. Retry calibration in a moment.")
                         step = msg.get("step")
@@ -505,6 +556,8 @@ async def run(args):
                         game.manual_confirm(player, msg.get("gateIndex"), time.monotonic())
                         text = "Your color was manually confirmed. Both players must finish their own task."
                     elif msg.get("type") == "start":
+                        if face.active and not face.done:
+                            raise ValueError('Finish the shared camera challenge first.')
                         game.start(time.monotonic())
                         text = "Challenge started."
                     elif msg.get("type") == "restart":
@@ -527,7 +580,7 @@ async def run(args):
 
     async def update_lock(begin):
         if begin:
-            if not game.safe_to_update():
+            if not game.safe_to_update() or (face.active and any(game.views.values())):
                 return False
             game.maintenance_until = time.monotonic() + 120
         else:
@@ -551,13 +604,13 @@ async def run(args):
             request = urlsplit(self.path)
             if request.path == "/healthz":
                 self.json_response({"ok": True, "revision": revision, "started": game.started,
-                                    "phase": game.phase, "safeToUpdate": game.safe_to_update(),
+                                    "phase": game.phase, "safeToUpdate": game.safe_to_update() and not (face.active and any(game.views.values())),
                                     "updating": game.updating(time.monotonic())})
                 return
-            if request.path in ("/join/A", "/join/B"):
+            if request.path in ("/join/A", "/join/B", "/camera/A", "/camera/B"):
                 player = request.path[-1]
                 self.send_response(303)
-                self.send_header("Location", "/?" + urlencode({"token": tokens[player], "port": args.ws_port}))
+                self.send_header("Location", "/?" + urlencode({"token": tokens[player], "port": args.ws_port, **({"camera": "1"} if request.path.startswith("/camera/") else {})}))
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
@@ -587,7 +640,7 @@ async def run(args):
     print("\nOpen these two PRIVATE player links (keep both browser windows open):", flush=True)
     for p in "AB":
         print(f"Player {p}: http://{args.host}:{args.http_port}/?token={tokens[p]}&port={args.ws_port}", flush=True)
-    print("Only Challenge 2 is connected in this build. Ctrl+C to stop.\n", flush=True)
+    print("Camera Challenge 1 and color/joystick Challenge 2 are connected. Challenge 3 remains a local mock. Ctrl+C to stop.\n", flush=True)
     try:
         async with serve(browser, "0.0.0.0", args.ws_port, max_size=2048):
             tasks = [asyncio.create_task(sensor(p, getattr(args, f"pi_{p.lower()}"))) for p in "AB"]
@@ -595,6 +648,7 @@ async def run(args):
                 last = time.monotonic()
                 while True:
                     now = time.monotonic()
+                    face.tick(now - last, now, game.views)
                     game.tick(now - last, now)
                     last = now
                     await asyncio.sleep(0.02)

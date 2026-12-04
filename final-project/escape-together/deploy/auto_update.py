@@ -65,7 +65,7 @@ def main(args):
             return
         command("git", "-C", str(repo), "merge", "--ff-only", incoming)
         code = repo / SUBDIR
-        if any(name.endswith("/sensor_server.py") for name in changed):
+        if any(name.endswith(("/sensor_server.py", "/camera_worker.py", "/camera_feed.py")) for name in changed):
             command("systemctl", "--user", "restart", "escape-sensor.service")
         if args.role == "A":
             command("systemctl", "--user", "restart", "escape-game.service")

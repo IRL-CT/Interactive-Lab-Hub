@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const params=new URLSearchParams(location.search);
-if(params.get('mock')==='1')return;
+if(params.get('mock')==='1'||params.get('camera')==='1')return;
 document.body.classList.add('live-mode');
 const $=id=>document.getElementById(id),token=params.get('token'),main=document.querySelector('main'),level=$('level-2');
 const panel=document.createElement('section');panel.id='live-setup';panel.className='flow-page setup-page';

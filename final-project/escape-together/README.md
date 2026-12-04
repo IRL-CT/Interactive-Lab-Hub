@@ -1,7 +1,46 @@
 # Escape Together — browser entry and automatic Pi startup
 
-The current playable integration is **Challenge 2: color scanning and joystick navigation**.
-Camera and voice challenges are still pending integration; their mock views are preserved.
+The default entry now starts **Challenge 1: USB camera face matching**, followed by
+**Challenge 2: color scanning and joystick navigation**. Challenge 3 remains a local
+frontend simulation; audio transfer and live third-challenge multiplayer are not connected.
+
+## Camera challenge (new)
+
+Connect one USB camera to each Pi. Choose A and B on two screens from the home page.
+A shows a whole hand to Pi A's camera; thumb/index distance controls both paper eyes.
+B faces Pi B's camera; mouth opening controls the paper mouth. The page displays each
+player's own camera preview and tracking status; it never sends their preview to the partner.
+Inference runs on each Pi, so no browser camera permissions or HTTPS camera access is needed.
+
+Hold the closed pose for one second and click **Capture closed**, then hold the open
+pose for one second and click **Capture open**. A pinches/spreads thumb and index finger;
+B closes/opens their mouth. After both finish calibration, match the shared target face
+and hold together for 1.2 seconds. Both can then continue to Challenge 2. A missing player,
+lost tracking or wrong pose resets the shared hold. Camera calibration is saved separately
+as `camera-calibration.json`; color/joystick references are retained.
+
+First update installs MediaPipe and OpenCV. First camera start downloads the hand/face
+model from Google's model hosting into `~/.cache/escape-together/models/`. Allow internet
+access and extra time for these one-time downloads. USB video devices are tried automatically.
+If recognition does not start, the page shows a camera status; inspect
+`journalctl --user -u escape-sensor -n 60 --no-pager` for details. A 64-bit Raspberry Pi OS
+and Python 3.9+ are required by the inference wheel. Some minimal OS images may need
+`sudo apt-get install libgl1 libglib2.0-0 libportaudio2` for native dependencies.
+
+Color scanning now tolerates up to 0.18 seconds of uncertain classifications without
+clearing accumulated progress; wrong known colors, stale sensors and longer gaps still
+reset it. Matching still requires 0.3 seconds of positive readings, and both players must
+finish their own target. Existing calibration remains valid.
+
+Validation: 25 Python tests including real HTTP/WebSocket transport with two simulated
+camera/sensor devices, calibration persistence, joint face completion, per-role preview
+isolation and the transition to live Challenge 2. Existing frontend regression tests pass.
+Physical USB capture and recognition performance on the two Pi devices still require
+local testing. No claim of hardware verification is made by these simulated tests.
+
+Teammates may test Challenge 3 independently on their own machine via `?mock=1&player=A`
+or `player=B`. Use separate Git branches and pull requests for simultaneous code edits;
+Git sync does not connect mock game sessions.
 
 ## Players
 

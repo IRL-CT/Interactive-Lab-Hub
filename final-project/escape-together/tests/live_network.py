@@ -57,6 +57,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
             with tempfile.TemporaryDirectory() as directory:
                 tmp = Path(directory)
                 shutil.copy(root / "game_server.py", tmp)
+                shutil.copy(root / "face_challenge.py", tmp)
                 shutil.copy(root / "map-geometry.json", tmp)
                 shutil.copytree(root / "frontend", tmp / "frontend")
                 http_port, ws_port = free_port(), free_port()
@@ -108,9 +109,26 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     async with connect(f"ws://127.0.0.1:{ws_port}/?token=invalid") as invalid:
                         with self.assertRaises(ConnectionClosed):
                             await invalid.recv()
-                    async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}") as a, \
-                            connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}") as b:
+                    async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}&camera=1") as a, \
+                            connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}&camera=1") as b:
                         await receive(a, lambda m: m.get("publicState", {}).get("hardware", {}).get("B", {}).get("online"))
+                        # Exercise real camera transport with simulated inference values.
+                        self.assertTrue((await command(a, {"type":"face_enter"}))["ok"])
+                        self.assertTrue((await command(b, {"type":"face_enter"}))["ok"])
+                        for step in ('closed', 'open'):
+                            for p in 'AB':
+                                value = (.1 if p=='A' else .02) if step=='closed' else (1.1 if p=='A' else .42)
+                                self.frames[p]['camera'] = {'valid':True,'value':value,'ageMs':0,'status':'Tracking', 'preview':'YWJj' if p=='A' else 'ZGVm'}
+                            await asyncio.sleep(.75)
+                            for ws in (a,b):
+                                self.assertTrue((await command(ws, {'type':'face_capture','step':step}))["ok"])
+                        self.assertTrue((tmp/'camera-calibration.json').exists())
+                        self.frames['A']['camera']['value']=.65
+                        self.frames['B']['camera']['value']=.2
+                        camera_done=await receive(a,lambda m:m.get('cameraState',{}).get('done'))
+                        self.assertEqual(camera_done['cameraState']['preview'],'YWJj')
+                        self.assertNotIn('ZGVm',json.dumps(camera_done))
+                        await receive(b,lambda m:m.get('cameraState',{}).get('done'))
                         for step in ("neutral", "right", "down", "empty", "red", "yellow", "blue"):
                             for p in "AB":
                                 self.frames[p]["joystick"] = {"x": 900 if step == "right" else 500,
