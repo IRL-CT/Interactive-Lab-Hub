@@ -34,7 +34,7 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
     $('l3-bird').innerHTML=direction?`<div class="l3-bird"><svg viewBox="0 0 110 60" role="img" aria-label="Bird facing ${direction}"><g ${direction==='left'?'transform="translate(110 0) scale(-1 1)"':''}><path d="M16 31 Q27 8 55 17 L78 21 91 13 88 24 106 29 88 35 Q73 46 55 44 L34 53 38 42Z" fill="#326fba"/><circle cx="81" cy="26" r="3" fill="#203e38"/><path d="M106 29 L95 25 95 33Z" fill="#f5bd4d"/></g></svg><strong>Bird faces ${direction.toUpperCase()}</strong></div>`:'';
     $('l3-record-state').textContent=`${mockMode?'Simulated recording':'USB microphone'}: ${shared.recordingState||'IDLE'}${shared.playing?' · preview playing':''}`;
     const available={IDLE:['record'],RECORDING:['stop'],PREVIEW:['preview','rerecord',...(shared.canSend?['send']:[])],UPLOADING:[],SENT:['preview','rerecord'],ERROR:['rerecord',...(shared.canSend?['send']:[])]}[shared.recordingState]||[];
-    items=available.map(id=>({kind:'command',id}));$('l3-speaker-actions').innerHTML=items.map((item,i)=>button(item.id,i,commands[item.id])).join('');
+    items=liveMode?[]:available.map(id=>({kind:'command',id}));$('l3-speaker-actions').innerHTML=items.map((item,i)=>button(item.id,i,commands[item.id])).join('');
   } else if(role==='decoder'){
     const chart=Array.isArray(priv.chart)?priv.chart.filter(e=>images.includes(e.picture)&&symbols.includes(e.symbol)):[];
     $('l3-chart').innerHTML=chart.map(e=>`<div>${icon('art',e.picture)}<b>${e.picture}</b><span class="chart-join">maps to</span>${icon('shape',e.symbol)}<b>${e.symbol}</b></div>`).join('');
@@ -59,7 +59,7 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
   $('l3-feedback').classList.toggle('is-error', typeof shared.feedback==='string' && shared.feedback.startsWith('Not quite'));
   $('l3-feedback').classList.toggle('is-success',shared.lockOpened===true);
   if(shared.openedLocks>=2) $('l3-feedback').textContent='Both locks opened! Game complete (snapshot).';
-  $('l3-menu-help').hidden=!(mockMode||liveMode);if(liveMode)$('l3-menu-help').textContent='Joystick: LEFT / RIGHT moves focus; UP / DOWN changes a dial. On an action, hold DOWN for 0.8 seconds. Return to center between inputs.'; if(menu)menu.sync();refreshFocus();
+  $('l3-menu-help').hidden=!(mockMode||liveMode);if(liveMode)$('l3-menu-help').textContent=role==='speaker'?'Hold the dedicated Qwiic button to talk. Release to send automatically.': 'Joystick: LEFT / RIGHT moves focus; UP / DOWN changes a dial. Hold DOWN for 0.8 seconds on Play or Submit. Return to center between inputs.'; if(menu)menu.sync();refreshFocus();
  }
  $('level-3').addEventListener('click',event=>{
    if(!(mockMode||liveMode)||!state||state.paused)return;const target=event.target.closest('[data-l3-command],[data-l3-slot]');if(!target)return;

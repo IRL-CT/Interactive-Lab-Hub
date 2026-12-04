@@ -12,10 +12,11 @@ function element(tag='div'){
  Object.defineProperty(el,'innerHTML',{set(html){for(const m of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)){const c=element(m[1]);c.id=m[2];this.children.push(c);}}});return el;
 }
 const main=element('main');
-for(const id of ['level-3']){const e=element();e.id=id;e.querySelector=()=>null;}
+for(const id of ['level-3','l3-speaker-actions']){const e=element();e.id=id;e.querySelector=()=>null;}
+nodes.get('l3-speaker-actions').parentNode=element();
 let projected=null;
 class FakeSocket{static OPEN=1;constructor(){this.readyState=1;FakeSocket.latest=this;}send(raw){sent.push(JSON.parse(raw));}}
-const context={document:{createElement:element,getElementById:id=>nodes.get(id),querySelector:()=>main},window:{EscapeTogether:{receiveSnapshot:s=>{projected=s;return true;}}},location:{search:'?chapter=3&token=test',hostname:'localhost',protocol:'http:'},URLSearchParams,WebSocket:FakeSocket,setTimeout:()=>0,confirm:()=>true};
+const context={document:{createElement:element,getElementById:id=>nodes.get(id),querySelector:()=>main},window:{addEventListener(){},EscapeTogether:{receiveSnapshot:s=>{projected=s;return true;}}},location:{search:'?chapter=3&token=test',hostname:'localhost',protocol:'http:'},URLSearchParams,WebSocket:FakeSocket,setTimeout:()=>0,confirm:()=>true};
 vm.createContext(context);vm.runInContext(fs.readFileSync('frontend/puzzle-live.js','utf8'),context);
 const ws=FakeSocket.latest;ws.onopen();assert.deepEqual(sent.pop(),{type:'puzzle_enter'});
 function snapshot(round=0,id='clip',serial=0,roundToken='r0'){

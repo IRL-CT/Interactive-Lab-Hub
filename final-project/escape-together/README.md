@@ -1,3 +1,32 @@
+# Third-challenge voice now uses dedicated-button push-to-talk
+
+Hold the standalone Qwiic Button at I2C address `0x6F` while speaking into your Pi's USB
+microphone. Release it to stop and automatically send the recording to your partner.
+The partner chooses **Play**. Preview and manual Send are no longer required or shown.
+The same interaction is available by holding the webpage's **Hold to talk** button.
+This is the dedicated Qwiic button, not the joystick's direction or push switch.
+Each speaker turn uses that player's own Pi button and microphone.
+
+The radio displays Starting → Recording → Sending → Sent, with the current microphone
+and any detailed error beside the hold button. Missing optional Qwiic hardware does not
+stop joystick/color/brightness service; the page reports its absence and provides the
+webpage hold control. Reconnects, round swaps and the initial button state require a
+release before a fresh physical press can start another clip.
+
+ALSA capture now prefers a standalone USB PnP/microphone input ahead of webcam audio.
+For the user's reported B device list this chooses `plughw:3,0` (USB PnP Sound Device)
+ahead of `plughw:2,0` (web cam 1080p). Device numbers are rediscovered, not hardcoded.
+Failed devices are tried in priority order, and their actual ALSA errors are shown.
+Release during discovery/startup is remembered and stops capture as soon as it starts;
+it no longer leaves a recording running because the process was not ready on release.
+The safety limit is 30 seconds; the captured WAV is automatically sent at that limit too.
+
+Validation includes dedicated-button press/release and debouncing, no repeat while held,
+automatic partner delivery, delayed microphone-ready messages after release, PnP device
+priority using the user's exact two-device layout, early-release capture cancellation,
+real HTTP/WebSocket auto-send/playback and role swap, and existing puzzle/camera/maze UI.
+Real microphone capture still needs verification on the actual Pi hardware after updating.
+
 # Challenge 3 is connected: pictures, voice and physical joysticks
 
 After Challenge 2, both players click **Continue to Challenge 3**. Direct test links:
@@ -22,8 +51,8 @@ Mouse buttons remain available for testing and use the same server validation.
 
 Connect a USB microphone (or USB camera with microphone) to each Pi for the two speaker
 turns. Recording uses ALSA `arecord`, auto-selects a listed USB capture device when possible,
-and records mono 16 kHz WAV for at most 12 seconds. Choose Start recording, Stop recording,
-Preview, then Send. The decoder chooses Play. Each recording is held in memory on Pi A;
+and records mono 16 kHz WAV for at most 30 seconds. Hold the Qwiic button to record; release
+to automatically send. The decoder chooses Play. Each recording is held in memory on Pi A;
 temporary Pi capture files are removed. The decoder cannot fetch an unsent recording.
 Role change/restart clears the previous clip. The new **Enable sound** button should be
 clicked once on each browser window so joystick playback can start; native audio controls
@@ -38,7 +67,7 @@ combination still require local testing.
 Validation includes server role/answer checks, two rounds, joystick neutral/rearm/hold,
 audio validation and role-filtered download, stale actions, missing microphone errors,
 ALSA device selection with a simulated recorder, and real HTTP/WebSocket integration
-with two simulated controllers through recording → preview → send → playback → role swap.
+with two simulated controllers through press → record → release → automatic send → playback → role swap.
 Existing camera, brightness, navigation and mock UI regression checks are preserved.
 
 # Challenge 2: A uses color, B uses brightness

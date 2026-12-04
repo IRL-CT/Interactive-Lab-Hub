@@ -111,7 +111,8 @@ class Game:
                                                 for k in ("r", "g", "b", "clear"))):
             raw, age = None, None
         sample = {"seq": seq, "time": now, "joystick": joy, "colorRaw": raw,
-                  "colorTime": now - age / 1000 if age is not None else None}
+                  "colorTime": now - age / 1000 if age is not None else None,
+                  "pttButton": data.get("pttButton") if type(data.get("pttButton")) is bool else None}
         self.inputs[player] = sample
         self.history[player].append(sample)
 
@@ -514,7 +515,7 @@ async def run(args):
     async def sensor(player, url):
         while True:
             try:
-                async with connect(url, open_timeout=5, max_size=700000) as ws:
+                async with connect(url, open_timeout=5, max_size=1500000) as ws:
                     sensor_channels[player] = ws
                     await ws.send(json.dumps({"type": "camera_role", "role": player}))
                     game.inputs[player] = None
@@ -523,7 +524,7 @@ async def run(args):
                     async for message in ws:
                         packet = json.loads(message)
                         now = time.monotonic()
-                        if packet.get('type') in ('audio_clip','audio_error'):
+                        if packet.get('type') in ('audio_clip','audio_error','audio_status'):
                             puzzle.accept_audio(player, packet)
                             continue
                         game.ingest(player, packet, now)
@@ -539,11 +540,13 @@ async def run(args):
     async def puzzle_action(player, action, round_id):
         if game.updating(time.monotonic()):
             raise ValueError('Installing an update. Please wait.')
-        if puzzle.paused(game, time.monotonic()):
+        if puzzle.paused(game, time.monotonic()) and not (isinstance(action,dict) and action.get('type')=='stop'):
             raise ValueError('Open both Challenge 3 pages and connect both calibrated joysticks.')
         old_capture,old_round,old_speaker=puzzle.capture_id,puzzle.round,('A' if puzzle.role('A')=='speaker' else 'B')
         intent=puzzle.perform(player,action,round_id)
-        if action.get('type')=='next_round' and old_capture and old_speaker in sensor_channels:
+        if (action.get('type')=='next_round' or (action.get('type')=='lock_submit' and puzzle.round in puzzle.opened and puzzle.recording in ('STARTING','RECORDING'))) and old_capture and old_speaker in sensor_channels:
+            if action.get('type')=='lock_submit':
+                puzzle.recording='UPLOADING'
             try:
                 await sensor_channels[old_speaker].send(json.dumps({'type':'audio_stop','captureId':old_capture,'roundId':old_round}))
             except (OSError,WebSocketException):
@@ -704,6 +707,11 @@ async def run(args):
                 camera_views[player] -= 1
             if is_puzzle:
                 puzzle.viewers[player] -= 1
+                if not puzzle.viewers[player] and puzzle.role(player)=='speaker' and puzzle.recording in ('STARTING','RECORDING'):
+                    try:
+                        await puzzle_action(player,{'type':'stop'},puzzle.round)
+                    except ValueError:
+                        pass
             sender.cancel()
             await asyncio.gather(sender, return_exceptions=True)
 

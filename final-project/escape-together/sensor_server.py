@@ -7,8 +7,9 @@ from pi_audio import PiRecorder
 
 
 class Reader:
-    def __init__(self, joystick, color, clock=time.monotonic):
+    def __init__(self, joystick, color, clock=time.monotonic, button=None):
         self.joystick, self.color, self.clock = joystick, color, clock
+        self.button=button
         self.seq, self.rgba, self.color_time = 0, None, None
 
     def read(self):
@@ -32,10 +33,17 @@ class Reader:
         except (OSError, RuntimeError, ValueError) as exc:
             self.rgba, self.color_time = None, None
             errors["color"] = str(exc)
+        ptt=None
+        if self.button is not None:
+            try:
+                ptt=bool(self.button.is_button_pressed())
+            except (OSError,RuntimeError,ValueError) as exc:
+                errors['button']=str(exc)
         age = None if self.color_time is None else max(0, self.clock() - self.color_time)
         return {
             "type": "hardware_input", "seq": self.seq,
             "joystick": joystick, "joystickValid": joystick is not None,
+            "pttButton": ptt,
             "colorRaw": dict(zip(("r", "g", "b", "clear"), self.rgba)) if self.rgba else None,
             "sensorValid": age is not None and age < 0.5,
             "colorAgeMs": round(age * 1000) if age is not None else None,
@@ -57,7 +65,16 @@ async def main():
     color = APDS9960(board.I2C())
     color.color_integration_time = 10
     color.enable_color = True
-    reader = Reader(joystick, color)
+    button=None
+    try:
+        import qwiic_button
+        candidate=qwiic_button.QwiicButton(address=0x6F)
+        if candidate.begin():
+            button=candidate
+    except (ImportError,OSError,RuntimeError,ValueError):
+        pass
+    print('Push-to-talk Qwiic button '+('ready at 0x6F' if button else 'unavailable; webpage hold button remains available.'),flush=True)
+    reader = Reader(joystick, color, button=button)
     latest = None
     camera = CameraFeed()
     import atexit

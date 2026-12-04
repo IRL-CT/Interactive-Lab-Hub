@@ -26,6 +26,9 @@ class Puzzle:
         self.capture_id = None
         self.clip = None
         self.previewed = False
+        self.ptt={p:{'armed':False,'pressed':False,'candidate':None,'since':0} for p in 'AB'}
+        self.record_device=''
+        self.record_error=''
         self.play_serial=0
         self.play_events={p:None for p in 'AB'}
         self.feedback = 'Describe the pictures and bird direction. Record on the speaker’s Pi or talk directly.'
@@ -45,11 +48,7 @@ class Puzzle:
         if self.round in self.opened:
             return [('command', 'next_round')]
         if self.role(player) == 'speaker':
-            available = {'IDLE':['record'], 'RECORDING':['stop'], 'PREVIEW':['preview','rerecord'],
-                         'SENT':['preview','rerecord'], 'ERROR':['rerecord']}[self.recording]
-            if self.previewed and self.recording in ('PREVIEW','ERROR'):
-                available.append('send')
-            return [('command', x) for x in available]
+            return [] # Dedicated button and webpage pointer hold control push-to-talk.
         available = ([('command','play')] if self.clip and self.clip['sent'] else [])
         return [('slot', i) for i in range(3)] + available + [('command','request_more')] + ([('command','lock_submit')] if all(self.slots) else [])
 
@@ -86,15 +85,17 @@ class Puzzle:
                 self.feedback = 'Both locks opened! Escape complete.' if self.done else 'Lock opened! Continue to swap roles.'
             else:
                 self.feedback = 'Not quite. Check the pictures and the bird direction.'
-        elif kind in ('record','rerecord') and speaker and self.recording != 'RECORDING':
+        elif kind in ('record','rerecord') and speaker and self.recording not in ('STARTING','RECORDING','UPLOADING'):
             self.capture_id = secrets.token_urlsafe(16)
             self.clip, self.previewed = None, False
             self.play_events={p:None for p in 'AB'}
-            self.recording = 'RECORDING'
-            self.feedback = 'Recording on your Pi USB microphone. Maximum 12 seconds.'
+            self.recording = 'STARTING'
+            self.record_error=''
+            self.feedback = 'Microphone starting… keep the Qwiic button held. Release to send automatically.'
             return {'type':'audio_record','captureId':self.capture_id,'roundId':self.round}
-        elif kind == 'stop' and speaker and self.recording == 'RECORDING':
-            self.feedback = 'Finishing your recording…'
+        elif kind == 'stop' and speaker and self.recording in ('STARTING','RECORDING'):
+            self.recording = 'UPLOADING'
+            self.feedback = 'Sending your message automatically…'
             return {'type':'audio_stop','captureId':self.capture_id,'roundId':self.round}
         elif kind == 'preview' and speaker and self.clip:
             self.previewed = True
@@ -117,30 +118,40 @@ class Puzzle:
 
     def accept_audio(self, player, packet):
         if (self.role(player) != 'speaker' or packet.get('captureId') != self.capture_id
-                or packet.get('roundId') != self.round or self.recording != 'RECORDING'):
+                or packet.get('roundId') != self.round or self.recording not in ('STARTING','RECORDING','UPLOADING')):
             return False
+        if packet.get('type') == 'audio_status':
+            self.record_device=str(packet.get('device','USB microphone'))[:160]
+            if self.recording!='UPLOADING':
+                self.recording='RECORDING'
+                self.feedback='Recording… keep holding the Qwiic button. Release to send.'
+            return True
         if packet.get('type') == 'audio_error':
             self.recording = 'ERROR'
-            self.feedback = str(packet.get('error','Microphone unavailable.'))[:250] + ' You can still describe the clues directly.'
+            self.record_error=str(packet.get('error','Microphone unavailable.'))[:500]
+            self.feedback = self.record_error
+            self.ptt[player].update(armed=False,pressed=False)
             return True
         try:
             encoded = packet.get('data')
-            if not isinstance(encoded,str) or len(encoded) > 600000:
+            if not isinstance(encoded,str) or len(encoded) > 1400000:
                 raise ValueError('Recording is too large.')
             data = base64.b64decode(encoded,validate=True)
             with wave.open(io.BytesIO(data),'rb') as stream:
-                if stream.getnchannels()!=1 or stream.getsampwidth()!=2 or stream.getframerate()!=16000 or not 1600 <= stream.getnframes() <= 200000:
-                    raise ValueError('Expected a 0.1–12 second mono WAV recording.')
+                if stream.getnchannels()!=1 or stream.getsampwidth()!=2 or stream.getframerate()!=16000 or not 1600 <= stream.getnframes() <= 480000:
+                    raise ValueError('Expected a 0.1–30 second mono WAV recording.')
                 if len(stream.readframes(stream.getnframes())) != stream.getnframes()*2:
                     raise ValueError('Incomplete recording.')
-            self.clip = {'id':secrets.token_urlsafe(12),'data':data,'roundId':self.round,'speaker':player,'sent':False}
-            self.recording = 'PREVIEW'
+            self.clip = {'id':secrets.token_urlsafe(12),'data':data,'roundId':self.round,'speaker':player,'sent':True}
+            self.recording = 'SENT'
             self.previewed = False
-            self.feedback = 'Recording ready. Choose Preview, then Send.'
+            self.record_device=str(packet.get('device',self.record_device))[:160]
+            self.feedback = 'Message sent automatically. Partner: press Play to listen.'
             return True
         except (ValueError, wave.Error, EOFError):
             self.recording = 'ERROR'
-            self.feedback = 'Recording was invalid. Please record again.'
+            self.record_error='Recording was invalid or too short. Hold the button while speaking for at least half a second.'
+            self.feedback = self.record_error
             return False
 
     def audio_for(self, player, clip_id):
@@ -154,8 +165,9 @@ class Puzzle:
         clip = self.clip if self.clip and (role=='speaker' or self.clip['sent']) else None
         shared = {'roundId':self.round,'roundToken':self.round_token,'openedLocks':len(self.opened),'lockOpened':self.round in self.opened,
                   'audioId':clip['id'] if clip else None,'audioRoundId':self.round if clip else None,
-                  'recordingState':self.recording,'playing':False,'canSend':self.previewed,'feedback':self.feedback}
+                  'recordingState':self.recording,'recordDevice':self.record_device,'recordError':self.record_error,'playing':False,'canSend':self.previewed,'feedback':self.feedback}
         private = {'role':role,'audioPlay':self.play_events[player],'focus':self.menus[player]['focus'],'holdProgress':self.menus[player]['progress'],
+                   'pttAvailable':type((game.inputs[player] or {}).get('pttButton')) is bool,
                    'objective':'Describe your private pictures and bird direction.' if role=='speaker' else 'Listen to your partner and enter the symbols.'}
         if role=='speaker':
             private.update(pictures=list(ROUNDS[self.round]['pictures']),birdDirection=ROUNDS[self.round]['bird'])
@@ -167,8 +179,37 @@ class Puzzle:
                 'connection':'connected','paused':paused,'pauseReason':'Open both third-challenge pages and connect calibrated joysticks.' if paused else '',
                 'publicState':{'puzzle':shared},'privateState':private}
 
-    def joystick_actions(self, game, now):
+    def ptt_actions(self,game,now):
         actions=[]
+        if not self.active or self.done or self.round in self.opened:
+            return actions
+        for player in 'AB':
+            if self.role(player)!='speaker':
+                continue
+            button=self.ptt[player]
+            sample=game.inputs[player] or {}
+            value=sample.get('pttButton')
+            if self.paused(game,now) or type(value) is not bool:
+                if button['pressed'] and self.recording in ('STARTING','RECORDING'):
+                    actions.append((player,{'type':'stop'},self.round))
+                button.update(armed=False,pressed=False,candidate=None)
+                continue
+            if value is not button['candidate']:
+                button.update(candidate=value,since=now)
+            if now-button['since'] < .04:
+                continue
+            if not value:
+                if button['pressed'] and self.recording in ('STARTING','RECORDING'):
+                    actions.append((player,{'type':'stop'},self.round))
+                button.update(armed=True,pressed=False)
+            elif button['armed'] and not button['pressed']:
+                button.update(armed=False,pressed=True)
+                if self.recording not in ('STARTING','RECORDING','UPLOADING'):
+                    actions.append((player,{'type':'record'},self.round))
+        return actions
+
+    def joystick_actions(self, game, now):
+        actions=self.ptt_actions(game,now)
         if not self.active or self.done:
             return actions
         if self.paused(game,now):

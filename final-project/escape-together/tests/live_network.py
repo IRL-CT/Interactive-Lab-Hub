@@ -32,11 +32,17 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                        for p in "AB"}
 
         async def fake_sensor(ws, player):
+            pending=None
             async def commands():
+                nonlocal pending
                 async for message in ws:
                     msg=json.loads(message)
                     if msg.get('type')=='audio_record':
+                        pending=msg
+                        await ws.send(json.dumps({'type':'audio_status','captureId':msg['captureId'],'roundId':msg['roundId'],'device':'USB PnP'}))
+                    elif msg.get('type')=='audio_stop' and pending and msg.get('captureId')==pending['captureId']:
                         await ws.send(json.dumps(audio_packet(msg['captureId'],msg['roundId'])))
+                        pending=None
             receiver=asyncio.create_task(commands())
             seq = 0
             try:
@@ -208,7 +214,8 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                             return await command(ws,{'type':'puzzle_action','roundId':0,'roundToken':current_token,'action':{'type':kind,**fields}})
                         self.assertFalse((await action(a,'record'))['ok'])
                         self.assertTrue((await action(b,'record'))['ok'])
-                        speaker_state=await receive(b,lambda m:m.get('publicState',{}).get('puzzle',{}).get('recordingState')=='PREVIEW')
+                        self.assertTrue((await action(b,'stop'))['ok'])
+                        speaker_state=await receive(b,lambda m:m.get('publicState',{}).get('puzzle',{}).get('recordingState')=='SENT')
                         clip_id=speaker_state['publicState']['puzzle']['audioId']
                         token_a=urlsplit(links['A']).query.split('token=')[1].split('&')[0]
                         token_b=urlsplit(links['B']).query.split('token=')[1].split('&')[0]
@@ -217,9 +224,8 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                                 with urlopen(f'http://127.0.0.1:{http_port}/audio.wav?token={token}&id={clip_id}',timeout=3) as response:
                                     return response.status,response.read()
                             except HTTPError as exc:return exc.code,b''
-                        self.assertEqual((await asyncio.to_thread(audio_status,token_a))[0],404)
+                        self.assertEqual((await asyncio.to_thread(audio_status,'invalid-token'))[0],404)
                         self.assertEqual((await asyncio.to_thread(audio_status,token_b))[1][:4],b'RIFF')
-                        self.assertTrue((await action(b,'preview'))['ok']);self.assertTrue((await action(b,'send'))['ok'])
                         self.assertEqual((await asyncio.to_thread(audio_status,token_a))[1][:4],b'RIFF')
                         self.assertTrue((await action(a,'play'))['ok'])
                         data=ROUNDS[0];pics=data['pictures'][::-1]
