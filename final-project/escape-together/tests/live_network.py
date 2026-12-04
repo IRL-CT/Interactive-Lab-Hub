@@ -76,6 +76,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                 shutil.copy(root / "game_server.py", tmp)
                 shutil.copy(root / "face_challenge.py", tmp)
                 shutil.copy(root / "puzzle_game.py", tmp)
+                shutil.copy(root / "audio_wav.py", tmp)
                 shutil.copy(root / "map-geometry.json", tmp)
                 shutil.copytree(root / "frontend", tmp / "frontend")
                 http_port, ws_port = free_port(), free_port()

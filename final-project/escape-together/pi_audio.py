@@ -8,6 +8,7 @@ import signal
 import tempfile
 import time
 import wave
+from audio_wav import normalize_wav
 
 MAX_SECONDS=30
 
@@ -85,11 +86,8 @@ class PiRecorder:
                     _,error=await asyncio.wait_for(self.process.communicate(),MAX_SECONDS+3)
                     data=path.read_bytes() if path.exists() else b''
                     try:
-                        with wave.open(io.BytesIO(data),'rb') as stream:
-                            if (stream.getnchannels()!=1 or stream.getsampwidth()!=2 or stream.getframerate()!=16000
-                                    or not 1600<=stream.getnframes()<=MAX_SECONDS*16000):
-                                raise ValueError('Recording empty or too short. Hold the button while speaking for at least half a second.')
-                    except (wave.Error,EOFError,ValueError) as exc:
+                        data=normalize_wav(data)
+                    except ValueError as exc:
                         detail=error.decode(errors='replace').strip()[:140] or str(exc)
                         errors.append(f'{name}: {detail}')
                         self.process=None

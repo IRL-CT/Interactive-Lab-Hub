@@ -4,6 +4,7 @@ import io
 import math
 import secrets
 import wave
+from audio_wav import normalize_wav
 
 SYMBOLS = ('circle', 'diamond', 'triangle', 'square', 'star')
 CHART = {'moon': 'circle', 'wave': 'diamond', 'flame': 'triangle', 'leaf': 'square', 'sun': 'star'}
@@ -137,20 +138,16 @@ class Puzzle:
             if not isinstance(encoded,str) or len(encoded) > 1400000:
                 raise ValueError('Recording is too large.')
             data = base64.b64decode(encoded,validate=True)
-            with wave.open(io.BytesIO(data),'rb') as stream:
-                if stream.getnchannels()!=1 or stream.getsampwidth()!=2 or stream.getframerate()!=16000 or not 1600 <= stream.getnframes() <= 480000:
-                    raise ValueError('Expected a 0.1–30 second mono WAV recording.')
-                if len(stream.readframes(stream.getnframes())) != stream.getnframes()*2:
-                    raise ValueError('Incomplete recording.')
+            data=normalize_wav(data)
             self.clip = {'id':secrets.token_urlsafe(12),'data':data,'roundId':self.round,'speaker':player,'sent':True}
             self.recording = 'SENT'
             self.previewed = False
             self.record_device=str(packet.get('device',self.record_device))[:160]
             self.feedback = 'Message sent automatically. Partner: press Play to listen.'
             return True
-        except (ValueError, wave.Error, EOFError):
+        except (ValueError, wave.Error, EOFError) as exc:
             self.recording = 'ERROR'
-            self.record_error='Recording was invalid or too short. Hold the button while speaking for at least half a second.'
+            self.record_error=f'Recording could not be sent: {exc}'[:500]
             self.feedback = self.record_error
             return False
 

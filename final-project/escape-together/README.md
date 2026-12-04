@@ -1,3 +1,23 @@
+# Push-to-talk WAV compatibility fix
+
+Captured WAV files are now normalized on the recording Pi before transfer and again
+on receipt. The normalizer preserves actual PCM samples and regenerates WAV length
+fields; it does not add audio or pad a short recording. This handles interrupted/streaming
+recorders whose declared frame count is larger than the PCM bytes actually saved.
+The previous sender checked the declared duration while the receiver rejected incomplete
+header lengths, which could reject a usable capture only after it was sent.
+
+Empty, shorter-than-0.1-second, odd-byte, non-mono/non-16-bit/non-16-kHz and over-30-second
+recordings remain rejected. Rejection now displays the specific format/length/parser
+reason beside the push-to-talk button rather than one generic “invalid or too short” message.
+Dedicated-button press/release and automatic delivery behavior are unchanged.
+
+Validation reproduces a stopped-recorder header/data-length mismatch, verifies exact
+sample preservation and automatic delivery of the normalized clip, and retains real
+HTTP/WebSocket audio, device-selection and early-release regression checks. The user's
+specific physical capture has not been inspected, so this is a compatibility correction
+and better diagnostic reporting, not a claim of confirmed hardware root cause.
+
 # Third-challenge voice now uses dedicated-button push-to-talk
 
 Hold the standalone Qwiic Button at I2C address `0x6F` while speaking into your Pi's USB
