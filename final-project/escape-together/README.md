@@ -1,3 +1,27 @@
+# Received and sent recordings now load into the visible audio player
+
+On each new audio ID, both sender and decoder immediately bind the authenticated WAV
+URL to the visible audio element, preload its duration, and show a direct play button.
+The sender sees **Play my sent recording**; the partner sees **Play partner recording**.
+A Download recording link is available for playback troubleshooting. The player's status
+now replaces stale “previous recording cleared” text when a new message arrives.
+
+Enable sound no longer replaces and clears an already received recording. The silent
+unlock operation also cannot erase a new clip that arrives while that operation is pending.
+Server-side joystick Play events continue to use the same player. Native audio controls
+and direct play remain available without menu navigation or audio autoplay permission.
+No recording, role, puzzle or microphone backend behavior is changed by this update.
+
+This frontend-only fix can be applied on Pi A without restarting the game server:
+`git -C ~/.local/share/escape-together/repository pull --ff-only origin Fall2026`.
+Then refresh both third-challenge pages. Already-sent clips remain available while their
+round and server process are still active. A normal full installer restart would clear
+in-memory game/recording state, so it is unnecessary for this specific frontend update.
+
+Validation: actual client script tested with received-clip binding before any Play event,
+sender playback, direct Play, Enable sound preserving the loaded URL, role/round clearing,
+and disconnect behavior. Physical speaker volume/browser playback still need local checking.
+
 # Push-to-talk WAV compatibility fix
 
 Captured WAV files are now normalized on the recording Pi before transfer and again

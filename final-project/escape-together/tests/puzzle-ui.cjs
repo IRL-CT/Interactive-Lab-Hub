@@ -22,9 +22,12 @@ const ws=FakeSocket.latest;ws.onopen();assert.deepEqual(sent.pop(),{type:'puzzle
 function snapshot(round=0,id='clip',serial=0,roundToken='r0'){
  ws.onmessage({data:JSON.stringify({currentPlayer:'A',level:3,paused:false,pauseReason:'',privateState:{role:round?'speaker':'decoder',audioPlay:serial?{serial,id}:null},publicState:{puzzle:{roundId:round,roundToken,audioId:id}}})});
 }
-snapshot();context.window.EscapePuzzleAction({type:'lock_edit',slot:0,direction:'up'});
+snapshot();assert.equal(nodes.get('puzzle-audio').src,'/audio.wav?token=test&id=clip');assert.equal(nodes.get('puzzle-play').disabled,false);assert.match(nodes.get('puzzle-audio-status').textContent,/New recording from Player B/);assert.equal(nodes.get('puzzle-download').hidden,false);
+context.window.EscapePuzzleAction({type:'lock_edit',slot:0,direction:'up'});
 assert.deepEqual(sent.pop(),{type:'puzzle_action',roundId:0,roundToken:'r0',action:{type:'lock_edit',slot:0,direction:'up'}});
+nodes.get('puzzle-play').click();assert.equal(nodes.get('puzzle-audio').paused,false);nodes.get('puzzle-enable-audio').click();assert.equal(nodes.get('puzzle-audio').src,'/audio.wav?token=test&id=clip');
 snapshot(0,'clip',1);assert.equal(nodes.get('puzzle-audio').src,'/audio.wav?token=test&id=clip');
-snapshot(1,null,0,'r1');assert.equal(nodes.get('puzzle-audio').src,undefined);assert.equal(nodes.get('puzzle-audio').paused,true);
+snapshot(1,null,0,'r1');assert.equal(nodes.get('puzzle-play').disabled,true);assert.equal(nodes.get('puzzle-audio').src,undefined);assert.equal(nodes.get('puzzle-audio').paused,true);
+snapshot(1,'own-clip',0,'r1');assert.match(nodes.get('puzzle-play').textContent,/my sent recording/);assert.match(nodes.get('puzzle-audio-status').textContent,/Your recording was sent/);assert.equal(nodes.get('puzzle-audio').src,'/audio.wav?token=test&id=own-clip');
 ws.onclose({code:1006});context.window.EscapePuzzleAction({type:'record'});assert.equal(sent.length,0);
 console.log('Live puzzle UI PASS: join, role snapshot, round-bound actions, physical-command audio playback, role-swap clearing and disconnect');
