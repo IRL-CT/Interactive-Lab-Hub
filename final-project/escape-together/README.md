@@ -1,3 +1,21 @@
+# Controller adjustments and B brightness test
+
+Open `http://10.56.129.216:8080/light-test.html` to test the B controller's raw Clear
+channel without changing its game mode. Default B is `10.56.130.50`; change the address
+on the page if needed. This is relative brightness, not a calibrated lux measurement.
+Hold each state steady, then capture two seconds each: uncovered, covered, uncovered again.
+The result compares contrast, sample noise, saturation and repeatability. A passing result
+is evidence for testing a bright/dark gameplay alternative, not a hardware guarantee.
+Copy the report before deciding whether to replace B's color task. Color gameplay remains
+active pending the physical brightness test. A and B still must cooperate on navigation.
+
+For A's reversed physical joystick mounting, open **Controller settings & diagnostics**
+on A's live Challenge 2 page and click **Reverse left/right**. It takes effect immediately,
+asks both sticks to return to neutral, and preserves position, checkpoints, unlocked roads,
+color progress and calibration. The button shows the saved direction and can restore it.
+Only A's horizontal output changes; B's axes and A's vertical output are unaffected.
+The setting persists in `controller-settings.json`, separately from tracked source.
+
 # Escape Together — browser entry and automatic Pi startup
 
 The default entry now starts **Challenge 1: USB camera face matching**, followed by

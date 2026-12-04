@@ -34,7 +34,7 @@ const tools=document.createElement('details');tools.id='live-settings';tools.cla
 tools.innerHTML=`<summary>Controller settings &amp; diagnostics</summary><p id="live-hardware"></p>
  <label>Joystick X <meter id="live-x" min="0" max="1023" value="512"></meter></label><label>Joystick Y <meter id="live-y" min="0" max="1023" value="512"></meter></label>
  <p id="live-message" role="status"></p><div id="live-steps" class="manual-steps"></div><div class="flow-actions">
- <button id="live-restart" type="button">Restart challenge · keep calibration</button><button id="live-reset-colors" type="button">Recalibrate colors · keep progress</button><button id="live-reset-all" type="button">Recalibrate controller · keep progress</button></div>`;
+ <button id="live-invert-horizontal" type="button" hidden>Reverse left/right</button><a href="/light-test.html" target="_blank" rel="noopener">Test B brightness ↗</a><button id="live-restart" type="button">Restart challenge · keep calibration</button><button id="live-reset-colors" type="button">Recalibrate colors · keep progress</button><button id="live-reset-all" type="button">Recalibrate controller · keep progress</button></div>`;
 main.append(tools);
 const scanHelp=document.createElement('div');scanHelp.id='scan-help';scanHelp.className='scan-help';
 scanHelp.innerHTML='<p>Sensor not recognizing your color?</p><div class="flow-actions"><button id="live-color-recalibrate" type="button">Recalibrate colors · keep progress</button><button id="live-manual-color" type="button">Manually confirm my target color</button></div><small>Manual confirmation completes only your task. Your partner still needs to finish theirs.</small>';
@@ -80,6 +80,7 @@ $('live-restart').onclick=()=>{if(confirm('Restart this challenge for both playe
 function recalibrate(scope){
  if(confirm(`Recalibrate your ${scope==='colors'?'colors':'controller'}? The game pauses and keeps your exact position, checkpoint, revealed roads and completed scans.`)){wizard.stop();send({type:'reset_calibration',scope});}
 }
+$('live-invert-horizontal').onclick=()=>send({type:'set_horizontal_inverted',enabled:!latest?.publicState.hardware.A.invertHorizontal});
 $('live-reset-colors').onclick=()=>recalibrate('colors');
 $('live-reset-all').onclick=()=>recalibrate('all');
 $('live-color-recalibrate').onclick=()=>recalibrate('colors');
@@ -92,6 +93,9 @@ function render(state){
  latest=state;
  const pub=state.publicState,hardware=pub.hardware,who=state.currentPlayer,own=hardware[who],partner=hardware[who==='A'?'B':'A'],nav=pub.navigation;
  const ownRecal=own.recalibrating===true;
+ $('live-invert-horizontal').hidden=who!=='A';
+ $('live-invert-horizontal').textContent=own.invertHorizontal?'Left/right reversed · restore calibrated direction':'Reverse left/right';
+ $('live-invert-horizontal').disabled=busy||Boolean(own.capturing);
  const next=!pub.started||ownRecal?'setup':state.phase==='COMPLETE'?'complete':nav.phase==='COLOR_TASK'?'color':nav.phase==='REVEAL'?'reveal':'navigate';
  document.body.dataset.flow=next;panel.hidden=next!=='setup';complete.hidden=next!=='complete';level.hidden=next==='setup'||next==='complete';
  $('live-status').textContent=`Player ${who} · Your controller ${own.online?'connected':'disconnected'} · Partner ${partner.online&&state.partnerConnected?'connected':'not connected'}`;

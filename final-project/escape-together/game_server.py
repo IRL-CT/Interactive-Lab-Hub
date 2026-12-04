@@ -48,6 +48,7 @@ def direction_axis(config, direction):
 
 class Game:
     def __init__(self, geometry, calibration=None):
+        self.invert_horizontal = False
         self.geometry = geometry
         self.calibration = calibration if calibration is not None else {"A": {}, "B": {}}
         self.inputs = {p: None for p in "AB"}
@@ -223,7 +224,15 @@ class Game:
             span = config[direction][axis] - config["neutral"][axis]
             value = max(-1, min(1, delta / span))
             values.append(0.0 if abs(value) < 0.18 else math.copysign(min(1, (abs(value)-0.18)/0.82), value))
+        if player == "A" and self.invert_horizontal:
+            values[0] = -values[0]
         return tuple(values)
+
+    def set_horizontal_inverted(self, player, enabled):
+        if player != 'A' or type(enabled) is not bool:
+            raise ValueError('Only Player A can set horizontal joystick direction.')
+        self.invert_horizontal = enabled
+        self.wait_neutral = True
 
     def detected(self, player, now):
         if not self.ready(player) or not self.color_fresh(player, now):
@@ -366,6 +375,7 @@ class Game:
                               "steps": list(self.calibration[p]), "axes": self.axes(p),
                               "capturing": self.capturing[p],
                               "recalibrating": self.recalibrating[p],
+                              "invertHorizontal": self.invert_horizontal if p == "A" else False,
                               "color": self.detected(p, now),
                               "colorRaw": sample["colorRaw"] if self.color_fresh(p, now) else None,
                               "joystick": sample["joystick"] if self.fresh(p, now) else None}
@@ -432,6 +442,20 @@ async def run(args):
                     del cfg["down"]
         except (OSError, ValueError, TypeError) as exc:
             raise SystemExit(f"Cannot load calibration.json: {exc}. Rename that file and retry.")
+    controller_settings_path = state_dir / 'controller-settings.json'
+    if controller_settings_path.exists():
+        try:
+            settings = json.loads(controller_settings_path.read_text())
+            if type(settings.get('invertHorizontalA')) is bool:
+                game.invert_horizontal = settings['invertHorizontalA']
+        except (OSError, ValueError, AttributeError):
+            print('Invalid controller direction settings; using the calibrated direction.', flush=True)
+
+    def save_controller_settings():
+        temp = controller_settings_path.with_suffix('.tmp')
+        temp.write_text(json.dumps({'invertHorizontalA': game.invert_horizontal}))
+        temp.replace(controller_settings_path)
+
     token_path = state_dir / "player-links.json"
     if token_path.exists():
         tokens = json.loads(token_path.read_text())
@@ -555,6 +579,12 @@ async def run(args):
                     elif msg.get("type") == "manual_confirm_color":
                         game.manual_confirm(player, msg.get("gateIndex"), time.monotonic())
                         text = "Your color was manually confirmed. Both players must finish their own task."
+                    elif msg.get('type') == 'set_horizontal_inverted':
+                        if game.updating(time.monotonic()):
+                            raise ValueError('Installing an update. Please wait.')
+                        game.set_horizontal_inverted(player, msg.get('enabled'))
+                        save_controller_settings()
+                        text = 'Left/right setting saved. Release both joysticks to continue.'
                     elif msg.get("type") == "start":
                         if face.active and not face.done:
                             raise ValueError('Finish the shared camera challenge first.')

@@ -112,6 +112,12 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}&camera=1") as a, \
                             connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}&camera=1") as b:
                         await receive(a, lambda m: m.get("publicState", {}).get("hardware", {}).get("B", {}).get("online"))
+                        # Horizontal reversal is role-scoped and persisted separately.
+                        self.assertTrue((await command(a, {'type':'set_horizontal_inverted','enabled':True}))['ok'])
+                        setting_state=await receive(a,lambda m:m.get('publicState',{}).get('hardware',{}).get('A',{}).get('invertHorizontal') is True)
+                        self.assertTrue(json.loads((tmp/'controller-settings.json').read_text())['invertHorizontalA'])
+                        self.assertFalse((await command(b, {'type':'set_horizontal_inverted','enabled':False}))['ok'])
+                        self.assertTrue((await command(a, {'type':'set_horizontal_inverted','enabled':False}))['ok'])
                         # Exercise real camera transport with simulated inference values.
                         self.assertTrue((await command(a, {"type":"face_enter"}))["ok"])
                         self.assertTrue((await command(b, {"type":"face_enter"}))["ok"])
