@@ -1,3 +1,31 @@
+# Challenge 2: A uses color, B uses brightness
+
+B now calibrates only the joystick plus BRIGHT and DARK, with no RGB references required.
+Existing B joystick calibration is kept, so the guided wizard skips straight to the two
+new light references when possible. A's color calibration and saved left/right reversal
+are retained. The standalone light test page remains available.
+
+- Round 1: A scans RED; B uncovers/lights the sensor (BRIGHT).
+- Round 2: A scans YELLOW; B covers the sensor (DARK).
+- Both players must complete their own task before roads unlock. Steering roles remain
+  A horizontal, B vertical. Both rounds and checkpoints are unchanged.
+
+B uses its Clear channel, normalized between the saved dark and bright references.
+At or above 70% is bright, at or below 30% is dark; the middle range is uncertain.
+Matching requires 0.3 seconds of positive readings. Brief uncertain gaps are tolerated,
+while stale data, opposite tasks and sustained gaps reset the hold. Saturated light is
+rejected. Zero is accepted as a valid dark sample when the sensor data is fresh.
+
+On B, click Begin/Continue calibration. Keep the sensor uncovered/lit during BRIGHT and
+fully covered during DARK. Recalibration preserves active game progress; cancel restores
+B's previous brightness references. Calibration is saved in the existing state directory.
+New source activation restarts the running server and therefore starts a new game.
+
+Validation: cooperative round tests, midrange/stale/saturated readings, zero-dark capture,
+contrast validation, role-specific ready checks, recalibration/cancel and five-step B UI.
+Physical brightness responsiveness was reported by the user; gameplay testing on the
+actual devices remains necessary after deployment.
+
 # Controller adjustments and B brightness test
 
 Open `http://10.56.129.216:8080/light-test.html` to test the B controller's raw Clear
@@ -6,8 +34,7 @@ on the page if needed. This is relative brightness, not a calibrated lux measure
 Hold each state steady, then capture two seconds each: uncovered, covered, uncovered again.
 The result compares contrast, sample noise, saturation and repeatability. A passing result
 is evidence for testing a bright/dark gameplay alternative, not a hardware guarantee.
-Copy the report before deciding whether to replace B's color task. Color gameplay remains
-active pending the physical brightness test. A and B still must cooperate on navigation.
+Copy the report if further brightness tuning is needed. B brightness gameplay is enabled after the user reported a responsive physical test. A and B still must cooperate on navigation.
 
 For A's reversed physical joystick mounting, open **Controller settings & diagnostics**
 on A's live Challenge 2 page and click **Reverse left/right**. It takes effect immediately,

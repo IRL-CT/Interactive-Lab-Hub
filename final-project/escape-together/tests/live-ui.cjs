@@ -12,16 +12,16 @@ function element(tag='div'){
  Object.defineProperty(el,'innerHTML',{set(html){for(const m of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)){const c=element(m[1]);c.id=m[2];this.children.push(c);}}});return el;
 }
 const main=element('main'),body=element('body');
-for(const id of ['level-2','map-svg','color-card-A','color-card-B','color-status-A','color-status-B','nav-phase-message','connection','pause-info']){const e=element();e.id=id;}
+for(const id of ['level-2','map-svg','color-card-A','color-card-B','color-status-A','color-status-B','nav-phase-message','connection','pause-info','color-target-B','swatch-B','color-progress','nav-objective']){const e=element();e.id=id;}
 class FakeSocket{static OPEN=1;constructor(){this.readyState=1;FakeSocket.latest=this;}send(raw){sent.push(JSON.parse(raw));}}
 class TestDate extends Date{static now(){return clock;}}
 const document={body,hidden:false,createElement:element,getElementById:id=>nodes.get(id),querySelector:()=>main,addEventListener(){}};
 const context={document,window:{EscapeTogether:{receiveSnapshot:()=>true},scrollTo(){}},WebSocket:FakeSocket,location:{search:'?token=test',hostname:'localhost',protocol:'http:'},URLSearchParams,confirm:()=>true,setTimeout:()=>0,setInterval:fn=>intervals.push(fn),Date:TestDate};
 vm.createContext(context);for(const file of ['calibration-flow.js','live-connection.js'])vm.runInContext(fs.readFileSync('frontend/'+file,'utf8'),context);
 const ws=FakeSocket.latest,saved=['neutral','right','down','empty','red','yellow','blue'];
-function snapshot(steps=[],phase='COLOR_TASK',started=false,done=false,recalibrating=false){
- const own={online:true,ready:steps.length===7,steps,axes:[1,0],color:null,colorRaw:{r:50,g:30,b:20},joystick:{x:900,y:500},capturing:null,recalibrating};
- ws.onmessage({data:JSON.stringify({currentPlayer:'A',phase,paused:recalibrating,partnerConnected:true,publicState:{started,hardware:{A:own,B:{...own,steps:saved,ready:true}},notice:'Ready',navigation:{phase,gateIndex:0,gateCompleted:{A:done,B:done},targets:{A:'red',B:'blue'},lastReachedCheckpoint:0,scanProgress:{A:.5,B:0}}}})});
+function snapshot(steps=[],phase='COLOR_TASK',started=false,done=false,recalibrating=false,role='A'){
+ const own={online:true,ready:role==='B'?steps.length===5:steps.length===7,steps,axes:[1,0],color:null,colorRaw:{r:50,g:30,b:20},joystick:{x:900,y:500},capturing:null,recalibrating};
+ ws.onmessage({data:JSON.stringify({currentPlayer:role,phase,paused:recalibrating,partnerConnected:true,publicState:{started,hardware:{A:role==='A'?own:{...own,steps:saved,ready:true},B:role==='B'?own:{...own,steps:saved,ready:true}},notice:'Ready',navigation:{phase,gateIndex:0,gateCompleted:{A:done,B:done},targets:{A:'red',B:role==='B'?'bright':'blue'},lastReachedCheckpoint:0,scanProgress:{A:.5,B:0}}}})});
 }
 function notice(ok,message='Saved',busy=false){ws.onmessage({data:JSON.stringify({type:'notice',ok,message,busy})});}
 snapshot();assert.equal(body.dataset.flow,'setup');assert.equal(nodes.get('level-2').hidden,true);
@@ -42,3 +42,13 @@ snapshot(saved,'COMPLETE',true,true);assert.equal(body.dataset.flow,'complete');
 nodes.get('live-play-again').click();assert.deepEqual(sent.pop(),{type:'restart'});snapshot();assert.equal(body.dataset.flow,'setup');assert.doesNotMatch(nodes.get('live-checklist').children[0].textContent,/✓/);
 ws.onclose({code:1006});assert.equal(nodes.get('live-begin').disabled,true);
 console.log('Live UI PASS: automatic capture/checkmarks/retry, setup → color → reveal → navigation → success, reset and disconnect');
+
+snapshot(['neutral','right','down'],'COLOR_TASK',false,false,false,'B');
+assert.equal(nodes.get('live-checklist').children.filter(x=>x.dataset.step==='bright').length,1);
+assert.match(nodes.get('live-next').textContent,/3 \/ 5/);
+nodes.get('live-begin').click();clock+=4000;intervals[0]();assert.deepEqual(sent.pop(),{type:'calibrate',step:'bright'});
+notice(true);snapshot(['neutral','right','down','bright'],'COLOR_TASK',false,false,false,'B');
+clock+=4000;intervals[0]();assert.deepEqual(sent.pop(),{type:'calibrate',step:'dark'});
+notice(true);snapshot(['neutral','right','down','bright','dark'],'COLOR_TASK',true,false,false,'B');
+assert.match(nodes.get('challenge-title').textContent,/light in/);assert.equal(nodes.get('color-target-B').textContent,'LIGHT / UNCOVER');
+console.log('B brightness UI PASS: five-step wizard, bright/dark capture, task label and light instructions');

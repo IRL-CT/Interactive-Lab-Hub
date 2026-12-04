@@ -9,7 +9,7 @@ from game_server import Game
 GEOMETRY = json.loads((Path(__file__).resolve().parents[1] / "map-geometry.json").read_text())
 REFS = {"neutral": {"x": 500, "y": 500}, "right": {"x": 900, "y": 500},
         "down": {"x": 500, "y": 100}, "red": [.8, .1, .1],
-        "yellow": [.48, .48, .04], "blue": [.1, .1, .8], "empty": [1/3]*3}
+        "yellow": [.48, .48, .04], "blue": [.1, .1, .8], "empty": [1/3]*3, "bright": 100, "dark": 0}
 
 
 def packet(seq=1, rgb=(80, 10, 10), x=500, y=500):
@@ -100,11 +100,11 @@ class LiveGameTests(unittest.TestCase):
         self.assertEqual(self.game.snapshot("A", 1, .38)["publicState"]["navigation"]["scanProgress"], {"A": 1, "B": 1})
 
     def test_single_player_cannot_unlock_and_disconnect_resets_hold(self):
-        self.feed(0, b=(50, 50, 50))
+        self.feed(0, b=(0, 0, 0))
         self.game.start(0)
         for i in range(1, 50):
             now = i*.02
-            self.feed(now, i+1, b=(50, 50, 50))
+            self.feed(now, i+1, b=(0, 0, 0))
             self.game.tick(.02, now)
         self.assertTrue(self.game.done["A"])
         self.assertFalse(self.game.done["B"])

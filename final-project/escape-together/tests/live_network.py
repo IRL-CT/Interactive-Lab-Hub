@@ -146,6 +146,9 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                             for ws in (a, b):
                                 notice = await command(ws, {"type": "calibrate", "step": step})
                                 self.assertIn(f"Saved {step}", notice["message"])
+                        for step,clear in [('bright',100),('dark',0)]:
+                            self.frames['B']['colorRaw']={'r':clear,'g':0,'b':0,'clear':clear}
+                            self.assertTrue((await command(b, {'type':'calibrate','step':step}))['ok'])
                         saved = json.loads((tmp / "calibration.json").read_text())
                         self.assertIn("blue", saved["A"])
                         self.assertIn("neutral", saved["B"])
@@ -163,6 +166,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual((await command(a, {"type": "start"}))["message"], "Challenge started.")
                         self.assertEqual((await asyncio.to_thread(api, "/api/maintenance/begin", "POST"))[0], 409)
                         self.frames["A"]["colorRaw"] = {"r": 80, "g": 10, "b": 10, "clear": 100}
+                        self.frames["B"]["colorRaw"] = {"r": 33, "g": 33, "b": 34, "clear": 100}
                         state = await receive(a, lambda m: m.get("publicState", {}).get("navigation", {}).get("clearedSegments") == [0])
                         self.assertEqual(state["currentPlayer"], "A")
                         saved_position = state["publicState"]["navigation"]["position"]

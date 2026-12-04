@@ -22,7 +22,7 @@ from websockets.exceptions import ConnectionClosed, WebSocketException
 
 ROOT = Path(__file__).resolve().parent
 COLORS = ("red", "yellow", "blue", "empty")
-TARGETS = ({"A": "red", "B": "blue"}, {"A": "yellow", "B": "red"})
+TARGETS = ({"A": "red", "B": "bright"}, {"A": "yellow", "B": "dark"})
 UNLOCKS = ((0,), (1, 2))
 
 
@@ -125,9 +125,11 @@ class Game:
     def capture(self, player, kind, now):
         if self.started and not self.recalibrating[player]:
             raise ValueError("Choose Recalibrate to pause and keep your game progress first.")
-        if kind not in (*COLORS, "neutral", "right", "down"):
+        if kind not in (*COLORS, "bright", "dark", "neutral", "right", "down"):
             raise ValueError("Unknown calibration step")
-        field = "colorRaw" if kind in COLORS else "joystick"
+        if kind in ('bright', 'dark') and player != 'B':
+            raise ValueError('Brightness calibration belongs to Player B.')
+        field = "colorRaw" if kind in (*COLORS, 'bright', 'dark') else "joystick"
         samples = [s[field] for s in self.history[player]
                    if now - s["time"] < 0.35 and s[field] is not None
                    and (field != "colorRaw" or now - s["colorTime"] < 0.5)]
@@ -150,6 +152,19 @@ class Game:
             if kind == "neutral":
                 config.pop("right", None)
                 config.pop("down", None)
+        elif kind in ('bright', 'dark'):
+            values = [s['clear'] for s in samples]
+            value = statistics.median(values)
+            if max(values) >= 65500:
+                raise ValueError('Light is saturated. Move the lamp farther away and retry.')
+            if max(values)-min(values) > max(5, value*.2):
+                raise ValueError('Hold the lighting steady, then retry.')
+            other = 'dark' if kind == 'bright' else 'bright'
+            if other in config:
+                bright = value if kind == 'bright' else config['bright']
+                dark = value if kind == 'dark' else config['dark']
+                if bright-dark < max(5, bright*.25):
+                    raise ValueError('Bright and dark are too similar. Uncover/light the sensor for BRIGHT and fully cover it for DARK.')
         else:
             vectors = [chroma(s) for s in samples]
             value = [statistics.mean(v[k] for v in vectors) for k in range(3)]
@@ -173,7 +188,7 @@ class Game:
         if scope == "all":
             self.calibration[player].clear()
         else:
-            for color in COLORS:
+            for color in (*COLORS, "bright", "dark"):
                 self.calibration[player].pop(color, None)
         self.history[player].clear()
         self.notice = f"Player {player} is recalibrating. Your progress is saved."
@@ -208,7 +223,13 @@ class Game:
             self.notice = f"Player {player} manually confirmed their target color."
 
     def ready(self, player):
-        return all(k in self.calibration[player] for k in (*COLORS, "neutral", "right", "down"))
+        kinds = (*COLORS, 'neutral', 'right', 'down') if player == 'A' else ('bright', 'dark', 'neutral', 'right', 'down')
+        if not all(k in self.calibration[player] for k in kinds):
+            return False
+        if player == 'B':
+            cfg = self.calibration[player]
+            return cfg['bright']-cfg['dark'] >= max(5, cfg['bright']*.25)
+        return True
 
     def axes(self, player):
         sample, config = self.inputs[player], self.calibration[player]
@@ -237,6 +258,13 @@ class Game:
     def detected(self, player, now):
         if not self.ready(player) or not self.color_fresh(player, now):
             return None
+        if player == 'B':
+            cfg = self.calibration[player]
+            clear = self.inputs[player]['colorRaw']['clear']
+            if clear >= 65500:
+                return None
+            level = (clear-cfg['dark'])/(cfg['bright']-cfg['dark'])
+            return 'bright' if level >= .7 else 'dark' if level <= .3 else None
         try:
             value = chroma(self.inputs[player]["colorRaw"])
         except ValueError:
@@ -376,6 +404,7 @@ class Game:
                               "capturing": self.capturing[p],
                               "recalibrating": self.recalibrating[p],
                               "invertHorizontal": self.invert_horizontal if p == "A" else False,
+                              "sensingMode": "brightness" if p == "B" else "color",
                               "color": self.detected(p, now),
                               "colorRaw": sample["colorRaw"] if self.color_fresh(p, now) else None,
                               "joystick": sample["joystick"] if self.fresh(p, now) else None}
@@ -426,6 +455,8 @@ async def run(args):
             for p in "AB":
                 for kind, value in saved[p].items():
                     if kind in COLORS and isinstance(value, list) and len(value) == 3 and all(number(v, 0, 1) for v in value):
+                        game.calibration[p][kind] = value
+                    elif p == "B" and kind in ("bright", "dark") and number(value, 0, 65499):
                         game.calibration[p][kind] = value
                     elif kind in ("neutral", "right", "down") and isinstance(value, dict) and all(number(value.get(k), 0, 1023) for k in ("x", "y")):
                         game.calibration[p][kind] = value
@@ -543,7 +574,7 @@ async def run(args):
                         if game.updating(time.monotonic()):
                             raise ValueError("Installing an update. Retry calibration in a moment.")
                         step = msg.get("step")
-                        if step not in (*COLORS, "neutral", "right", "down"):
+                        if step not in (*COLORS, "bright", "dark", "neutral", "right", "down"):
                             raise ValueError("Unknown calibration step")
                         if (game.started and not game.recalibrating[player]) or game.capturing[player]:
                             raise ValueError("Choose Recalibrate first, or finish your current capture.")
