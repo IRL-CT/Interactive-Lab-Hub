@@ -1,3 +1,35 @@
+# Primary playback now comes from each Pi's USB speaker
+
+The user's `aplay -l` output confirms both Pis expose UACDemoV1.0 USB playback at card 4,
+separate from their capture devices. Primary webpage Play and the decoder's physical
+joystick Play now send the recording to the requesting player's own Pi, where ALSA
+`aplay` plays it through the UACDemo USB speaker. B records → A's Pi plays; after role
+swap, A records → B's Pi plays. A speaker can also replay their sent clip on their own Pi.
+
+The output is discovered on each playback, preferring UACDemo, then other USB outputs.
+HDMI outputs are not selected as a fallback. The reported layout resolves to
+`plughw:4,0` on both devices; indices are discovered rather than hardcoded.
+Playback state/error acknowledgements include the round and request identity, so stale
+or other-controller acknowledgements cannot change the current player's playback state.
+A second Play press stops the active output. Restarting/swapping rounds stops Pi playback.
+The page shows Starting, Playing with device name, Finished, Stopped or the ALSA error.
+
+Browser sound permission is unnecessary for Pi playback. The native browser audio player,
+computer Play and download are retained only inside the collapsed optional computer
+playback panel. They are not automatically triggered by physical joystick playback.
+The dedicated Qwiic-button recording / release-to-auto-send interaction is unchanged.
+
+This update changes both controller and game processes, so run the pair installer once
+and reopen the player links. Both physical USB speakers must be connected and powered.
+Existing calibration and A's saved left/right reversal are retained; restarting processes
+clears the current in-memory puzzle and recordings.
+
+Validation includes the exact supplied HDMI/UACDemo device layout, USB-only selection,
+valid WAV delivery to an ALSA subprocess, playback completion/stop/error paths, per-player
+status identity, webpage Play routing, and real HTTP/WebSocket transport sending B's
+recording to A's simulated controller. Actual audible output and speaker volume on the
+physical devices remain local checks after deployment.
+
 # Received and sent recordings now load into the visible audio player
 
 On each new audio ID, both sender and decoder immediately bind the authenticated WAV

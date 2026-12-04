@@ -27,6 +27,7 @@ def free_port():
 class NetworkTests(unittest.IsolatedAsyncioTestCase):
     async def test_two_sensors_two_roles_calibration_unlock_and_disconnect(self):
         root = Path(__file__).resolve().parents[1]
+        self.playbacks=[]
         self.frames = {p: {"joystick": {"x": 500, "y": 500, "pressed": False},
                             "colorRaw": {"r": 50, "g": 50, "b": 50, "clear": 150}}
                        for p in "AB"}
@@ -40,6 +41,9 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     if msg.get('type')=='audio_record':
                         pending=msg
                         await ws.send(json.dumps({'type':'audio_status','captureId':msg['captureId'],'roundId':msg['roundId'],'device':'USB PnP'}))
+                    elif msg.get('type')=='audio_play':
+                        self.playbacks.append((player,msg))
+                        await ws.send(json.dumps({'type':'audio_play_status','playId':msg['playId'],'clipId':msg['clipId'],'roundId':msg['roundId'],'status':'PLAYING','device':'UACDemoV10'}))
                     elif msg.get('type')=='audio_stop' and pending and msg.get('captureId')==pending['captureId']:
                         await ws.send(json.dumps(audio_packet(msg['captureId'],msg['roundId'])))
                         pending=None
@@ -229,6 +233,10 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual((await asyncio.to_thread(audio_status,token_b))[1][:4],b'RIFF')
                         self.assertEqual((await asyncio.to_thread(audio_status,token_a))[1][:4],b'RIFF')
                         self.assertTrue((await action(a,'play'))['ok'])
+                        played=await receive(a,lambda m:m.get('privateState',{}).get('piPlayback',{}).get('state')=='PLAYING')
+                        self.assertEqual(played['privateState']['piPlayback']['device'],'UACDemoV10')
+                        self.assertEqual(self.playbacks[0][0],'A')
+                        self.assertEqual(self.playbacks[0][1]['clipId'],clip_id)
                         data=ROUNDS[0];pics=data['pictures'][::-1]
                         for i,picture in enumerate(pics):
                             for n in range(SYMBOLS.index(CHART[picture])+1):self.assertTrue((await action(a,'lock_edit',slot=i,direction='up'))['ok'])

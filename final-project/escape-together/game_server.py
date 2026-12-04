@@ -524,6 +524,9 @@ async def run(args):
                     async for message in ws:
                         packet = json.loads(message)
                         now = time.monotonic()
+                        if packet.get('type')=='audio_play_status':
+                            puzzle.accept_playback(player,packet)
+                            continue
                         if packet.get('type') in ('audio_clip','audio_error','audio_status'):
                             puzzle.accept_audio(player, packet)
                             continue
@@ -540,7 +543,7 @@ async def run(args):
     async def puzzle_action(player, action, round_id):
         if game.updating(time.monotonic()):
             raise ValueError('Installing an update. Please wait.')
-        if puzzle.paused(game, time.monotonic()) and not (isinstance(action,dict) and action.get('type')=='stop'):
+        if puzzle.paused(game, time.monotonic()) and not (isinstance(action,dict) and action.get('type') in ('stop','play','preview')):
             raise ValueError('Open both Challenge 3 pages and connect both calibrated joysticks.')
         old_capture,old_round,old_speaker=puzzle.capture_id,puzzle.round,('A' if puzzle.role('A')=='speaker' else 'B')
         intent=puzzle.perform(player,action,round_id)
@@ -551,15 +554,19 @@ async def run(args):
                 await sensor_channels[old_speaker].send(json.dumps({'type':'audio_stop','captureId':old_capture,'roundId':old_round}))
             except (OSError,WebSocketException):
                 pass
+        if action.get('type')=='next_round':
+            for output in list(sensor_channels.values()):
+                try:await output.send(json.dumps({'type':'audio_stop_playback'}))
+                except (OSError,WebSocketException):pass
         if intent:
             channel=sensor_channels.get(player)
             if channel is None:
-                puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
+                puzzle.accept_playback(player,{'type':'audio_play_status','playId':intent.get('playId'),'clipId':intent.get('clipId'),'roundId':puzzle.round,'status':'ERROR','error':'Pi speaker controller disconnected.'}) if intent['type'] in ('audio_play','audio_stop_playback') else puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
             else:
                 try:
                     await channel.send(json.dumps(intent))
                 except (OSError, WebSocketException):
-                    puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
+                    puzzle.accept_playback(player,{'type':'audio_play_status','playId':intent.get('playId'),'clipId':intent.get('clipId'),'roundId':puzzle.round,'status':'ERROR','error':'Pi speaker controller disconnected.'}) if intent['type'] in ('audio_play','audio_stop_playback') else puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
 
     async def browser(ws):
         nonlocal version
@@ -620,6 +627,9 @@ async def run(args):
                             raise ValueError('Open the Challenge 3 page and wait for any update to finish.')
                         if game.started and game.phase!='COMPLETE':
                             raise ValueError('Finish or restart Challenge 2 before testing Challenge 3.')
+                        for output in list(sensor_channels.values()):
+                            try:await output.send(json.dumps({'type':'audio_stop_playback'}))
+                            except (OSError,WebSocketException):pass
                         puzzle.active=True;puzzle.round=0;puzzle.opened.clear();puzzle.reset_round()
                         text='Both locks reset. Joystick calibration kept.'
                     elif msg.get('type') in ('face_enter', 'face_capture', 'face_restart'):

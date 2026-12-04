@@ -3,7 +3,7 @@ import asyncio
 import json
 import time
 from camera_feed import CameraFeed
-from pi_audio import PiRecorder
+from pi_audio import PiRecorder, PiPlayback
 
 
 class Reader:
@@ -84,6 +84,7 @@ async def main():
         async def send_audio(packet):
             await websocket.send(json.dumps(packet))
         recorder=PiRecorder(send_audio)
+        playback=PiPlayback(send_audio)
         async def commands():
             async for raw in websocket:
                 try:
@@ -92,6 +93,8 @@ async def main():
                         camera.start(msg['role'])
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_record', 'audio_stop'):
                         await recorder.command(msg)
+                    elif isinstance(msg, dict) and msg.get('type') in ('audio_play','audio_stop_playback'):
+                        await playback.command(msg)
                 except (ValueError, TypeError):
                     pass
         receiver = asyncio.create_task(commands())
@@ -105,11 +108,12 @@ async def main():
             print("Client disconnected", flush=True)
         finally:
             await recorder.close()
+            await playback.close()
             receiver.cancel()
             await asyncio.gather(receiver, return_exceptions=True)
 
     # A single loop reads hardware, regardless of the number of viewers.
-    async with serve(stream, "0.0.0.0", 8765, max_size=4096):
+    async with serve(stream, "0.0.0.0", 8765, max_size=1500000):
         print("Sensor server ready on port 8765. Ctrl+C to stop.", flush=True)
         last_log = 0.0
         while True:

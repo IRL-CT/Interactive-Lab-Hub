@@ -115,3 +115,86 @@ class PiRecorder:
         if self.task and not self.task.done():
             self.task.cancel()
             await asyncio.gather(self.task,return_exceptions=True)
+
+
+def playback_devices(listing):
+    devices=[]
+    for line in listing.splitlines():
+        match=re.search(r'card (\d+):.*?device (\d+):',line)
+        if not match:
+            continue
+        text=line.lower()
+        if 'usb' not in text and 'uacdemo' not in text:
+            continue
+        card,device=match.groups()
+        name=line.split(':',1)[1].split(', device',1)[0].strip()
+        devices.append((0 if 'uacdemo' in text else 1,f'plughw:{card},{device}',name))
+    return [(device,name) for rank,device,name in sorted(devices,key=lambda d:d[0])]
+
+
+class PiPlayback:
+    def __init__(self,send):
+        self.send=send
+        self.task=None
+        self.process=None
+        self.identity=None
+        self.closed=False
+
+    async def stop(self,notify=True):
+        identity=self.identity
+        if self.task and not self.task.done():
+            self.task.cancel()
+            await asyncio.gather(self.task,return_exceptions=True)
+        self.task=None
+        if notify and identity and not self.closed:
+            await self.send({'type':'audio_play_status',**identity,'status':'STOPPED'})
+        self.identity=None
+
+    async def command(self,packet):
+        if packet.get('type')=='audio_stop_playback':
+            if not packet.get('playId') or (self.identity and packet['playId']==self.identity.get('playId')):
+                await self.stop()
+            return
+        if packet.get('type')!='audio_play':
+            return
+        await self.stop()
+        self.identity={k:packet.get(k) for k in ('playId','clipId','roundId')}
+        self.task=asyncio.create_task(self.play(packet,dict(self.identity)))
+
+    async def play(self,packet,identity):
+        try:
+            encoded=packet.get('data')
+            if not isinstance(encoded,str) or len(encoded)>1400000:
+                raise ValueError('Playback recording is too large or missing.')
+            data=normalize_wav(base64.b64decode(encoded,validate=True))
+            listing=await asyncio.create_subprocess_exec('aplay','-l',stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
+            output,error=await asyncio.wait_for(listing.communicate(),5)
+            devices=playback_devices(output.decode(errors='replace'))
+            if not devices:
+                raise RuntimeError(error.decode(errors='replace')[:180] or 'No USB speaker found. Connect the UACDemo USB speaker to this Pi.')
+            errors=[]
+            with tempfile.TemporaryDirectory(prefix='escape-playback-') as directory:
+                path=Path(directory)/'partner.wav';path.write_bytes(data)
+                for device,name in devices:
+                    self.process=await asyncio.create_subprocess_exec('aplay','-q','-D',device,str(path),stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.PIPE)
+                    await self.send({'type':'audio_play_status',**identity,'status':'PLAYING','device':name})
+                    _,error=await asyncio.wait_for(self.process.communicate(),35)
+                    if self.process.returncode==0:
+                        await self.send({'type':'audio_play_status',**identity,'status':'ENDED','device':name})
+                        return
+                    errors.append(name+': '+error.decode(errors='replace').strip()[:180])
+                    self.process=None
+            raise RuntimeError(' | '.join(errors) or 'USB speaker playback failed.')
+        except (OSError,RuntimeError,ValueError,TimeoutError) as exc:
+            if not self.closed:
+                await self.send({'type':'audio_play_status',**identity,'status':'ERROR','error':(str(exc) or 'USB speaker playback timed out.')[:500]})
+        finally:
+            if self.process and self.process.returncode is None:
+                try:self.process.kill()
+                except ProcessLookupError:pass
+                await self.process.wait()
+            self.process=None
+
+    async def close(self):
+        self.closed=True
+        await self.stop(notify=False)
