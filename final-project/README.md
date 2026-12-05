@@ -4,7 +4,7 @@
 
 ## Revised project and Functional Check-off review
 
-See **[Revised Interaction Design and Functional Demonstrations](docs/functional-checkoff/README.md)** for the three revised challenges, changes from the earlier plan, the functional-testing update, and a guide matching each challenge to its demonstration video. Video links are pending upload.
+See **[Revised Interaction Design and Functional Demonstrations](docs/functional-checkoff/README.md)** for the three revised challenges, changes from the earlier plan, the functional-testing update, and a guide matching each challenge to its demonstration video. All three demonstration videos are linked in that review.
 
 The revised game uses camera-tracked hand/mouth input, color and brightness sensing, and recorded voice clues with Pi speaker playback. The current code and setup notes are in **[escape-together/](escape-together/)**.
 
