@@ -1,10 +1,18 @@
-# Current playable game
+# Escape Together — Final Project
 
-The version-controlled browser game and one-time Pi setup are in **[escape-together/](escape-together/)**. After setup, players open **http://10.56.129.216:8080**, choose A or B and play without terminal windows. Git updates are checked in the background between games. Challenge 2 is connected; camera and voice integration remain in progress.
+**December 5 update:** Our team tested all three revised challenges on the physical setup on December 4 and confirmed that their interaction functions were working.
+
+## Revised project and Functional Check-off review
+
+See **[Revised Interaction Design and Functional Demonstrations](docs/functional-checkoff/README.md)** for the three revised challenges, changes from the earlier plan, the functional-testing update, and a guide matching each challenge to its demonstration video. Video links are pending upload.
+
+The revised game uses camera-tracked hand/mouth input, color and brightness sensing, and recorded voice clues with Pi speaker playback. The current code and setup notes are in **[escape-together/](escape-together/)**.
+
+The earlier [PLAN.md](PLAN.md) describes the controller-based concept before these revisions. The hardware proof-of-concept notes below are retained as development history; their outstanding tasks and status statements describe that earlier stage.
 
 ---
 
-# Escape Together — Final Project
+# Earlier hardware prototype archive
 
 A two-player cooperative puzzle game with a browser-based virtual environment and physical inputs. This folder currently archives the hardware input proof of concept, rather than the finished game.
 
