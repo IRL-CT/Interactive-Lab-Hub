@@ -18,23 +18,17 @@ We understood the feedback as a need to make interaction with the body and physi
 
 ## Demonstration videos
 
-**Video links** The descriptions below identify the interaction sequence associated with each challenge. 
-
-https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link
-
-https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link
-
-https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link
-
-
+The three videos are linked below alongside a guide to the corresponding revised interaction. Each video is also linked directly under its challenge description.
 
 | Demonstration | Video | Interaction sequence to look for |
 | --- | --- | --- |
-| Challenge 1 — Camera-based face matching | Pending upload | A changes finger spacing → eyes respond; B opens/closes their mouth → mouth responds; both coordinate to match the target. |
-| Challenge 2 — Environmental sensing and shared navigation | Pending upload | A presents a target-colored object; B uncovers or covers the light sensor; both tasks complete → path appears; both use their assigned joystick axes to move. |
-| Challenge 3 — Recorded clues and symbol decoding | Pending upload | Speaker holds the button to record and releases to send; partner plays the recording, interprets the clue, and changes the symbol dials; a correct code opens the lock. |
+| Challenge 1 — Camera-based face matching | [Watch Level 01 demo](https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link) | A changes finger spacing → eyes respond; B opens/closes their mouth → mouth responds; both coordinate to match the target. |
+| Challenge 2 — Environmental sensing and shared navigation | [Watch Level 02 demo](https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link) | A presents a target-colored object; B uncovers or covers the light sensor; both tasks complete → path appears; both use their assigned joystick axes to move. |
+| Challenge 3 — Recorded clues and symbol decoding | [Watch Level 03 demo](https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link) | Speaker holds the button to record and releases to send; partner plays the recording, interprets the clue, and changes the symbol dials; a correct code opens the lock. |
 
 ### Challenge 1 — Face Calibration
+
+**Demonstration:** [Level01-demo.mp4](https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link)
 
 Player A shows a hand to the camera and changes the distance between the thumb and index finger. This continuously controls the shared face's eyes. Player B opens and closes their own mouth in front of the other camera to control the shared face's mouth.
 
@@ -43,6 +37,8 @@ After calibrating their comfortable closed and open poses, both players coordina
 **Connection to the revision:** the players' bodies become the continuous input, replacing the earlier controller adjustments.
 
 ### Challenge 2 — Reveal and Navigate
+
+**Demonstration:** [Level02-demo.mp4](https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link)
 
 The players interact with their surroundings before they can navigate:
 
@@ -59,6 +55,8 @@ The earlier revised design proposed color tasks for both players. The current im
 
 ### Challenge 3 — Describe and Decode
 
+**Demonstration:** [Level03-demo.mp4](https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link)
+
 The speaker sees a sequence of pictures and a bird indicating the reading direction. The decoder sees the interpretation rules and symbol lock. The speaker holds the separate physical button to record a description, then releases it to send the recording. The decoder plays the clip through their Pi's USB speaker, interprets the picture sequence and direction, and uses the joystick to choose the lock symbols.
 
 A correct three-symbol code opens the lock after the decoder returns the joystick to neutral briefly. The separate button also supports confirmation. Players do not need to press down on the joystick. After the first lock, the players confirm the next round and exchange roles.
@@ -69,7 +67,7 @@ The earlier revised plan proposed joystick menus for recording. The current vers
 
 ## Test result and scope
 
-Our December 4 testing confirmed that the interaction functions of all three revised challenges were working on our physical setup. The videos will accompany this team-reported result and show the corresponding input-to-response behavior.
+Our December 4 testing confirmed that the interaction functions of all three revised challenges were working on our physical setup. The linked demonstration videos accompany this team-reported result; the guide above explains the input-to-response sequence for each revised challenge.
 
 This records functional testing of the revised challenges. It does not establish a separate study with outside participants or verification over the public internet. The current implementation connects two Pi stations and two browser views through a shared game server on a reachable local network.
 
