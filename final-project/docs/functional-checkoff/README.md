@@ -18,7 +18,15 @@ We understood the feedback as a need to make interaction with the body and physi
 
 ## Demonstration videos
 
-**Video links are pending upload.** The descriptions below identify the interaction sequence associated with each challenge. Links and, where applicable, timestamps will be added once the recordings are available.
+**Video links** The descriptions below identify the interaction sequence associated with each challenge. 
+
+https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link
+
+https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link
+
+https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link
+
+
 
 | Demonstration | Video | Interaction sequence to look for |
 | --- | --- | --- |
