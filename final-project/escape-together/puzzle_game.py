@@ -22,6 +22,8 @@ class Puzzle:
 
     def reset_round(self):
         self.round_token=secrets.token_urlsafe(12)
+        self.auto_match_since=None
+        self.auto_match_progress=0
         self.slots = [None]*3
         self.recording = 'IDLE'
         self.capture_id = None
@@ -171,7 +173,7 @@ class Puzzle:
         shared = {'roundId':self.round,'roundToken':self.round_token,'openedLocks':len(self.opened),'lockOpened':self.round in self.opened,
                   'audioId':clip['id'] if clip else None,'audioRoundId':self.round if clip else None,
                   'recordingState':self.recording,'recordDevice':self.record_device,'recordError':self.record_error,'playing':self.playback[player]['state']=='PLAYING','canSend':self.previewed,'feedback':self.feedback}
-        private = {'role':role,'audioPlay':None,'piPlayback':dict(self.playback[player]),'focus':self.menus[player]['focus'],'holdProgress':self.menus[player]['progress'],
+        private = {'role':role,'audioPlay':None,'piPlayback':dict(self.playback[player]),'focus':self.menus[player]['focus'],'holdProgress':self.menus[player]['progress'],'matchProgress':self.auto_match_progress if role=='decoder' else 0,
                    'pttAvailable':type((game.inputs[player] or {}).get('pttButton')) is bool,
                    'objective':'Describe your private pictures and bird direction.' if role=='speaker' else 'Listen to your partner and enter the symbols.'}
         if role=='speaker':
@@ -186,16 +188,16 @@ class Puzzle:
 
     def ptt_actions(self,game,now):
         actions=[]
-        if not self.active or self.done or self.round in self.opened:
+        if not self.active or self.done:
             return actions
         for player in 'AB':
-            if self.role(player)!='speaker':
-                continue
             button=self.ptt[player]
             sample=game.inputs[player] or {}
             value=sample.get('pttButton')
+            speaker=self.role(player)=='speaker'
+            locked=self.round in self.opened
             if self.paused(game,now) or type(value) is not bool:
-                if button['pressed'] and self.recording in ('STARTING','RECORDING'):
+                if speaker and button['pressed'] and self.recording in ('STARTING','RECORDING'):
                     actions.append((player,{'type':'stop'},self.round))
                 button.update(armed=False,pressed=False,candidate=None)
                 continue
@@ -204,20 +206,53 @@ class Puzzle:
             if now-button['since'] < .04:
                 continue
             if not value:
-                if button['pressed'] and self.recording in ('STARTING','RECORDING'):
+                if speaker and button['pressed'] and self.recording in ('STARTING','RECORDING'):
                     actions.append((player,{'type':'stop'},self.round))
                 button.update(armed=True,pressed=False)
             elif button['armed'] and not button['pressed']:
                 button.update(armed=False,pressed=True)
-                if self.recording not in ('STARTING','RECORDING','UPLOADING'):
-                    actions.append((player,{'type':'record'},self.round))
+                if locked:
+                    actions.append((player,{'type':'next_round'},self.round))
+                elif speaker:
+                    if self.recording not in ('STARTING','RECORDING','UPLOADING'):
+                        actions.append((player,{'type':'record'},self.round))
+                else:
+                    items=self.items(player)
+                    focus=min(self.menus[player]['focus'],max(0,len(items)-1))
+                    if items and items[focus][0]=='command':
+                        actions.append((player,{'type':items[focus][1]},self.round))
+                    elif all(self.slots):
+                        actions.append((player,{'type':'lock_submit'},self.round))
+                    else:
+                        self.feedback='Choose a symbol in all three dials first. Matching symbols unlock automatically.'
         return actions
+
+    def automatic_match(self,game,now):
+        if not self.active or self.done or self.round in self.opened or self.paused(game,now):
+            self.auto_match_since=None;self.auto_match_progress=0
+            return []
+        decoder='A' if self.role('A')=='decoder' else 'B'
+        data=ROUNDS[self.round]
+        pictures=data['pictures'][::-1] if data['bird']=='left' else data['pictures']
+        correct=self.slots==[CHART[p] for p in pictures]
+        neutral=all(abs(v)<=.25 for v in game.axes(decoder))
+        if not correct or not neutral:
+            self.auto_match_since=None;self.auto_match_progress=0
+            return []
+        if self.auto_match_since is None:
+            self.auto_match_since=now
+        self.auto_match_progress=max(0,min(1,(now-self.auto_match_since)/.5))
+        if self.auto_match_progress>=1:
+            self.auto_match_since=None
+            return [(decoder,{'type':'lock_submit'},self.round)]
+        return []
 
     def joystick_actions(self, game, now):
         actions=self.ptt_actions(game,now)
         if not self.active or self.done:
             return actions
         if self.paused(game,now):
+            self.auto_match_since=None;self.auto_match_progress=0
             for menu in self.menus.values():
                 menu.update(armed=False,held=None,progress=0,fired=False)
             return actions
@@ -246,4 +281,8 @@ class Puzzle:
                 if menu['progress']>=1:
                     menu['fired']=True
                     actions.append((player,{'type':menu['held']},self.round))
+        if any(a.get('type') in ('lock_edit','lock_submit','next_round') for _,a,_ in actions):
+            self.auto_match_since=None;self.auto_match_progress=0
+        else:
+            actions.extend(self.automatic_match(game,now))
         return actions

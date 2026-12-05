@@ -1,3 +1,30 @@
+# Third-challenge confirmation needs no joystick push switch
+
+The joystick is only tilted: LEFT/RIGHT selects a dial/action, UP/DOWN changes a symbol.
+Once the decoder's three symbols match the server's answer, center the joystick for
+0.5 seconds and the lock opens automatically. Wrong symbols, stale inputs, a missing
+partner or a tilted decoder stick never auto-unlock. Changing a symbol restarts the
+matching timer. The UI shows matching progress in the existing progress bar.
+
+The dedicated Qwiic button now has role-specific behavior:
+- Speaker: hold to record, release to auto-send, as before.
+- Decoder: press once to activate the focused command (Play, Request more or Submit).
+  While focused on a dial, pressing the button submits the three filled dials.
+- After the first lock opens: either player can press their dedicated button to confirm
+  the next round and swap roles. Release before pressing again; held buttons never repeat
+  or carry an action into the new role.
+
+Physical joystick axial pressing is not required. The older DOWN-tilt hold remains an
+optional command shortcut, and mouse controls remain available. A's saved horizontal
+reversal, brightness/color tasks, Pi USB speakers and push-to-talk routing are unchanged.
+This update affects only the shared server/frontend: update Pi A's checkout, restart
+escape-game.service, then refresh both player pages. Saved hardware calibration is kept;
+restarting the service begins a fresh game/puzzle.
+
+Validation covers correct matching in both rounds, neutral/connection requirements,
+wrong-code retention, standalone-button Play/Submit/next-round confirmation, button
+rearm, and existing two-player/audio integration checks.
+
 # Primary playback now comes from each Pi's USB speaker
 
 The user's `aplay -l` output confirms both Pis expose UACDemoV1.0 USB playback at card 4,

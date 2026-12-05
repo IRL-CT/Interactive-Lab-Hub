@@ -13,15 +13,15 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
  function render(snapshot){
   state=snapshot;const priv=snapshot.privateState||{},shared=snapshot.publicState.puzzle||{},role=priv.role,round=Number.isInteger(shared.roundId)?shared.roundId:0;
   if(liveMode){
-   const {focus,holdProgress,audioPlay,...content}=priv;
+   const {focus,holdProgress,matchProgress,audioPlay,...content}=priv;
    const signature=JSON.stringify([snapshot.level,snapshot.phase,snapshot.paused,content,shared]);
-   if(signature===lastContent){$('l3-hold-fill').style.width=Math.max(0,Math.min(1,Number(holdProgress)||0))*100+'%';refreshFocus();return;}
+   if(signature===lastContent){$('l3-hold-fill').style.width=Math.max(0,Math.min(1,Math.max(Number(holdProgress)||0,Number(matchProgress)||0)))*100+'%';refreshFocus();return;}
    lastContent=signature;
   }
   const key=`${round}:${role}:${snapshot.level}`;if(key!==lastKey){lastKey=key;previousSlots=null;const paper=$('l3-card');paper.classList.remove('round-enter');void paper.offsetWidth;paper.classList.add('round-enter');if(menu){menu.reset();if(keys.size===0)menu.neutral();}}
   if(snapshot.paused&&menu)menu.cancel();
   $('role-title').textContent=role==='speaker'?'Speaker':role==='decoder'?'Decoder':'Waiting for role';
-  $('role-description').textContent=role==='speaker'?'Describe what you see to your partner.':role==='decoder'?'Listen, then translate the pictures into the lock.':'Waiting for a role-specific state.';
+  $('role-description').textContent=role==='speaker'?'Describe what you see to your partner.':role==='decoder'?(liveMode?'Use the joystick to choose three symbols. A correct match unlocks automatically.':'Listen, then translate the pictures into the lock.'):'Waiting for a role-specific state.';
   $('l3-round').textContent=`Round ${round+1} · ${role==='speaker'?'Speaker':role==='decoder'?'Decoder':'Waiting'}`;
   $('l3-shared').textContent=`Locks opened: ${Number.isInteger(shared.openedLocks)?shared.openedLocks:0} / 2`;
   $('l3-speaker').hidden=role!=='speaker';$('l3-decoder').hidden=role!=='decoder';
@@ -54,12 +54,12 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
     $('l3-decoder-actions').innerHTML=role==='decoder'?button('next_round',0,commands.next_round):'';
     $('l3-lock').querySelectorAll('button').forEach(b=>{b.disabled=true;delete b.dataset.l3Index;});
   }
-  if(liveMode)$('l3-hold-fill').style.width=Math.max(0,Math.min(1,Number(priv.holdProgress)||0))*100+'%';
+  if(liveMode)$('l3-hold-fill').style.width=Math.max(0,Math.min(1,Math.max(Number(priv.holdProgress)||0,Number(priv.matchProgress)||0)))*100+'%';
   $('l3-feedback').textContent=typeof shared.feedback==='string'?shared.feedback:'';
   $('l3-feedback').classList.toggle('is-error', typeof shared.feedback==='string' && shared.feedback.startsWith('Not quite'));
   $('l3-feedback').classList.toggle('is-success',shared.lockOpened===true);
   if(shared.openedLocks>=2) $('l3-feedback').textContent='Both locks opened! Game complete (snapshot).';
-  $('l3-menu-help').hidden=!(mockMode||liveMode);if(liveMode)$('l3-menu-help').textContent=role==='speaker'?'Hold the dedicated Qwiic button to talk. Release to send automatically.': 'Joystick: LEFT / RIGHT moves focus; UP / DOWN changes a dial. Hold DOWN for 0.8 seconds on Play or Submit. Return to center between inputs.'; if(menu)menu.sync();refreshFocus();
+  $('l3-menu-help').hidden=!(mockMode||liveMode);if(liveMode)$('l3-menu-help').textContent=shared.lockOpened?'Press the dedicated Qwiic button to continue and swap roles.':role==='speaker'?'Hold the dedicated Qwiic button to talk. Release to send automatically.': 'Joystick: LEFT / RIGHT moves focus; UP / DOWN changes a symbol. Return to center between inputs. Correct symbols unlock automatically after 0.5 s at center. Press the separate Qwiic button to confirm, play or submit. Never press down on the joystick.'; if(menu)menu.sync();refreshFocus();
  }
  $('level-3').addEventListener('click',event=>{
    if(!(mockMode||liveMode)||!state||state.paused)return;const target=event.target.closest('[data-l3-command],[data-l3-slot]');if(!target)return;
