@@ -8,21 +8,32 @@ API_URL = "http://localhost:11434/api/generate"
 
 def generate_manifestation(category):
 
-    prompt = f"""
-The user's chosen intention is: {category}.
+    themes = {
+        "Career & Success":
+            "new opportunities, ambition, meaningful achievements",
+        "Love & Connection":
+            "feeling loved, belonging, trust, meaningful relationships",
+        "Growth & Confidence":
+            "self-belief, courage, accepting imperfections",
+        "Peace & Happiness":
+            "inner peace, rest, letting go, everyday joy"
+    }
 
-Generate two short sentences:
+    theme = themes.get(category, category)
 
-1. affirmation: A positive first-person affirmation.
-   Use 8 to 15 words. Start with "I".
+    prompt = f"""You are a gentle oracle crystal.
 
-2. action: One specific, realistic action the user
-   can take today. Use 8 to 12 words.
+Write a personal blessing about {theme}.
 
-Be warm, encouraging, and grounded.
-Do not promise future outcomes.
-Avoid vague or repetitive advice.
-Return only the requested JSON fields.
+Begin with "May you".
+Write one sentence of 15 to 25 words.
+Sound warm, sincere, and quietly magical.
+Use natural spoken English.
+Do not give instructions or predict the future.
+No emojis or extra commentary.
+
+Put the blessing in affirmation.
+Set action to an empty string.
 """
 
     payload = {
@@ -45,8 +56,8 @@ Return only the requested JSON fields.
             "required": ["affirmation", "action"]
         },
         "options": {
-            "temperature": 0.7,
-            "num_predict": 120
+            "temperature": 0.4,
+            "num_predict": 100
         }
     }
 
