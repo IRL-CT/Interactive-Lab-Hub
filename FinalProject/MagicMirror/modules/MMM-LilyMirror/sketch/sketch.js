@@ -2,8 +2,9 @@
 //  Affirmation Mirror · water lilies  ·  p5.js (works in p5 1.x and 2.x)
 //
 //  Flow
-//    IDLE     → an affirmation fades in every 15 s.  Press A to wake.
-//    MENU     → A = Confident   ·   B = Calm
+//    IDLE     → an affirmation fades in every 15 s.  Thumbs up (A) to wake.
+//    MENU     → fist (D) = Confident · thumbs up (A) = Calm
+//               · open palm (C) = Stretch
 //    CONFIDENT→ one affirmation at a time. Read it aloud: when the last
 //               word is recognised (or you press A) the lilies open a
 //               little more and the lights brighten pink → gold.
@@ -11,16 +12,23 @@
 //    CALM     → 5 rounds of breathing (inhale 4 · hold 4 · exhale 5).
 //               Lilies start open with periwinkle lights; after each
 //               round they close a little and the lights dim. B exits.
-//    STRETCH  → after the breathing: 4 stretches, each with a few seconds
-//               to get into position and then a 30 s hold with a
-//               countdown ring. A skips ahead, B exits.
+//    STRETCH  → 4 stretches, each with a few seconds to get into position
+//               and then a 30 s hold with a countdown ring. The lilies
+//               open a little after each one. A skips ahead, B exits.
 //
-//  Buttons are read as the A and B keys, so a USB button box / Makey
+//  Gestures come from the mirror's camera: thumbs up = A, thumbs down = B,
+//  open palm = C, fist = D. The words shown on screen are in CONFIG.gestures.
+//
+//  Buttons are read as the A, B, C and D keys, so a USB button box / Makey
 //  Makey / keyboard-emulating Arduino works as-is. From code you can
-//  also call pressA() and pressB().
+//  also call pressA(), pressB() and pressC().
 //
 //  Developer keys:  H = status line · L = preview LED outline on screen
-//                   F = fullscreen
+//                   F = fullscreen · R = change screen rotation
+//
+//  Sideways monitor: the sketch draws in portrait and turns it 90° so a
+//  horizontal monitor can be physically stood on its side. If the image
+//  comes out upside down, press R (or change CONFIG.rotation).
 //
 //  getLedState() → { r, g, b, brightness }  for driving the real LEDs.
 //
@@ -28,11 +36,24 @@
 //  open the page over https or http://localhost (not file://), and
 //  allow the microphone. If voice isn't available, Button A advances.
 //
+//  Calm and Stretch play CONFIG.music.file (upload it next to sketch.js).
+//
 //  Everything black stays reflective on a two-way mirror.
 // ─────────────────────────────────────────────────────────────
 
 const CONFIG = {
   mirror: { widthIn: 18, heightIn: 24 },   // arch mirror size (rounded top = width / 2)
+  // Screen rotation for a monitor stood on its side:
+  //   -90 = monitor turned clockwise · 90 = monitor turned counter-clockwise · 0 = no rotation
+  rotation: 0,          // the mirror Pi rotates the screen itself (display settings), so no rotation here
+  fillScreen: true,     // true = arch stretches to cover the whole screen; false = keep the 18 × 24 shape
+  // behind two-way acrylic the picture loses a lot of light: these brighten it.
+  // Black stays black (still reflective); everything lit gets brighter.
+  screen: {
+    brightness: 1,     // 1 = as drawn
+    saturation: 1,     // 1 = as drawn; a little extra keeps colours from looking washed out
+    minTextAlpha: 0.8,    // faint hint text is drawn at least this opaque (0–1)
+  },
   ease: 0.035,           // how gradually lilies / lights change (smaller = slower)
   themeEase: 0.012,      // how gradually the water look changes
   lilyCount: 5,
@@ -42,6 +63,9 @@ const CONFIG = {
     affirmations: ['I am loved', 'I am successful', 'I am intelligent', 'I am capable', 'I am strong'],
   },
   menuTimeoutSeconds: 60,          // back to idle if nobody presses anything
+
+  // what each input is called on screen (camera gestures on the mirror)
+  gestures: { a: 'Thumbs up', b: 'Thumbs down', c: 'Open palm', d: 'Fist' },
 
   confident: {
     look: 'day',
@@ -71,10 +95,10 @@ const CONFIG = {
     finishSeconds: 4,
   },
 
-  // stretches that follow the calm breathing (set enabled: false to skip them)
+  // third menu option
   stretch: {
-    enabled: true,
-    introText: 'Now let\'s stretch',
+    look: 'night',
+    introText: 'Let\'s stretch',
     introSeconds: 4,
     getReadySeconds: 5,     // time to get into position
     holdSeconds: 30,        // time to hold each stretch
@@ -84,15 +108,49 @@ const CONFIG = {
       { name: 'Overhead reach',       how: 'Lace your fingers and reach up tall' },
       { name: 'Chest opener',         how: 'Clasp your hands behind you and lift gently' },
     ],
-    lightLevel: 0.35,       // soft periwinkle glow while stretching
+    lightLevel: 0.35,       // soft periwinkle glow, brightening as you go
+    finishText: 'Well done, nice and loose',
+    finishSeconds: 5,
   },
 
   led: {
     showOnScreen: false,          // real mirror has physical LEDs (press L to preview)
-    confidentStart: [255, 140, 185],   // pink
-    confidentEnd:   [255, 196, 120],   // gold
-    calm:           [150, 160, 255],   // periwinkle
+    confidentStart: [255, 50, 150],    // pink
+    confidentEnd:   [255, 175, 30],    // gold
+    calm:           [125, 130, 255],   // periwinkle
     count: 180,
+    // during any countdown (breathing phases, stretches) the LEDs fill up one
+    // step per second and are fully lit when the clock reaches zero
+    countdown: {
+      enabled: true,
+      from: 'both',          // 'both' = climb up both sides of the arch, 'start' = run from one end
+      minBrightness: 0.5,    // keep the countdown visible even when the lights have dimmed
+    },
+    // at start-up, idle and on the menu the lights fade through these colours
+    welcome: {
+      colors: [
+        [70, 110, 255],      // blue
+        [255, 255, 255],     // white
+        [255, 60, 160],      // pink
+        [160, 70, 255],      // purple
+      ],
+      secondsEach: 4,        // how long each colour shows before fading to the next
+      brightness: 0.7,
+    },
+    // each affirmation said out loud (or skipped with A) blinks the lights
+    blink: {
+      times: 3,
+      seconds: 1.2,          // length of the whole blink
+      // colours come from welcome.colors, one after another
+    },
+  },
+
+  // relaxing music that fades in during these modes (file sits next to sketch.js)
+  music: {
+    file: 'peaceful-mind.ogg',
+    volume: 0.5,            // 0–1
+    fadeSeconds: 3,
+    states: ['calmIntro', 'calm', 'calmDone', 'stretchIntro', 'stretch', 'stretchDone'],
   },
 
   font: '"Cormorant Garamond", Georgia, "Times New Roman", serif',
@@ -101,18 +159,18 @@ const CONFIG = {
 // Water looks. Colours are [r, g, b]; water alphas sit next to them.
 const THEMES = {
   day: {
-    waterMid: [40, 130, 150], waterMidA: 0.55,
-    waterBot: [30, 105, 135], waterBotA: 0.92,
-    shimmer: [225, 248, 255], shimmerA: 0.32,
-    padLight: [92, 170, 102], padDark: [38, 104, 62],
+    waterMid: [10, 175, 205], waterMidA: 0.7,
+    waterBot: [0, 105, 185], waterBotA: 0.95,
+    shimmer: [200, 255, 255], shimmerA: 0.45,
+    padLight: [60, 215, 95], padDark: [10, 125, 60],
     petalShade: 0.0,
   },
   night: {
-    waterMid: [6, 22, 34],    waterMidA: 0.5,
-    waterBot: [2, 8, 16],     waterBotA: 0.95,
-    shimmer: [150, 180, 220], shimmerA: 0.1,
-    padLight: [36, 84, 60],   padDark: [10, 34, 24],
-    petalShade: 0.18,
+    waterMid: [12, 30, 90],   waterMidA: 0.65,
+    waterBot: [4, 8, 40],     waterBotA: 0.95,
+    shimmer: [110, 160, 255], shimmerA: 0.2,
+    padLight: [25, 140, 85],  padDark: [4, 50, 34],
+    petalShade: 0.08,
   },
 };
 
@@ -129,18 +187,18 @@ const FLOWER_LAYERS = [
 
 const PALETTES = [
   // [middle, tip, base]
-  ['#fff7fb', '#f39bbf', '#fdeec0'],
-  ['#ffffff', '#f7c3d6', '#fff2c8'],
-  ['#fbf2ff', '#d6a2ef', '#fbe9c4'],
-  ['#fff8f2', '#f4ab9c', '#fdeec0'],
-  ['#ffffff', '#ee8fb3', '#fff0c4'],
+  ['#ffe0ef', '#ff3d96', '#ffe48a'],   // hot pink
+  ['#fff0f7', '#ff78b8', '#ffec95'],   // bright pink
+  ['#f3e2ff', '#b14dff', '#ffe29a'],   // violet
+  ['#ffeee4', '#ff6a4a', '#ffe48a'],   // coral
+  ['#ffe3f1', '#ff2f86', '#fff0a0'],   // magenta
 ];
 
 // ── state ────────────────────────────────────────────────────
 let state = 'idle';
 let stateStart = 0;
 let lastInput = 0;
-let lastPress = { A: -1, B: -1 };
+let lastPress = { A: -1, B: -1, C: -1, D: -1 };
 
 let progress = 0, lilyTarget = 0;              // how open the lilies are
 let ledBright = 0, ledBrightTarget = 0;        // 0 = off
@@ -159,12 +217,17 @@ let showHud = false;
 let t = 0;
 
 let arch, ledPts = [];
+let VW = 0, VH = 0;     // upright picture size (screen size, swapped when rotated)
 let lilies = [], ripples = [], motes = [];
 let caption;
 
 // ── setup ────────────────────────────────────────────────────
 function setup() {
   createCanvas(windowWidth, windowHeight);
+  const scr = CONFIG.screen;
+  if (scr && (scr.brightness !== 1 || scr.saturation !== 1)) {
+    drawingContext.canvas.style.filter = `brightness(${scr.brightness}) saturate(${scr.saturation})`;
+  }
   pixelDensity(Math.min(2, window.devicePixelRatio || 1));
   layout();
   makeLilies();
@@ -190,11 +253,20 @@ function windowResized() {
 
 function layout() {
   // keep the real mirror's proportions (18 × 24 in → 3 : 4)
+  const sideways = Math.abs(CONFIG.rotation) === 90;
+  VW = sideways ? height : width;          // size of the upright picture
+  VH = sideways ? width : height;
   const ratio = CONFIG.mirror.heightIn / CONFIG.mirror.widthIn;
-  const pad = CONFIG.led.showOnScreen ? Math.min(width, height) * 0.035 : 0;
-  const w = Math.min(width - pad * 2, (height - pad * 2) / ratio);
-  const h = w * ratio;
-  arch = { x: (width - w) / 2, y: (height - h) / 2, w, h, r: w / 2 };
+  const pad = CONFIG.led.showOnScreen ? Math.min(VW, VH) * 0.035 : 0;
+  let w, h;
+  if (CONFIG.fillScreen) {
+    w = VW - pad * 2;
+    h = VH - pad * 2;
+  } else {
+    w = Math.min(VW - pad * 2, (VH - pad * 2) / ratio);
+    h = w * ratio;
+  }
+  arch = { x: (VW - w) / 2, y: (VH - h) / 2, w, h, r: w / 2 };
   ledPts = sampleArch(CONFIG.led.count);
 }
 
@@ -224,6 +296,7 @@ function draw() {
   t += sec;
 
   updateState();
+  updateWelcomeLights();
 
   const k = 1 - Math.pow(1 - CONFIG.ease, dt / 16.67);
   progress = lerp(progress, lilyTarget, k);
@@ -239,6 +312,10 @@ function draw() {
 
   background(0);
   const ctx = drawingContext;
+
+  push();
+  if (CONFIG.rotation === -90) { translate(0, height); rotate(-Math.PI / 2); }
+  else if (CONFIG.rotation === 90) { translate(width, 0); rotate(Math.PI / 2); }
 
   ctx.save();
   archPath(ctx, 0, true);
@@ -258,14 +335,41 @@ function draw() {
 
   if (CONFIG.led.showOnScreen) drawLED();
   if (showHud) drawHud();
+  pop();
+  updateMusic(sec);
+}
+
+// ── music ────────────────────────────────────────────────────
+let music = null;
+function updateMusic(sec) {
+  const M = CONFIG.music;
+  if (!M || !M.file) return;
+  if (!music) {
+    music = new Audio(M.file);
+    music.loop = true;
+    music.volume = 0;
+  }
+  const want = M.states.includes(state);
+  const step = (M.volume / M.fadeSeconds) * sec;
+  if (want) {
+    if (music.paused) {
+      if (music.volume === 0) music.currentTime = 0;     // start each session from the top
+      music.play().catch(() => {});                       // browsers may block until a click
+    }
+    music.volume = Math.min(M.volume, music.volume + step);
+  } else if (!music.paused) {
+    music.volume = Math.max(0, music.volume - step);
+    if (music.volume === 0) music.pause();
+  }
 }
 
 // ── LED outline (on-screen preview only) ─────────────────────
 function drawLED() {
   const ctx = drawingContext;
   const S = arch.w;
-  const c = ledCol;
-  const b = ledBright;
+  const L = window.getLedState();
+  const c = [L.r, L.g, L.b];
+  const b = L.brightness;
   if (b < 0.01) return;
 
   ctx.save();
@@ -278,6 +382,7 @@ function drawLED() {
     [S * 0.007, 0.85, S * 0.012],
   ];
   for (const [lw, a, blur] of passes) {
+    if (L.fill !== null) break;            // countdown: just the lit LEDs below
     archPath(ctx, 0, false);
     ctx.lineWidth = lw;
     ctx.strokeStyle = rgba(c, a * b);
@@ -288,6 +393,7 @@ function drawLED() {
   const core = mixRGB(c, [255, 255, 255], 0.55);
   const rad = S * 0.0045;
   for (let i = 0; i < ledPts.length; i++) {
+    if (!ledLit(i, ledPts.length, L.fill, L.from)) continue;
     const shimmer = 0.75 + 0.25 * Math.sin(i * 0.3 - t * 2.2);
     ctx.fillStyle = rgba(core, Math.min(1, b * shimmer));
     ctx.beginPath();
@@ -463,7 +569,7 @@ function updateAndDrawLily(L) {
   if (e > 0.02) {
     const pinkish = hexToRGB(L.pal[1]);
     const g = ctx.createRadialGradient(x, y - s * 0.3, 0, x, y - s * 0.3, s * 2.4);
-    g.addColorStop(0, rgba(pinkish, lerp(0.1, 0.22, themeMix) * e));
+    g.addColorStop(0, rgba(pinkish, lerp(0.22, 0.35, themeMix) * e));
     g.addColorStop(1, rgba(pinkish, 0));
     ctx.fillStyle = g;
     ctx.fillRect(x - s * 2.5, y - s * 2.8, s * 5, s * 5);
@@ -523,7 +629,7 @@ function drawPetal(p, L, e) {
 
   const g = ctx.createLinearGradient(base[0], base[1], tip[0], tip[1]);
   g.addColorStop(0, L.pal[2]);
-  g.addColorStop(0.45, L.pal[0]);
+  g.addColorStop(0.3, L.pal[0]);
   g.addColorStop(1, L.pal[1]);
   ctx.fillStyle = g;
   ctx.fill();
@@ -553,18 +659,18 @@ function drawCenter(s, e) {
 
   if (e > 0.05) {
     const g = ctx.createRadialGradient(0, -lift, 0, 0, -lift, r * 3);
-    g.addColorStop(0, `rgba(255,215,110,${0.55 * e})`);
-    g.addColorStop(1, 'rgba(255,215,110,0)');
+    g.addColorStop(0, `rgba(255,200,40,${0.7 * e})`);
+    g.addColorStop(1, 'rgba(255,200,40,0)');
     ctx.fillStyle = g;
     ctx.fillRect(-r * 3, -lift - r * 3, r * 6, r * 6);
   }
 
-  ctx.fillStyle = '#e8b23e';
+  ctx.fillStyle = '#ffae00';
   ctx.beginPath();
   ctx.ellipse(0, -lift * 0.5, r, r * SA, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#ffdb72';
+  ctx.fillStyle = '#ffe04a';
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2;
     const px = Math.cos(a) * r * 0.85;
@@ -617,9 +723,9 @@ function drawMotes() {
     m.y += m.vy;
     m.life -= 0.005;
     if (m.life <= 0) { motes.splice(i, 1); continue; }
-    ctx.fillStyle = `rgba(255,200,140,${0.12 * m.life})`;
+    ctx.fillStyle = `rgba(255,170,90,${0.18 * m.life})`;
     ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `rgba(255,235,190,${0.8 * m.life})`;
+    ctx.fillStyle = `rgba(255,225,140,${0.9 * m.life})`;
     ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -635,7 +741,7 @@ function setState(s) {
 
   if (s === 'idle' || s === 'menu') {
     lilyTarget = 0;
-    ledBrightTarget = 0;
+    ledBrightTarget = CONFIG.led.welcome.brightness;   // colours set in updateWelcomeLights()
     themeTarget = 0;
     stopListening();
   } else if (s === 'confident') {
@@ -660,8 +766,12 @@ function setState(s) {
     calm.phase = 0;
     calm.phaseStart = t;
   } else if (s === 'stretchIntro') {
+    lilyTarget = 0;                       // lilies start closed, open with each stretch
     ledColTarget = CONFIG.led.calm.slice();
+    if (ledBright < 0.02) ledCol = ledColTarget.slice();
     ledBrightTarget = CONFIG.stretch.lightLevel;
+    themeTarget = CONFIG.stretch.look === 'day' ? 1 : 0;
+    stopListening();
   } else if (s === 'stretch') {
     stretch.i = 0;
     stretch.holding = false;
@@ -669,27 +779,33 @@ function setState(s) {
   } else if (s === 'calmDone') {
     lilyTarget = 0;
     ledBrightTarget = 0;
+  } else if (s === 'stretchDone') {
+    ledBrightTarget = 0;
   }
 }
 
 function updateState() {
-  const C = CONFIG.confident, K = CONFIG.calm;
+  const C = CONFIG.confident, K = CONFIG.calm, G = CONFIG.gestures;
 
   if (state === 'idle') {
     const list = CONFIG.idle.affirmations;
     idleIndex = Math.floor(stateTime() / CONFIG.idle.affirmationSeconds) % list.length;
     caption.set('idle-' + idleIndex, [
       { text: list[idleIndex], size: 0.08, y: 0.38 },
-      { text: 'Press A to begin', size: 0.03, y: 0.5, a: 0.45, italic: true },
+      { text: G.a + ' to begin', size: 0.03, y: 0.5, a: 0.45, italic: true },
     ]);
   }
 
   else if (state === 'menu') {
     if (t - lastInput > CONFIG.menuTimeoutSeconds) return setState('idle');
     caption.set('menu', [
-      { text: 'How would you like to feel?', size: 0.042, y: 0.27, a: 0.7, italic: true },
-      { text: 'A  ·  Confident', size: 0.068, y: 0.38 },
-      { text: 'B  ·  Calm', size: 0.068, y: 0.47 },
+      { text: 'How would you like to feel?', size: 0.042, y: 0.24, a: 0.7, italic: true },
+      { text: 'Confident', size: 0.068, y: 0.33 },
+      { text: G.d, size: 0.028, y: 0.375, a: 0.55, italic: true },
+      { text: 'Calm', size: 0.068, y: 0.45 },
+      { text: G.a, size: 0.028, y: 0.495, a: 0.55, italic: true },
+      { text: 'Stretch', size: 0.068, y: 0.57 },
+      { text: G.c, size: 0.028, y: 0.615, a: 0.55, italic: true },
     ]);
   }
 
@@ -698,8 +814,8 @@ function updateState() {
     const voiceOK = voice.supported && !voice.blocked;
     caption.set('conf-' + affIndex + (voiceOK ? '' : '-novoice'), [
       { text: aff.text, size: 0.085, y: 0.38 },
-      { text: voiceOK ? 'Say it out loud' : 'Say it out loud, then press A', size: 0.03, y: 0.47, a: 0.5, italic: true },
-      { text: 'A  next     ·     B  exit', size: 0.024, y: 0.64, a: 0.3 },
+      { text: voiceOK ? 'Say it out loud' : 'Say it out loud, then ' + G.a.toLowerCase(), size: 0.03, y: 0.47, a: 0.5, italic: true },
+      { text: G.a + ' next     ·     ' + G.b + ' exit', size: 0.024, y: 0.64, a: 0.3 },
     ]);
   }
 
@@ -713,7 +829,7 @@ function updateState() {
   else if (state === 'calmIntro') {
     caption.set('calm-intro', [
       { text: K.introText, size: 0.05, y: 0.2, italic: true },
-      { text: 'B  stop', size: 0.024, y: 0.66, a: 0.3 },
+      { text: G.b + ' to stop', size: 0.024, y: 0.66, a: 0.3 },
     ]);
     if (stateTime() > K.introSeconds) setState('calm');
   }
@@ -731,13 +847,13 @@ function updateState() {
         lilyTarget = left;
         ledBrightTarget = left;
         rippleAll();
-        if (calm.round >= K.rounds) return setState(CONFIG.stretch.enabled ? 'stretchIntro' : 'calmDone');
+        if (calm.round >= K.rounds) return setState('calmDone');
       }
       ph = K.phases[calm.phase];
     }
     caption.set('calm-' + calm.phase, [
       { text: ph.label, size: 0.06, y: 0.2 },
-      { text: 'B  stop', size: 0.024, y: 0.66, a: 0.3 },
+      { text: G.b + ' to stop', size: 0.024, y: 0.66, a: 0.3 },
     ]);
   }
 
@@ -745,7 +861,7 @@ function updateState() {
     const S = CONFIG.stretch;
     caption.set('stretch-intro', [
       { text: S.introText, size: 0.06, y: 0.38, italic: true },
-      { text: 'B  stop', size: 0.024, y: 0.66, a: 0.3 },
+      { text: G.b + ' to stop', size: 0.024, y: 0.66, a: 0.3 },
     ]);
     if (stateTime() > S.introSeconds) setState('stretch');
   }
@@ -759,8 +875,15 @@ function updateState() {
     caption.set('stretch-' + stretch.i + (stretch.holding ? '-hold' : '-ready'), [
       { text: stretch.holding ? st.name : 'Next · ' + st.name, size: stretch.holding ? 0.06 : 0.05, y: 0.17 },
       { text: stretch.holding ? 'Hold it, keep breathing' : st.how, size: 0.03, y: 0.235, a: 0.6, italic: true },
-      { text: 'A  skip     ·     B  stop', size: 0.024, y: 0.7, a: 0.3 },
+      { text: G.a + ' skip     ·     ' + G.b + ' stop', size: 0.024, y: 0.7, a: 0.3 },
     ]);
+  }
+
+  else if (state === 'stretchDone') {
+    caption.set('stretch-done', [
+      { text: CONFIG.stretch.finishText, size: 0.06, y: 0.38, italic: true },
+    ]);
+    if (stateTime() > CONFIG.stretch.finishSeconds) setState('menu');
   }
 
   else if (state === 'calmDone') {
@@ -774,6 +897,9 @@ function updateState() {
 function advanceAffirmation() {
   if (state !== 'confident') return;
   const n = CONFIG.confident.affirmations.length;
+  const W = CONFIG.led.welcome.colors;
+  ledBlink.color = W[affIndex % W.length];
+  ledBlink.start = t;
   affIndex++;
   const f = affIndex / n;
   lilyTarget = f;
@@ -794,8 +920,11 @@ function nextStretchStep() {
   }
   stretch.holding = false;
   stretch.i++;
+  const f = stretch.i / CONFIG.stretch.list.length;
+  lilyTarget = f;
+  ledBrightTarget = lerp(CONFIG.stretch.lightLevel, 1, f);
   rippleAll();
-  if (stretch.i >= CONFIG.stretch.list.length) setState('calmDone');
+  if (stretch.i >= CONFIG.stretch.list.length) setState('stretchDone');
 }
 
 function rippleAll() {
@@ -811,39 +940,120 @@ function pressA() {
   lastPress.A = t;
   lastInput = t;
   if (state === 'idle') setState('menu');
-  else if (state === 'menu') setState('confident');
+  else if (state === 'menu') setState('calmIntro');      // thumbs up on the menu = Calm
   else if (state === 'confident') advanceAffirmation();
   else if (state === 'confidentDone') setState('menu');
   else if (state === 'stretch') nextStretchStep();
+  else if (state === 'stretchDone') setState('menu');
 }
 
 function pressB() {
   if (t - lastPress.B < 0.3) return;
   lastPress.B = t;
   lastInput = t;
-  if (state === 'menu') setState('calmIntro');
-  else if (state !== 'idle') setState('menu');
+  if (state !== 'idle' && state !== 'menu') setState('menu');   // exit / stop
+}
+
+// fist: wakes the mirror, and on the menu chooses Confident
+function pressD() {
+  if (t - lastPress.D < 0.3) return;
+  lastPress.D = t;
+  lastInput = t;
+  if (state === 'idle') setState('menu');
+  else if (state === 'menu') setState('confident');
+}
+
+function pressC() {
+  if (t - lastPress.C < 0.3) return;
+  lastPress.C = t;
+  lastInput = t;
+  if (state === 'idle') setState('menu');
+  else if (state === 'menu') setState('stretchIntro');
 }
 
 function keyPressed() {
   const k = typeof key === 'string' ? key.toLowerCase() : '';
   if (k === 'a') pressA();
   else if (k === 'b') pressB();
+  else if (k === 'c') pressC();
+  else if (k === 'd') pressD();
   else if (k === 'h') showHud = !showHud;
   else if (k === 'l') { CONFIG.led.showOnScreen = !CONFIG.led.showOnScreen; layout(); }
   else if (k === 'f') fullscreen(!fullscreen());
+  else if (k === 'r') {
+    CONFIG.rotation = CONFIG.rotation === -90 ? 90 : CONFIG.rotation === 90 ? 0 : -90;
+    layout();
+  }
   return false;
 }
 
 window.pressA = pressA;
 window.pressB = pressB;
+window.pressC = pressC;
+window.pressD = pressD;
 
 // Current colour/brightness for the real LED strip, e.g. to send to an
 // Arduino over Web Serial. brightness 0 = off, 1 = full.
-window.getLedState = () => ({
-  r: Math.round(ledCol[0]), g: Math.round(ledCol[1]), b: Math.round(ledCol[2]),
-  brightness: +Math.max(0, ledBright).toFixed(3),
-});
+// blink after each affirmation: on/off `times` times in `ledBlink.color`
+const ledBlink = { start: -100, color: [255, 255, 255] };
+function blinkLevel() {
+  const B = CONFIG.led.blink;
+  const el = t - ledBlink.start;
+  if (el < 0 || el >= B.seconds) return null;
+  return Math.floor((el / B.seconds) * B.times * 2) % 2 === 0 ? 1 : 0;
+}
+
+// idle / menu: fade through the welcome colours
+function updateWelcomeLights() {
+  if (state !== 'idle' && state !== 'menu') return;
+  const W = CONFIG.led.welcome;
+  ledColTarget = W.colors[Math.floor(t / W.secondsEach) % W.colors.length].slice();
+  ledBrightTarget = W.brightness;
+}
+
+window.getLedState = () => {
+  const blink = blinkLevel();
+  if (blink !== null) {
+    const c = ledBlink.color;
+    return { r: c[0], g: c[1], b: c[2], brightness: blink, fill: null, from: CONFIG.led.countdown.from };
+  }
+  const fill = ledCountdown();
+  const b = fill === null ? ledBright : Math.max(ledBright, CONFIG.led.countdown.minBrightness);
+  return {
+    r: Math.round(ledCol[0]), g: Math.round(ledCol[1]), b: Math.round(ledCol[2]),
+    brightness: +Math.max(0, b).toFixed(3),
+    fill,                                  // null = whole strip, else 0–1 of the strip lit
+    from: CONFIG.led.countdown.from,
+  };
+};
+
+// How much of the current countdown is done, in whole seconds: with 4 s left
+// of a 4 s phase 1/4 of the strip is lit, with 1 s left all of it. null when
+// no clock is running.
+function ledCountdown() {
+  if (!CONFIG.led.countdown.enabled) return null;
+  let total, el;
+  if (state === 'calm') {
+    total = CONFIG.calm.phases[calm.phase].seconds;
+    el = t - calm.phaseStart;
+  } else if (state === 'stretch') {
+    total = stretch.holding ? CONFIG.stretch.holdSeconds : CONFIG.stretch.getReadySeconds;
+    el = t - stretch.phaseStart;
+  } else {
+    return null;
+  }
+  return +(Math.min(total, Math.floor(Math.max(0, el)) + 1) / total).toFixed(3);
+}
+
+// is LED i of n lit for this countdown fill?
+function ledLit(i, n, fill, from) {
+  if (fill === null) return true;
+  if (from === 'both') {
+    const half = (fill * n) / 2;
+    return i < half || i >= n - half;
+  }
+  return i < fill * n;
+}
 
 // ── voice recognition (Web Speech API) ───────────────────────
 const voice = {
@@ -914,7 +1124,7 @@ class Caption {
     ctx.textBaseline = 'middle';
     for (const ln of this.curLines) {
       const size = arch.w * ln.size;
-      const a = this.a * (ln.a === undefined ? 1 : ln.a);
+      const a = this.a * Math.max(ln.a === undefined ? 1 : ln.a, CONFIG.screen ? CONFIG.screen.minTextAlpha : 0);
       ctx.font = `${ln.italic ? 'italic ' : ''}${Math.round(size)}px ${CONFIG.font}`;
       ctx.shadowColor = rgba(glow, 0.7 * a);
       ctx.shadowBlur = size * 0.45;
@@ -1086,8 +1296,8 @@ function drawHud() {
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
   const voiceTxt = !voice.supported ? 'no speech API' : voice.blocked ? `blocked (${voice.error})` : voice.listening ? 'listening' : 'off';
-  ctx.fillText(`state: ${state}   lilies: ${progress.toFixed(2)}   led: rgb(${L.r},${L.g},${L.b}) × ${L.brightness}`, 10, height - 28);
-  ctx.fillText(`voice: ${voiceTxt}   heard: "${voice.heard}"`, 10, height - 12);
+  ctx.fillText(`state: ${state}   lilies: ${progress.toFixed(2)}   led: rgb(${L.r},${L.g},${L.b}) × ${L.brightness}`, 10, VH - 28);
+  ctx.fillText(`voice: ${voiceTxt}   heard: "${voice.heard}"`, 10, VH - 12);
   ctx.restore();
 }
 

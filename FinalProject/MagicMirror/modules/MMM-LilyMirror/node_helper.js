@@ -8,7 +8,7 @@
  *   mirror → python : {"cmd":"led","color":[r,g,b],"brightness":0..1} | {"cmd":"listen","on":true|false}
  */
 
-const { spawn } = require("node:child_process");
+const { spawn, execFile } = require("node:child_process");
 const path = require("node:path");
 const readline = require("node:readline");
 const Log = require("logger");
@@ -27,6 +27,7 @@ module.exports = NodeHelper.create({
 		if (notification === "LM_INIT") {
 			if (this.hw) return; // already running (page reload)
 			this.hw = payload;
+			this.setScreenBrightness();
 			if (payload.enabled) this.launch("hardware");
 			if (payload.voice) this.launch("voice");
 			if (payload.gesture) this.launch("gesture");
@@ -39,6 +40,18 @@ module.exports = NodeHelper.create({
 		}
 	},
 
+	// monitor brightness over HDMI (DDC/CI) so the picture shows through the mirror
+	setScreenBrightness () {
+		const level = this.hw.screenBrightness === undefined ? "max" : this.hw.screenBrightness;
+		if (level === null) return;
+		const args = [path.join(__dirname, "hardware", "screen_brightness.py")];
+		if (level !== "max") args.push("--brightness", String(level));
+		execFile("python3", args, (err, stdout, stderr) => {
+			if (err) Log.warn(`[MMM-LilyMirror] screen brightness: ${(stderr || err.message).trim()}`);
+			else Log.info(`[MMM-LilyMirror] screen brightness: ${stdout.trim()}`);
+		});
+	},
+
 	command (name) {
 		const hw = this.hw;
 		const dir = path.join(__dirname, "hardware");
@@ -46,6 +59,7 @@ module.exports = NodeHelper.create({
 			return [hw.python, ["-u", path.join(dir, "mirror_hw.py"),
 				"--button-a", String(hw.buttonA),
 				"--button-b", String(hw.buttonB),
+				...(hw.buttonC ? ["--button-c", String(hw.buttonC)] : []),
 				"--led-backend", hw.ledBackend,
 				"--led-pin", hw.ledPin,
 				"--led-spi", hw.ledSpi,

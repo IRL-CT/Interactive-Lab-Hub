@@ -3,7 +3,8 @@
  * and connects it to the Pi hardware:
  *
  *   GPIO buttons A/B   → pressA() / pressB() in the sketch
- *   camera thumbs up/down → the same as buttons A / B
+ *   camera thumbs up / down / open palm / fist → buttons A / B / C / D
+ *   (menu: fist = Confident, thumbs up = Calm, open palm = Stretch)
  *   offline voice      → stands in for the browser speech API (sketch/mirror-bridge.js)
  *   getLedState()      → the real LED strip around the arch
  *
@@ -22,9 +23,10 @@ Module.register("MMM-LilyMirror", {
 		// hardware (see hardware/mirror_hw.py and hardware/voice_listener.py)
 		hardware: {
 			enabled: true,
-			python: "python3",
+			python: "python3", // config.js points this at hardware/.venv (has the Pi 5 NeoPixel driver)
 			buttonA: 17, // BCM pin numbers, buttons wired to GND
 			buttonB: 27,
+			buttonC: null, // optional third button for Stretch, e.g. 22
 			ledBackend: "auto", // "auto" | "neopixel" | "pi5neo" | "none"
 			ledPin: "D18", // for the neopixel backend
 			ledSpi: "/dev/spidev0.0", // for the pi5neo backend (GPIO10 / pin 19)
@@ -38,7 +40,9 @@ Module.register("MMM-LilyMirror", {
 			// camera gestures: thumbs up = A, thumbs down = B (MediaPipe, same as Lab 5)
 			gesture: true,
 			gesturePython: "/home/pi/Interactive-Lab-Hub/Lab 5/.venv/bin/python",
-			camera: "auto" // "auto" | "usb" | "pi"
+			camera: "auto", // "auto" | "usb" | "pi"
+			// monitor brightness set over HDMI at start: "max", 0-100, or null to leave it alone
+			screenBrightness: "max"
 		}
 	},
 
@@ -68,7 +72,9 @@ Module.register("MMM-LilyMirror", {
 				const k = e.key.toLowerCase();
 				if (k === "a" && w.pressA) w.pressA();
 				else if (k === "b" && w.pressB) w.pressB();
-				else if (["h", "l", "f"].includes(k)) w.focus();
+				else if (k === "c" && w.pressC) w.pressC();
+				else if (k === "d" && w.pressD) w.pressD();
+				else if (["h", "l", "f", "r"].includes(k)) w.focus();
 			});
 		}
 
@@ -95,7 +101,7 @@ Module.register("MMM-LilyMirror", {
 	socketNotificationReceived (notification, payload) {
 		const w = this.sketchWindow();
 		if (notification === "LM_BUTTON") {
-			const fn = w && (payload.button === "A" ? w.pressA : w.pressB);
+			const fn = w && w["press" + payload.button];
 			if (fn) fn();
 		} else if (notification === "LM_TRANSCRIPT") {
 			if (w && w.mirrorDeliverTranscript) w.mirrorDeliverTranscript(payload.text);
@@ -109,9 +115,10 @@ Module.register("MMM-LilyMirror", {
 		if (!w || typeof w.getLedState !== "function") return;
 		let s;
 		try { s = w.getLedState(); } catch { return; }
-		const key = `${s.r},${s.g},${s.b},${s.brightness}`;
+		const fill = s.fill === undefined ? null : s.fill; // countdown: share of the strip lit
+		const key = `${s.r},${s.g},${s.b},${s.brightness},${fill},${s.from}`;
 		if (key === this.lastLed) return;
 		this.lastLed = key;
-		this.sendSocketNotification("LM_LED", { color: [s.r, s.g, s.b], brightness: s.brightness });
+		this.sendSocketNotification("LM_LED", { color: [s.r, s.g, s.b], brightness: s.brightness, fill, from: s.from || "both" });
 	}
 });

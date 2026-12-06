@@ -47,11 +47,13 @@ const config = {
 			config: {
 				hardware: {
 					enabled: true,
-					python: "python3",
+					python: "/home/pi/Interactive-Lab-Hub/FinalProject/MagicMirror/modules/MMM-LilyMirror/hardware/.venv/bin/python",
 					buttonA: 17, // GPIO17 (pin 11) to GND
 					buttonB: 27, // GPIO27 (pin 13) to GND
-					ledBackend: "auto",
-					ledCount: 75,
+					ledBackend: "neopixel", // Pi 5 PIO driver (Adafruit-Blinka-Raspberry-Pi5-Neopixel)
+					ledPin: "D2", // LED DIN on GPIO2 (physical pin 3)
+					ledCount: 300, // full 5 m reel, 60 LEDs/m
+					ledMaxBrightness: 0.175, // half of 0.35 (the most the 5 V 5 A supply allows for 300 LEDs)
 					voice: true, // say the last word of each affirmation to move on
 					voicePython: "/home/pi/Interactive-Lab-Hub/Lab 3/.venv/bin/python",
 					voiceModel: "tiny.en",

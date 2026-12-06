@@ -35,14 +35,16 @@ def status(msg):
 
 
 # ── buttons ─────────────────────────────────────────────────────────
-def setup_buttons(pin_a, pin_b):
+def setup_buttons(pin_a, pin_b, pin_c=None):
     try:
         from gpiozero import Button
     except Exception as e:  # noqa: BLE001
         status(f"buttons disabled (gpiozero unavailable: {e})")
         return []
     buttons = []
-    for name, pin in (("A", pin_a), ("B", pin_b)):
+    for name, pin in (("A", pin_a), ("B", pin_b), ("C", pin_c)):
+        if pin is None:
+            continue
         try:
             b = Button(pin, pull_up=True, bounce_time=0.05)
             b.when_pressed = lambda n=name: emit({"type": "button", "button": n})
@@ -102,16 +104,30 @@ class Strip:
                 self.write = None
 
 
+def lit(i, n, fill, side):
+    """Is LED i on? fill None = whole strip; otherwise that share of it,
+    climbing from both ends of the arch ("both") or from the start."""
+    if fill is None:
+        return True
+    if side == "both":
+        half = fill * n / 2
+        return i < half or i >= n - half
+    return i < fill * n
+
+
 def led_loop(strip, state, max_b):
     """Ease the strip toward the target colour/brightness, with a soft shimmer
-    travelling around the arch like the on-screen outline."""
+    travelling around the arch like the on-screen outline. During a countdown
+    only part of the strip is lit, and each newly lit LED fades in."""
     cur_col = [0.0, 0.0, 0.0]
     cur_b = 0.0
+    on = [1.0] * strip.count  # per-LED fade 0..1
     t0 = time.time()
     last = None
     while True:
         with state["lock"]:
             tgt_col, tgt_b = state["color"], state["brightness"]
+            fill, side = state["fill"], state["from"]
         k = 0.3  # the sketch already eases its colour; this just smooths the 50 ms steps
         cur_col = [c + (tc - c) * k for c, tc in zip(cur_col, tgt_col)]
         cur_b += (tgt_b - cur_b) * k
@@ -119,8 +135,9 @@ def led_loop(strip, state, max_b):
         level = (cur_b ** 2.2) * max_b  # gamma: perceived brightness steps feel even
         cols = []
         for i in range(strip.count):
+            on[i] += ((1.0 if lit(i, strip.count, fill, side) else 0.0) - on[i]) * 0.35
             shimmer = 0.85 + 0.15 * math.sin(i * 0.3 - t * 2.2)
-            s = level * shimmer
+            s = level * shimmer * on[i]
             cols.append(tuple(int(max(0, min(255, c * s))) for c in cur_col))
         if cols != last:
             strip.show(cols)
@@ -133,6 +150,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--button-a", type=int, default=17)
     ap.add_argument("--button-b", type=int, default=27)
+    ap.add_argument("--button-c", type=int, default=None, help="optional third button (Stretch)")
     ap.add_argument("--led-backend", default="auto")
     ap.add_argument("--led-pin", default="D18")
     ap.add_argument("--led-spi", default="/dev/spidev0.0")
@@ -141,7 +159,7 @@ def main():
     ap.add_argument("--test-leds", action="store_true", help="cycle pink → gold → periwinkle → off and exit")
     args = ap.parse_args()
 
-    state = {"lock": threading.Lock(), "color": [0, 0, 0], "brightness": 0.0}
+    state = {"lock": threading.Lock(), "color": [0, 0, 0], "brightness": 0.0, "fill": None, "from": "both"}
 
     strip = Strip(args.led_backend, args.led_pin, args.led_spi, args.led_count) if args.led_backend != "none" else None
     if strip:
@@ -154,7 +172,7 @@ def main():
             time.sleep(3)
         return
 
-    buttons = setup_buttons(args.button_a, args.button_b)  # noqa: F841 (keep references alive)
+    buttons = setup_buttons(args.button_a, args.button_b, args.button_c)  # noqa: F841 (keep references alive)
 
     for line in sys.stdin:
         try:
@@ -165,6 +183,9 @@ def main():
             if msg.get("cmd") == "led":
                 state["color"] = list(msg.get("color", [0, 0, 0]))
                 state["brightness"] = float(msg.get("brightness", 0))
+                fill = msg.get("fill")
+                state["fill"] = None if fill is None else max(0.0, min(1.0, float(fill)))
+                state["from"] = msg.get("from", "both")
 
 
 if __name__ == "__main__":

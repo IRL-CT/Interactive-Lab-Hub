@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Camera gestures for MMM-LilyMirror: thumbs up = button A, thumbs down = button B.
+"""Camera gestures for MMM-LilyMirror:
+thumbs up = button A, thumbs down = button B, open palm = button C, fist = button D.
 
 Uses MediaPipe hand landmarks, the same as Lab 5's hand_pose.py. Runs in the
 Lab 5 venv, which already has mediapipe and opencv:
@@ -108,11 +109,17 @@ FINGERS = ((5, 6, 8), (9, 10, 12), (13, 14, 16), (17, 18, 20))  # MCP, PIP, tip
 
 
 def classify(lm):
-    """'up', 'down' or None from 21 hand landmarks (x, y in 0..1, y grows downward)."""
+    """'up', 'down', 'palm', 'fist' or None from 21 hand landmarks (x, y in 0..1, y grows downward)."""
     d = lambda a, b: math.hypot(lm[a][0] - lm[b][0], lm[a][1] - lm[b][1])  # noqa: E731
     size = d(WRIST, 9)  # wrist to middle-finger knuckle
     if size < 1e-3:
         return None
+
+    # open palm: all four fingers straight and pointing up, thumb out to the side
+    straight = all(d(tip, WRIST) > d(pip, WRIST) * 1.15 and lm[tip][1] < lm[pip][1] < lm[mcp][1]
+                   for mcp, pip, tip in FINGERS)
+    if straight and lm[12][1] < lm[WRIST][1] - size and d(4, 5) > 0.35 * size:
+        return "palm"
 
     # the other four fingers must be curled into a fist
     for mcp, pip, tip in FINGERS:
@@ -132,6 +139,21 @@ def classify(lm):
     if vertical > 0.7 and lm[tip][1] > max(others) + margin:
         return "down"
     return None
+
+
+def classify_all(lm):
+    """classify(), plus a closed fist: all four fingers curled and the thumb
+    folded in against them (not sticking up or down)."""
+    g = classify(lm)
+    if g:
+        return g
+    d = lambda a, b: math.hypot(lm[a][0] - lm[b][0], lm[a][1] - lm[b][1])  # noqa: E731
+    size = d(WRIST, 9)
+    if size < 1e-3:
+        return None
+    curled = all(d(tip, WRIST) < d(pip, WRIST) for mcp, pip, tip in FINGERS)
+    thumb_in = min(d(4, 6), d(4, 10), d(4, 5)) < 0.55 * size
+    return "fist" if curled and thumb_in else None
 
 
 def main():
@@ -162,7 +184,7 @@ def main():
                 waiting_said = True
             time.sleep(5)
             continue
-        status(f"watching for thumbs up (A) / thumbs down (B) on {cam.name}")
+        status(f"watching for thumbs up (A) / thumbs down (B) / open palm (C) / fist (D) on {cam.name}")
         waiting_said = False
 
         current, since, last_fire, held = None, 0.0, 0.0, False
@@ -178,7 +200,7 @@ def main():
             res = hands.process(frame)
             g = None
             if res.multi_hand_landmarks:
-                g = classify([(p.x, p.y) for p in res.multi_hand_landmarks[0].landmark])
+                g = classify_all([(p.x, p.y) for p in res.multi_hand_landmarks[0].landmark])
 
             now = time.monotonic()
             if g != current:
@@ -186,7 +208,7 @@ def main():
                 if args.debug:
                     print(f"sees: {g}", file=sys.stderr, flush=True)
             elif g and not held and now - since >= args.hold and now - last_fire >= args.cooldown:
-                emit({"type": "button", "button": "A" if g == "up" else "B"})
+                emit({"type": "button", "button": {"up": "A", "down": "B", "palm": "C", "fist": "D"}[g]})
                 last_fire, held = now, True  # lower the hand before it counts again
 
             spare = min_dt - (time.monotonic() - t0)
