@@ -5,6 +5,7 @@ venv*
 __*
 .venv*
 .venv/
+/Final Project/arcade*.sqlite3*
 
 Lab 3/calendar-assistant/credentials.json
 Lab 3/calendar-assistant/token.json

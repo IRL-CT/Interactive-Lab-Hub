@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16171c">
+  <title>Basketball Arcade</title>
+  <link rel="stylesheet" href="/arcade.css">
+  <script src="/arcade.js" defer></script>
+</head>
+<body>
+  <main class="arcade">
+    <header class="masthead">
+      <span class="basketball" aria-hidden="true"></span>
+      <h1>Basketball Arcade</h1>
+      <span class="demo-label" id="demo-label" hidden>Demo mode</span>
+    </header>
+
+    <div class="layout">
+      <section class="game" aria-label="Current round">
+        <div class="display" id="display">
+          <div class="readout">
+            <span class="label">Baskets</span>
+            <output id="score" aria-label="Baskets" aria-live="off">00</output>
+          </div>
+          <div class="readout clock">
+            <span class="label" id="clock-label">Time left</span>
+            <span id="timer" role="timer" aria-labelledby="clock-label">–:––</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="round-status" id="round-status" role="status" aria-atomic="true" hidden>
+            <strong id="round-title"></strong>
+            <span id="round-detail"></span>
+          </div>
+          <form id="start-form">
+            <div class="name-field">
+              <label for="name">Nickname <span>(optional)</span></label>
+              <input id="name" name="name" maxlength="20" placeholder="Guest" autocomplete="off">
+            </div>
+            <button id="start" type="submit" disabled>Start round</button>
+          </form>
+          <button id="demo-basket" type="button" hidden>Simulate basket</button>
+          <p id="connection" class="connection" role="status">Connecting to the arcade…</p>
+        </div>
+        <span class="visually-hidden" id="score-announcement" role="status"></span>
+      </section>
+
+      <aside class="board" aria-labelledby="leaderboard-title">
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <p id="empty-board">No scores yet.</p>
+        <table id="leaders" hidden>
+          <thead>
+            <tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Baskets</th></tr>
+          </thead>
+          <tbody id="leader-rows"></tbody>
+        </table>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
