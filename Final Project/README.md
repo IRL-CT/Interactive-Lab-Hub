@@ -377,16 +377,16 @@ The project archive lacks cut-ready files, shop-specific laser settings, exact f
 
 ### Software Installation
 
-The verified score server used Python 3.11 on a Bookworm-based Pi. The game uses Python's HTTP and SQLite libraries. Hardware mode uses the APDS-9960 CircuitPython driver, its Blinka dependencies, and the SparkFun Pi Servo pHAT driver. Enable I²C on Raspberry Pi OS before running hardware mode. [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html#i2c) · [Adafruit Python setup](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all)
+The score server uses Python 3.11 on a 64-bit Bookworm-based Pi. Install the arcade hardware drivers, OpenCV, and MQTT client from [requirements.txt](requirements.txt). Enable I²C on Raspberry Pi OS before running hardware mode. [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html#i2c) · [Adafruit Python setup](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all)
 
 ```bash
 cd 'Final Project'
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install adafruit-circuitpython-apds9960 'sparkfun_pi_servo_hat>=2.0,<3'
+python -m pip install -r requirements.txt
 ```
 
-For the standalone motor test, use the disconnected or calibrated setup in §8.1. For a USB camera prototype, install OpenCV and NumPy and select the device with `--device`. On Raspberry Pi OS the CSI prototype uses the system Picamera2 package. Follow its installation instructions and use `camera_score.py --source pi` from an environment with access to the system packages. For MQTT experiments only, install `paho-mqtt` and supply a broker via `--mqtt-host`. [Pi Servo pHAT](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Picamera2 installation](https://github.com/raspberrypi/picamera2) · [Eclipse Paho](https://eclipse.dev/paho/index.php?page=clients/python/index.php)
+For the standalone motor test, use the disconnected or calibrated setup in §8.1. For the USB camera prototype, run `python camera_score_new.py` and select the device with `--device`. To publish events over MQTT, supply a broker with `--mqtt-host`. [Pi Servo pHAT](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Eclipse Paho](https://eclipse.dev/paho/index.php?page=clients/python/index.php)
 
 ### Running the Game
 

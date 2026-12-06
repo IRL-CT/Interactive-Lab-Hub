@@ -1,6 +1,12 @@
-numpy>=1.24,<2
-opencv-python>=4.9,<5
-sparkfun_pi_servo_hat>=2.0,<3
-sparkfun-qwiic-proximity
-adafruit-blinka
-adafruit-circuitpython-apds9960
+# Raspberry Pi OS (64-bit), Python 3.11
+
+# Arcade hardware: APDS-9960 sensor and SparkFun Pi Servo pHAT
+adafruit-blinka==10.4.0
+adafruit-circuitpython-apds9960==3.1.19
+gpiod==2.6.0; sys_platform == "linux"
+sparkfun-pi-servo-hat==2.0.0
+
+# USB camera prototype and MQTT publishing
+numpy==1.24.2
+opencv-python==4.11.0.86
+paho-mqtt==2.2.0
