@@ -56,7 +56,7 @@ h1 { font-size: clamp(1.55rem, 4vw, 2.8rem); letter-spacing: -.055em; line-heigh
 .layout {
   display: grid;
   align-items: start;
-  grid-template-columns: minmax(0, 2.15fr) minmax(255px, 1fr);
+  grid-template-columns: minmax(0, 2.15fr) minmax(290px, 1fr);
   gap: 20px;
 }
 
@@ -86,10 +86,9 @@ h1 { font-size: clamp(1.55rem, 4vw, 2.8rem); letter-spacing: -.055em; line-heigh
 
 .controls, .board { background: var(--surface); }
 .controls { padding: clamp(16px, 3vw, 26px); display: grid; gap: 20px; }
-#start-form { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; }
+#start-form { display: grid; gap: 14px; }
 .name-field { display: grid; gap: 8px; }
 label { font-size: .9rem; font-weight: 700; }
-label span { font-weight: 400; color: var(--muted); }
 
 input, button {
   min-height: 48px;
@@ -118,7 +117,7 @@ th { font-size: .875rem; font-weight: 650; color: var(--muted); }
 th, td { padding: 11px 7px; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
-td:nth-child(2) { overflow-wrap: anywhere; }
+td:nth-child(2), td:nth-child(3) { overflow-wrap: anywhere; }
 td:last-child { font-weight: 800; }
 tr.current { color: var(--accent); }
 tbody tr:last-child td { border-bottom: 0; padding-bottom: 0; }
@@ -142,7 +141,6 @@ tbody tr:last-child td { border-bottom: 0; padding-bottom: 0; }
 }
 
 @media (max-width: 440px) {
-  #start-form { grid-template-columns: minmax(0, 1fr); }
   .masthead { gap: 10px; }
   .layout { gap: 14px; }
 }

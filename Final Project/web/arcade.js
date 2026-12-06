@@ -4,6 +4,7 @@ const timer = document.querySelector('#timer');
 const clockLabel = document.querySelector('#clock-label');
 const form = document.querySelector('#start-form');
 const nameInput = document.querySelector('#name');
+const netidInput = document.querySelector('#netid');
 const startButton = document.querySelector('#start');
 const demoLabel = document.querySelector('#demo-label');
 const demoButton = document.querySelector('#demo-basket');
@@ -46,7 +47,7 @@ function playBuzzer(frequency, duration) {
 }
 
 function updateControls() {
-  startButton.disabled = demoButton.disabled = pending || !online || !!state?.sensor_error;
+  startButton.disabled = demoButton.disabled = pending || !online || !!state?.sensor_error || !!state?.motor_error;
 }
 
 function showMessage(message = '') {
@@ -66,6 +67,7 @@ function renderBoard(entries, currentId) {
     row.classList.toggle('current', entry.id === currentId);
     row.insertCell().textContent = `#${entry.rank}`;
     row.insertCell().textContent = entry.name;
+    row.insertCell().textContent = entry.netid;
     row.insertCell().textContent = String(entry.score);
   }
 }
@@ -82,7 +84,7 @@ function render(next) {
   setText(score, String(next.score).padStart(2, '0'));
   setText(timer, countdown ? String(seconds) : formatTime(seconds));
   setText(clockLabel, countdown ? 'Starts in' : 'Time left');
-  form.hidden = active || next.sensor_error;
+  form.hidden = active || next.sensor_error || next.motor_error;
   demoLabel.hidden = !next.demo;
   demoButton.hidden = !next.demo || !playing;
   statusPanel.hidden = !active && !finished;
@@ -119,8 +121,14 @@ async function fetchState(path, options) {
   return data;
 }
 
-function showSensorStatus(next) {
-  showMessage(next.sensor_error ? 'Sensor disconnected. Restart the arcade to reconnect it.' : '');
+function showHardwareStatus(next) {
+  if (next.sensor_error) {
+    showMessage('Sensor disconnected. Restart the arcade to reconnect it.');
+  } else if (next.motor_error) {
+    showMessage('Hoop motor unavailable. Check its connection, then restart the arcade.');
+  } else {
+    showMessage();
+  }
 }
 
 async function poll() {
@@ -131,7 +139,7 @@ async function poll() {
       if (version === requestVersion) {
         online = true;
         render(next);
-        showSensorStatus(next);
+        showHardwareStatus(next);
       }
     }
   } catch {
@@ -158,7 +166,7 @@ async function action(path, data) {
       body: JSON.stringify(data),
     });
     render(next);
-    showSensorStatus(next);
+    showHardwareStatus(next);
     return true;
   } catch (error) {
     showMessage(error.message);
@@ -175,7 +183,9 @@ form.addEventListener('submit', async (event) => {
     audio ??= new AudioContext();
     audio.resume().catch(() => {});
   }
-  if (await action('/api/start', { name: nameInput.value })) nameInput.value = '';
+  if (await action('/api/start', { name: nameInput.value, netid: netidInput.value })) {
+    form.reset();
+  }
 });
 
 demoButton.addEventListener('click', () => action('/api/demo/basket', {}));

@@ -23,12 +23,12 @@ Our goal is to create an engaging physical game that is easy to understand but c
 
 ### Game Rules and Feedback
 
-1. Enter an optional nickname or play as Guest, then select **Start round** in the browser.
-2. A three-second countdown gives the player time to get ready. The default round lasts 90 seconds.
+1. Enter your nickname and NetID, then select **Start round**. Both fields are required.
+2. Get ready during the five-second countdown. The hoop starts moving when the 45-second shooting window begins.
 3. Shoot miniature basketballs at the hoop. Each accepted sensor event during the round adds one point and briefly highlights the score. The timer changes color in the last ten seconds. If browser audio is enabled, tones mark the start and end of play.
-4. At time zero, the browser shows the final score and rank, even when the result falls outside the top five. Equal scores share a rank.
+4. At time zero, the hoop returns to its center position and the browser shows the final score and rank, even when the result falls outside the top five. Equal scores share a rank.
 
-The app runs one round at a time. The operator can change the duration at launch. Hoop movement and speed are controlled separately from the browser.
+The app runs one round at a time. Players can share a display name. Each NetID has one leaderboard entry, and its latest completed round replaces the previous score, even if the new score is lower. The operator can change the round length at launch.
 
 ## 3. Initial Concept and Planning
 
@@ -100,16 +100,17 @@ Another important design consideration was the size of the gear driving the rack
 
 ## 5. System Architecture
 
-The Raspberry Pi runs the scoring detector and game state in one Python process. Servo control runs through a separate bench script.
+The Raspberry Pi runs scoring, game state, and servo control in one Python process. The motor loop runs on its own thread during the round.
 
 ```mermaid
 flowchart TD
-    A[Browser start button and nickname] --> B[Arcade server on Raspberry Pi]
+    A[Browser start button, name, and NetID] --> B[Arcade server on Raspberry Pi]
     C[APDS-9960 proximity readings] --> D[Edge counter]
     D --> B
     B --> E[Live timer, score, and result in browser]
     B --> F[(SQLite completed scores)]
-    G[Separate servo bench script] --> H[Servo controller]
+    B --> G[Motor sweep for the round]
+    G --> H[Servo controller]
     H --> I[Servo and rack-and-pinion assembly]
 ```
 
@@ -123,7 +124,7 @@ The APDS-9960 reports reflected-infrared proximity over I²C. The detector calib
 
 ### Game Control Subsystem
 
-The browser submits the nickname and start command to `/api/start` and polls `/api/state` for the countdown, live score, and results. The server accepts points only during the active round. It writes completed scores to SQLite and computes ranks from those scores. Refreshing the browser leaves the active server-side round running. [Arcade server](arcade.py) · [Browser interface](web/index.html) · [Browser logic](web/arcade.js)
+The browser submits the name, NetID, and start command to `/api/start` and polls `/api/state` for the countdown, live score, and results. The server accepts points only during the active round. It writes one completed score per NetID to SQLite and computes ranks from those scores. The first launch with an older leaderboard preserves its scores in the `scores_before_netid` table. The active leaderboard starts fresh because older results have no NetID. Refreshing the browser leaves the active server-side round running. [Arcade server](arcade_web.py) · [Browser interface](web/index.html) · [Browser logic](web/arcade.js)
 
 ## 6. Materials and Components
 
@@ -180,7 +181,7 @@ The assembly combines a printed hoop with a laser-cut backboard design. The hoop
 
 ### 8.1 Servo Motor Control
 
-The bench script uses `ServoKit(channels=16, address=0x40)` on channel `0`. It commands a 0°–180° sweep in 2° steps, pauses 20 ms between commands, and reverses. Ctrl+C releases PWM. These are bench-test settings. The pulse-width limits and travel of the loaded assembly remain unconfirmed. [Servo bench script](test_servo.py) · [ServoKit API](https://docs.circuitpython.org/projects/servokit/en/latest/api.html)
+The motor script uses the SparkFun Pi Servo pHAT at I²C address `0x40`, on channel `0`. It keeps the existing 0°–90° sweep in 1° steps with a 10 ms pause between commands. The web server starts the sweep after the five-second countdown. At time zero, it commands the sweep midpoint of 45° and gives the servo 0.5 seconds to settle before putting the pHAT to sleep. Adjust `SERVO_CENTER` in the motor script if the installed hoop needs a different park angle inside its travel range. The same loop can run separately with `python arcade_motor.py` and stops on Ctrl+C. The loaded travel should be checked on the assembled hoop. [Motor script](arcade_motor.py) · [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide)
 
 To calibrate a build, first check the servo with the rack disengaged. Start from center and move in small increments within the servo's rated pulse range. With the carriage loaded, determine how far it can travel while retaining gear engagement and clearing the stops. Set the commanded endpoints inside that range before running a sweep on the assembled mechanism.
 
@@ -212,11 +213,11 @@ In the later version, press `c` to select a region that covers the hoop's travel
 
 The Pi reads the APDS-9960 throughout the session and counts accepted edges only during active play. Startup calibration samples the empty hoop for 2.5 seconds by default. The detector requests a reading every 5 ms at 4× gain, sets trigger and release thresholds above the measured baseline, and uses a 35 ms clear period and 500 ms cooldown. Test the sensor below the rim with clean baskets, rim bounces, and near misses at several hoop positions before relying on it to rank physical play. [Shared detector settings](proxsensor.py)
 
-The scoreboard shows the live count and time left, then the final score, rank, and top five. It saves completed rounds across restarts. Demo mode uses a simulated basket button and a separate database. [Arcade server](arcade.py)
+The scoreboard shows the live count and time left, then the final score, rank, and top five. It saves completed rounds across restarts. Demo mode uses a simulated basket button and a separate database. [Arcade server](arcade_web.py)
 
 ### 8.5 Wiring and Power
 
-The wiring below covers the APDS-9960 and the separate servo bench path. Verify the labels and the controller revision before supplying power.
+The wiring below covers the APDS-9960 and the servo controller. Verify the labels and the controller revision before supplying power.
 
 ```mermaid
 flowchart LR
@@ -235,7 +236,7 @@ flowchart LR
 
 The software polls the sensor, so its interrupt pin can remain disconnected. Connect servo signal, power, and ground on channel `0`. Match the supply to the motor's voltage and current requirements and follow the controller's documented common-ground wiring. The actual installed supply and rating are unconfirmed. For the optional camera prototypes, connect a USB webcam or use a compatible Pi CSI camera. [Adafruit wiring guide](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all) · [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Picamera2](https://github.com/raspberrypi/picamera2)
 
-Wire with power disconnected. Keep the hoop area clear when starting the scoring process so it can calibrate. Apply servo power after checking the linkage, travel limits, and wiring. For shutdown, stop the servo test with Ctrl+C, turn off servo power, then stop the scoreboard and shut down the Pi before disconnecting hardware.
+Wire with power disconnected. Keep the hoop area clear when starting the scoring process so it can calibrate. Apply servo power after checking the linkage, travel limits, and wiring. For shutdown, stop the web server or standalone motor script with Ctrl+C, then turn off servo power and shut down the Pi before disconnecting hardware.
 
 ## 9. Design Process and Iterations
 
@@ -285,7 +286,7 @@ The core physical interaction is a shot at a moving hoop that produces one point
 
 | Test | Conditions and success criterion | Recorded result |
 | --- | --- | --- |
-| Empty-hoop calibration | One physical APDS-9960 startup with the hoop clear. Calibration must produce a release threshold below the trigger threshold. | Median baseline 72, 5th–95th percentile readings 71–73, trigger ≥90, release ≤79. The server started with the default 90-second round. |
+| Empty-hoop calibration | One physical APDS-9960 startup with the hoop clear. Calibration must produce a release threshold below the trigger threshold. | Median baseline 72, 5th–95th percentile readings 71–73, trigger ≥90, release ≤79. The server started successfully during that calibration check. |
 | Duplicate detection | Simulated proximity sequences with sustained high readings and a clear interval between two passes. Expect one event per pass. | The two simulated passes produced two points. Physical duplicate rate is unconfirmed. |
 | Scoring window and leaderboard | Send events before play, during play, and after the deadline. Verify persistence, shared rank for ties, and rank outside the top five. | Server checks passed, including saving a completed round with the browser closed. |
 | Browser flow | Complete one Firefox demo round with one simulated basket. Check the score, final rank, and leaderboard. | Passed. The narrow layout was also checked at 360 px. |
@@ -313,7 +314,7 @@ We intend to investigate:
 ### 12.2 Proposed Testing Methodology
 
 1. Invite people outside the project team and use anonymous IDs in the write-up.
-2. Give a brief introduction and let each person start a 90-second round. Observe whether they need help with the browser controls.
+2. Give a brief introduction and let each person start a 45-second round. Observe whether they need help with the browser controls.
 3. For a stationary versus moving comparison, use the same balls, round length, and starting distance. Vary which condition participants try first.
 4. Log attempts, observed baskets, detections, and moments of hesitation. Ask the postgame questions below.
 5. Repeat the relevant trial after a design change to assess whether it helped.
@@ -344,7 +345,7 @@ Participant feedback is unavailable. The documented changes come from mechanical
 
 ## 13. Final Design
 
-The documented prototype consists of a miniature hoop and backboard on a guided rack-and-pinion mechanism, a Raspberry Pi, an APDS-9960 scoring input, and a browser scoreboard. The browser implementation handles one timed round at a time and saves scores locally. The original plan centered on camera-based scoring. The implemented game uses proximity events, and the camera code remains available for comparison. The servo bench script and web game run separately.
+The documented prototype consists of a miniature hoop and backboard on a guided rack-and-pinion mechanism, a Raspberry Pi, an APDS-9960 scoring input, and a browser scoreboard. The browser implementation handles one timed round at a time and saves scores locally. The original plan centered on camera-based scoring. The implemented game uses proximity events, and the camera code remains available for comparison. The server starts the hoop sweep when the countdown ends and parks it in the center when the round ends.
 
 ### Final Project Photographs
 
@@ -358,7 +359,7 @@ The documented prototype consists of a miniature hoop and backboard on a guided 
 
 - A single reflective sensor detects nearby objects, so a rim bounce, near miss, or hand can cause a false event. A clean shot can also pass outside the sensing area.
 - The mechanism's repeatability with the hoop and backboard attached remains unmeasured. Servo limits depend on the assembled carriage.
-- The web game runs one session at a time. Motor operation is independent of the browser round.
+- The web game runs one session at a time. Loaded hoop travel and scoring accuracy still need to be tested together.
 - The scoreboard and sensor startup are verified. Accuracy on physical shots and full moving-hoop integration are still unverified.
 
 ## 14. Replication Guide and Project Files
@@ -376,16 +377,16 @@ The project archive lacks cut-ready files, shop-specific laser settings, exact f
 
 ### Software Installation
 
-The verified score server used Python 3.11 on a Bookworm-based Pi. The game uses Python's HTTP and SQLite libraries. Hardware mode adds the APDS-9960 CircuitPython driver and its Blinka dependencies. Enable I²C on Raspberry Pi OS before running hardware mode. [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html#i2c) · [Adafruit Python setup](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all)
+The verified score server used Python 3.11 on a Bookworm-based Pi. The game uses Python's HTTP and SQLite libraries. Hardware mode uses the APDS-9960 CircuitPython driver, its Blinka dependencies, and the SparkFun Pi Servo pHAT driver. Enable I²C on Raspberry Pi OS before running hardware mode. [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html#i2c) · [Adafruit Python setup](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all)
 
 ```bash
 cd 'Final Project'
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install adafruit-circuitpython-apds9960
+python -m pip install adafruit-circuitpython-apds9960 'sparkfun_pi_servo_hat>=2.0,<3'
 ```
 
-For the separate servo bench test, install `adafruit-circuitpython-servokit` and use the disconnected or calibrated setup in §8.1. For a USB camera prototype, install OpenCV and NumPy and select the device with `--device`. On Raspberry Pi OS the CSI prototype uses the system Picamera2 package. Follow its installation instructions and use `camera_score.py --source pi` from an environment with access to the system packages. For MQTT experiments only, install `paho-mqtt` and supply a broker via `--mqtt-host`. [ServoKit](https://docs.circuitpython.org/projects/servokit/en/latest/api.html) · [Picamera2 installation](https://github.com/raspberrypi/picamera2) · [Eclipse Paho](https://eclipse.dev/paho/index.php?page=clients/python/index.php)
+For the standalone motor test, use the disconnected or calibrated setup in §8.1. For a USB camera prototype, install OpenCV and NumPy and select the device with `--device`. On Raspberry Pi OS the CSI prototype uses the system Picamera2 package. Follow its installation instructions and use `camera_score.py --source pi` from an environment with access to the system packages. For MQTT experiments only, install `paho-mqtt` and supply a broker via `--mqtt-host`. [Pi Servo pHAT](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Picamera2 installation](https://github.com/raspberrypi/picamera2) · [Eclipse Paho](https://eclipse.dev/paho/index.php?page=clients/python/index.php)
 
 ### Running the Game
 
@@ -393,19 +394,19 @@ From `Final Project` on the Pi, keep the hoop clear and start the server in the 
 
 ```bash
 source .venv/bin/activate
-python arcade.py
+python arcade_web.py
 ```
 
-Open [http://localhost:8000](http://localhost:8000) on the Pi. For a phone or laptop on the same network, start with `python arcade.py --host 0.0.0.0`, then open `http://<pi-ip>:8000` on that device. Run one APDS-9960 reader at a time. If the sensor disconnects or moves, restart the server to recalibrate. Run `python arcade.py --help` for options such as `--gain` and `--trigger-delta`.
+Open [http://localhost:8000](http://localhost:8000) on the Pi. For a phone or laptop on the same network, start with `python arcade_web.py --host 0.0.0.0`, then open `http://<pi-ip>:8000` on that device. Run one APDS-9960 reader and one motor controller at a time. If the sensor disconnects or moves, restart the server to recalibrate. Run `python arcade_web.py --help` for options such as `--gain` and `--trigger-delta`.
 
-For a hardware-free preview, run `python3 arcade.py --demo` and use **Simulate basket** during a round. Add `--duration 10` for a shorter trial. Hardware and demo scores are saved separately in `arcade.sqlite3` and `arcade-demo.sqlite3`. To start a fresh leaderboard, stop the server and rename the corresponding SQLite file to retain a backup. The app creates a fresh database on restart. Use `--db` to separate scores from rounds of different lengths.
+For a hardware-free preview, run `python3 arcade_web.py --demo` and use **Simulate basket** during a round. Add `--duration 10` for a shorter trial. Demo mode uses the browser button and leaves the motor idle. Hardware and demo scores are saved separately in `arcade.sqlite3` and `arcade-demo.sqlite3`. To start a fresh leaderboard, stop the server and rename the corresponding SQLite file to retain a backup. The app creates a fresh database on restart. Use `--db` to separate scores from rounds of different lengths.
 
 ### Final File Links
 
 | Resource | Repository location or status |
 | --- | --- |
-| Game server and browser assets | [arcade.py](arcade.py) · [index.html](web/index.html) · [arcade.css](web/arcade.css) · [arcade.js](web/arcade.js) |
-| Proximity detection and bench tools | [proxsensor.py](proxsensor.py) · [test_apds.py](test_apds.py) · [test_servo.py](test_servo.py) |
+| Game server and browser assets | [arcade_web.py](arcade_web.py) · [index.html](web/index.html) · [arcade.css](web/arcade.css) · [arcade.js](web/arcade.js) |
+| Proximity and servo control | [proxsensor.py](proxsensor.py) · [arcade_motor.py](arcade_motor.py) |
 | Camera prototypes | [camera_score.py](camera_score.py) · [camera_score_diagonal.py](camera_score_diagonal.py) · [camera_score_new.py](camera_score_new.py) |
 | Concept sketch and CAD studies | [Sliding-rod sketch](imgs/InitialDesignSlidingRod.png) · [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png) |
 | Editable Fusion models, print meshes, and cut-ready files | Absent from the current archive |
@@ -429,7 +430,7 @@ We would mock up the guide with the full hoop and backboard load earlier, then u
 
 Potential extensions include adjustable hoop speeds, multiple difficulty levels, improved scoring robustness, and additional visual or audio feedback. These are possible future features, not claims about the current system.
 
-The highest priorities from the technical checks are measuring loaded travel, validating shot accuracy at several hoop positions, and running a complete physical round with outside participants. Those results can guide decisions about hoop speed controls, difficulty levels, and timing motor movement to the round.
+The highest priorities from the technical checks are measuring loaded travel, validating shot accuracy at several hoop positions, and running a complete physical round with outside participants. Those results can guide decisions about hoop speed controls, difficulty levels, and measuring how consistently the hoop moves during a round.
 
 ## 16. Team Contributions
 
@@ -439,7 +440,7 @@ Alex Yen and David Zhang are listed as the project team. The repository records 
 
 - [Developing and Designing Interactive Devices](https://github.com/FAR-Lab/Developing-and-Designing-Interactive-Devices) and the [final project brief](../FinalProject.md).
 - [SparkFun proximity sensor breakout](https://www.sparkfun.com/products/15177) and [Pi Servo pHAT hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide).
-- [Adafruit APDS-9960 breakout guide](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all) and [ServoKit API](https://docs.circuitpython.org/projects/servokit/en/latest/api.html).
+- [Adafruit APDS-9960 breakout guide](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all).
 - [OpenCV HSV thresholding tutorial](https://docs.opencv.org/4.x/da/d97/tutorial_threshold_inRange.html), [Picamera2](https://github.com/raspberrypi/picamera2), and [Eclipse Paho MQTT for Python](https://eclipse.dev/paho/index.php?page=clients/python/index.php).
 - [Autodesk Fusion sketch export documentation](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FHow-to-Save-Sketch-as-DXF-in-Fusion-360.html) and [Fusion mesh export documentation](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FHow-to-export-an-STL-file-from-Fusion-360.html).
 
