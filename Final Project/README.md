@@ -69,9 +69,28 @@ The browser game implements the proximity path and has a hardware-free demo mode
 
 ## 4. Initial Sketches and Concept Exploration
 
-The archived sliding-rod sketch pairs a toothed rail with a separate rod and a ring-guided sliding bar. Subsequent carriage models vary the support blocks and attachment points. A later comparison shows a toothed rail with a shaped guide channel alongside the earlier round-rod design. These ideas address how to guide the backboard while keeping the rack aligned with the pinion. [Sliding-rod sketch](imgs/InitialDesignSlidingRod.png) · [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png)
+Our initial rail and carriage design consisted of a toothed rail connected to a circular sliding bar through supporting rods and rings, as shown in Figure 1. The idea was to use a rack-and-pinion mechanism to move the basketball hoop horizontally while keeping the backboard supported.
 
-The mechanical prototype retained the rack-and-pinion drive. Forward tilt under the backboard's load made support and guidance part of the design problem. Scoring exploration compared camera placements beside or above the hoop with proximity sensing close to the rim. The archive contains the sliding-rod sketch and CAD studies. Any additional original brainstorming notes, enclosure sketches, or sensor-placement sketches would need to come from the team, as the rubric requires original conceptual work. [Course rubric](../FinalProject.md)
+<p align="center">
+  <img src="imgs/InitialDesignSlidingRod.png" width="45%">
+  <img src="imgs/ProgressiveDesignsCarriage.png" width="45%">
+  <br>
+  <em>Figure 1: Initial sliding rod and toothed rail design.</em>
+</p>
+
+We explored several iterations in Tinkercad (Figure 1 - Right). Our first design included a relatively large platform and multiple supporting components. However, we realized that the structure was unnecessarily heavy, and we were concerned that the servo motor would struggle to move it reliably. To reduce weight, we gradually simplified the design by removing the platform, reducing the number of supporting components, and eventually eliminating the connecting rods.
+
+During physical testing, we encountered another problem: the circular sliding bar allowed the carriage to rotate around its axis. Because the backboard and hoop extended forward, their weight caused the structure to tilt downward under gravity. To solve this, we replaced the circular guide with a rectangular, hourglass-shaped sliding bar, which prevents the carriage from freely rotating while still allowing horizontal movement.
+
+We also realized that the toothed rail and sliding carriage did not need to be separate pieces. We therefore combined them into a single 3D-printed structure, reducing the number of components, simplifying assembly, and eliminating the need for additional connecting rods. Figure 3 compares our original round-rod mechanism with the final integrated rack-and-carriage design.
+
+<p align="center">
+  <img src="imgs/PreviousVSCurrentDesign.png" alt="Comparison Sliding Rod Designs" width="500">
+  <br>
+  <em>Figure 1: Comparison of initial vs. last sliding rod and toothed rail designs.</em>
+</p>
+
+Another important design consideration was the size of the gear driving the rack. Since our MG995 servo motor has a limited rotation range of approximately 180°, a small gear would produce insufficient horizontal movement, making the game less challenging and engaging. We therefore selected a gear with an 80 mm outer diameter, 38 teeth, and a 76 mm pitch diameter, providing approximately 12 cm of theoretical rack travel over 180° of rotation. This allowed us to achieve the desired movement range within our court's limited dimensions, while balancing gear size and mechanical feasibility.
 
 ## 5. System Architecture
 
