@@ -82,12 +82,18 @@ We explored several iterations in Tinkercad (Figure 1 - Right). Our first design
 
 During physical testing, we encountered another problem: the circular sliding bar allowed the carriage to rotate around its axis. Because the backboard and hoop extended forward, their weight caused the structure to tilt downward under gravity. To solve this, we replaced the circular guide with a rectangular, hourglass-shaped sliding bar, which prevents the carriage from freely rotating while still allowing horizontal movement.
 
+<p align="center">
+  <img src="imgs/FinalCarriageDesign.jpeg" alt="Final Carriage Design" width="500">
+  <br>
+  <em>Figure 2: Final carriage design.</em>
+</p>
+
 We also realized that the toothed rail and sliding carriage did not need to be separate pieces. We therefore combined them into a single 3D-printed structure, reducing the number of components, simplifying assembly, and eliminating the need for additional connecting rods. Figure 3 compares our original round-rod mechanism with the final integrated rack-and-carriage design.
 
 <p align="center">
   <img src="imgs/PreviousVSCurrentDesign.png" alt="Comparison Sliding Rod Designs" width="500">
   <br>
-  <em>Figure 1: Comparison of initial vs. last sliding rod and toothed rail designs.</em>
+  <em>Figure 3: Comparison of initial vs. last sliding rod and toothed rail designs.</em>
 </p>
 
 Another important design consideration was the size of the gear driving the rack. Since our MG995 servo motor has a limited rotation range of approximately 180°, a small gear would produce insufficient horizontal movement, making the game less challenging and engaging. We therefore selected a gear with an 80 mm outer diameter, 38 teeth, and a 76 mm pitch diameter, providing approximately 12 cm of theoretical rack travel over 180° of rotation. This allowed us to achieve the desired movement range within our court's limited dimensions, while balancing gear size and mechanical feasibility.
