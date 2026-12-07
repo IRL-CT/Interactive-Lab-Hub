@@ -1,3 +1,26 @@
+# Challenge 2: progressively sharper movement
+
+The three maze segments use movement multipliers of **1.0×**, **1.4×**, and **1.8×**
+after reaching zero, one, and two checkpoints. A small identical stick displacement
+therefore moves farther on later segments, making overshooting the path easier. The
+map caption shows the current path, difficulty and multiplier and reminds players to
+use short, gentle pushes on later paths.
+
+The scaling is applied only to the maze's movement step. Camera mapping, voice-puzzle
+menus, joystick calibration/dead zone, axis direction and normalized diagonal movement
+are unchanged. Neutral still stops immediately. Collisions still return to the latest
+checkpoint and require neutral before moving again; the current segment's multiplier
+is retained. Restart restores the first segment at 1.0×. Segment selection uses reached
+checkpoints, independently of the two color/brightness scan rounds.
+
+Update Pi A's managed `Fall2026` checkout, restart `escape-game.service` between games,
+then refresh both browser pages. Pi B's sensor process needs no change for this release.
+Validation: all 59 Python live tests, Node regressions, and browser layout checks. New
+behavioral tests compare identical small pushes across all segments, verify normalized
+diagonal motion and zero neutral drift, show the same near-wall input succeeds at 1.0×
+and collides at 1.8×, and verify checkpoint transitions, collision recovery and reset.
+Physical joystick difficulty still needs a local playthrough.
+
 # Challenge 1: three cooperative faces
 
 The camera challenge now contains three consecutive portraits:

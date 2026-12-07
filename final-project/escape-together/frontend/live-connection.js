@@ -133,7 +133,10 @@ function render(state){
  $('challenge-kicker').textContent=`02 / ${next==='color'?'FIND THE COLORS':next==='reveal'?'PATH UNLOCKED':'MOVE TOGETHER'} · SCAN ROUND ${nav.gateIndex+1} OF ${nav.colorRoundCount||2}`;
  $('challenge-title').textContent=next==='color'?(ownDone?'Your color is locked.':`Find something ${String(nav.targets[who]).toUpperCase()}.`):next==='reveal'?'A new path is open!':'Guide the piece together.';
  $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold the matching color in front of your sensor until it locks.'):next==='reveal'?'Release both joysticks. Get ready to move together.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
- $('map-caption').textContent=next==='color'?'Your route · scan both colors to reveal the next path':`Checkpoint ${nav.lastReachedCheckpoint} / 2 · Stay on the paper path`;
+ const segment=Number.isInteger(nav.segmentIndex)?nav.segmentIndex:nav.lastReachedCheckpoint;
+ const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1,1.4,1.8][segment]||1;
+ const difficulty=nav.difficulty||['Easy','Medium','Hard'][segment]||'Easy';
+ $('map-caption').textContent=next==='color'?'Your route · scan both colors to reveal the next path':`Path ${segment+1} / 3 · ${difficulty} · ${multiplier.toFixed(1)}× movement · ${segment?'Use short, gentle pushes':'Stay on the paper path'}`;
  $('steering-guide').hidden=next==='color';$('steering-own').textContent=who==='A'?'← YOU →':'↑ YOU ↓';$('steering-partner').textContent=who==='A'?'↑ PARTNER ↓':'← PARTNER →';$('nav-phase-message').textContent=pub.notice;
  for(const p of ['A','B']){$('scan-progress-'+p).value=nav.gateCompleted[p]?1:nav.scanProgress?.[p]||0;$('color-card-'+p).classList.toggle('is-locked',nav.gateCompleted[p]);$('color-status-'+p).textContent=nav.gateCompleted[p]?(nav.manualConfirmed?.[p]?'✓ Manually confirmed':'✓ Color locked'):p===who?'Hold your color in front of the sensor':'Partner is searching…';}
  if(nav.targets.B==='bright'||nav.targets.B==='dark'){

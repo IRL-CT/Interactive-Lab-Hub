@@ -40,14 +40,16 @@ async function bounds(page,label) {
    for(const [width,height] of viewports){
     await page.setViewportSize({width,height});
     let cameraBounds=null;
-    for(const phase of mode==='camera'?['CALIBRATE','MATCHING','ROUND2','ROUND2_COMPLETE','ROUND3','COMPLETE']:mode==='map'?['SETUP','COLOR_TASK','REVEAL','NAVIGATE','COMPLETE']:['speaker','decoder','swap','complete']){
+    for(const phase of mode==='camera'?['CALIBRATE','MATCHING','ROUND2','ROUND2_COMPLETE','ROUND3','COMPLETE']:mode==='map'?['SETUP','COLOR_TASK','REVEAL','NAVIGATE','NAVIGATE_2','NAVIGATE_3','COMPLETE']:['speaker','decoder','swap','complete']){
      const s=snapshot(player);s.stateVersion=++version;
      if(mode==='camera'){
       const round=phase.startsWith('ROUND2')?1:phase==='ROUND3'||phase==='COMPLETE'?2:0;
       const modes=['eyes-mouth','brows-width','tilt-smile'],hands=['eye openness','eyebrow height','head tilt'],mouths=['mouth opening','mouth width','smile curve'];
       s.cameraState={done:phase==='COMPLETE',roundDone:phase==='ROUND2_COMPLETE'||phase==='COMPLETE',roundIndex:round,roundCount:3,roundName:['The sleepy face','The surprised face','The cheeky face'][round],handControl:hands[round],mouthControl:mouths[round],steps:phase==='CALIBRATE'?[]:['closed','open'],ready:phase!=='CALIBRATE',partnerReady:true,tracking:true,status:'Camera tracking live',preview:null,face:{mode:modes[round],roundIndex:round,roundCount:3,handControl:hands[round],mouthControl:mouths[round],eye:.55,mouth:.45,targetEye:[.55,.8,.25][round],targetMouth:[.45,.7,.8][round],eyeValid:true,mouthValid:true,holdMs:phase==='COMPLETE'?1200:0,holdTargetMs:1200}};
      } else if(mode==='map'){
-      s.phase=phase;s.publicState.navigation.phase=phase;s.publicState.started=phase!=='SETUP';
+      const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
+      s.phase=phase.startsWith('NAVIGATE')?'NAVIGATE':phase;s.publicState.navigation.phase=s.phase;s.publicState.started=phase!=='SETUP';
+      Object.assign(s.publicState.navigation,{segmentIndex:segment,segmentCount:3,movementMultiplier:[1,1.4,1.8][segment],difficulty:['Easy','Medium','Hard'][segment],lastReachedCheckpoint:segment});
      } else {
       s.level=phase==='complete'?'COMPLETE':3;s.phase=phase==='complete'?'COMPLETE':'DESCRIBE_AND_DECODE';
       s.publicState={puzzle:{roundId:phase==='swap'?1:0,roundToken:'r'+version,openedLocks:phase==='complete'?2:phase==='swap'?1:0,lockOpened:phase==='swap',audioId:null,recordingState:'IDLE',feedback:phase==='swap'?'Lock opened! Continue to swap roles.':''}};
@@ -55,6 +57,11 @@ async function bounds(page,label) {
      }
      await emit(page,s);const label=`${mode} ${player} ${phase} ${width}x${height}`;
      const scale=await bounds(page,label);checks++;
+     if(mode==='map'&&phase.startsWith('NAVIGATE')) {
+      const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
+      assert.match(await page.locator('#map-caption').textContent(),new RegExp(['1.0','1.4','1.8'][segment]+'× movement'));
+      if(width===1366&&player==='A'&&segment===2)await page.screenshot({path:'/tmp/escape-hard-maze.png'});
+     }
      if(mode==='map'&&phase==='COMPLETE') {
       const styles=await page.locator('#live-next-puzzle').evaluate(e=>({display:getComputedStyle(e).display,decoration:getComputedStyle(e).textDecorationLine,gap:getComputedStyle(e.parentElement).gap}));
       assert(['flex','inline-flex'].includes(styles.display));assert.equal(styles.decoration,'none');assert(['10px','14px'].includes(styles.gap));

@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parent
 COLORS = ("red", "yellow", "blue", "empty")
 TARGETS = ({"A": "red", "B": "bright"}, {"A": "yellow", "B": "dark"})
 UNLOCKS = ((0,), (1, 2))
+NAVIGATION_BASE_SPEED = 110
+NAVIGATION_MULTIPLIERS = (1.0, 1.4, 1.8)
+NAVIGATION_DIFFICULTY = ('Easy', 'Medium', 'Hard')
 
 
 def number(value, low, high):
@@ -323,6 +326,10 @@ class Game:
         return (((not self.started and not any(self.views.values())) or self.phase == "COMPLETE")
                 and not any(self.capturing.values()) and not any(self.recalibrating.values()))
 
+    def movement_multiplier(self):
+        # Checkpoint count identifies the route segment, independently of color rounds.
+        return NAVIGATION_MULTIPLIERS[min(self.checkpoint, len(NAVIGATION_MULTIPLIERS)-1)]
+
     def tick(self, dt, now):
         dt = max(0, min(0.05, dt))
         if self.pause_reason(now):
@@ -365,7 +372,8 @@ class Game:
                 self.notice = "Release both joysticks to continue."
             return
         magnitude = max(1, math.hypot(x, y))
-        candidate = (self.position["x"] + x/magnitude*110*dt, self.position["y"] + y/magnitude*110*dt)
+        speed = NAVIGATION_BASE_SPEED * self.movement_multiplier()
+        candidate = (self.position["x"] + x/magnitude*speed*dt, self.position["y"] + y/magnitude*speed*dt)
         if x or y:
             if self.inside(candidate, self.cleared):
                 self.position = dict(zip(("x", "y"), candidate))
@@ -422,6 +430,9 @@ class Game:
                 "publicState": {"navigation": {"phase": self.phase, "gateIndex": self.gate,
                     "targets": TARGETS[self.gate], "gateCompleted": dict(self.done),
                     "colorRoundCount": len(TARGETS), "manualConfirmed": dict(self.manual_confirmed),
+                    "segmentIndex":self.checkpoint, "segmentCount":len(NAVIGATION_MULTIPLIERS),
+                    "movementMultiplier":self.movement_multiplier(),
+                    "difficulty":NAVIGATION_DIFFICULTY[min(self.checkpoint, len(NAVIGATION_DIFFICULTY)-1)],
                     "scanProgress": {p: min(1, self.holds[p] / 0.3) for p in "AB"},
                     "clearedSegments": list(self.cleared), "lastReachedCheckpoint": self.checkpoint,
                     "position": dict(self.position)}, "hardware": diagnostics,
