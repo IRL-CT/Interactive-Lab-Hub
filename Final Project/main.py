@@ -246,7 +246,7 @@ def main():
                 else:
                     bpm = track.get("bpm")
                     big = f"{bpm * deck.tempo:.1f} BPM" if bpm else f"{deck.tempo:.0%}"
-                    oled.show(big, f"{tags}VOL {vol:.0%}  {deck.tempo - 1:+.0%}")
+                    oled.big(big)   # just the BPM, filling the screen
                 oled_was, last_oled = what, now
                 print(f"{'PLAY' if deck.playing else 'STOP'}  {mode:5s}  tempo {deck.tempo:.2f}  "
                       f"platter {deck.platter:+.2f}  vol {vol:4.0%}  "

@@ -1,12 +1,11 @@
 """Raspberry Jam PiTFT screen (Adafruit Mini PiTFT 1.14", 240x135, landscape).
 
     +------------------------------------------+
-    | > 01 funky                    98.0 BPM   |  current track, play/stop, live BPM
-    |   ||| |||||| ||  ^  ||| ||||| || |||     |  scrolling waveform, playhead in the middle
+    | Memories - David Guetta ft. Kid Cudi     |  current track
+    |   ||| |||||| ||  |  ||| ||||| || |||     |
+    |   ||| |||||| ||  |  ||| ||||| || |||     |  scrolling waveform, playhead in the middle
     |   ||| |||||| ||  |  ||| ||||| || |||     |  (6 seconds of audio; moves backwards when scratching)
-    | [=======|-------------------------]      |  whole-track overview
-    | 1:02 / 3:45                              |
-    | NEXT  02 house           124 BPM  F maj  |  next track's BPM and key
+    | NEXT  This Is What You Came For - ...    |  next track
     +------------------------------------------+
 
 Runs in its own thread at a modest frame rate so drawing never slows the controls.
@@ -39,8 +38,7 @@ DIM = (130, 130, 150)
 PLAY_GREEN = (40, 220, 90)
 STOP_RED = (230, 50, 50)
 
-WAVE_TOP, WAVE_BOTTOM = 22, 82
-OVERVIEW_TOP, OVERVIEW_BOTTOM = 87, 99
+WAVE_TOP, WAVE_BOTTOM = 28, 106
 
 
 def piscreen_running():
@@ -96,7 +94,6 @@ class Screen:
         self._current = {"name": "", "bpm": None}
         self._next = None
         self._wave = None        # (peaks, samples per bin) for the scrolling waveform
-        self._overview = None    # (peaks, samples per bin) for the whole-track bar
         self._mode = ""
         self._running = False
         self._thread = None
@@ -105,13 +102,12 @@ class Screen:
     def set_track(self, current, next_track, track, samplerate):
         """Call after loading a track. next_track is a playlist entry or None."""
         wave = peaks(track, samplerate, bins_per_sec=WAVE_PX_PER_SEC)
-        overview = peaks(track, samplerate, n_bins=W)
         with self._lock:
             self._current, self._next = current, next_track
-            self._wave, self._overview = wave, overview
+            self._wave = wave
 
     def set_mode(self, mode):
-        self._mode = mode
+        self._mode = mode  # not drawn any more; kept so main.py doesn't need changing
 
     def start(self):
         self._running = True
@@ -139,22 +135,13 @@ class Screen:
     def _draw(self):
         deck = self.deck
         with self._lock:
-            cur, nxt, wave, overview = self._current, self._next, self._wave, self._overview
+            cur, nxt, wave = self._current, self._next, self._wave
 
         img = Image.new("RGB", (W, H), BG)
         d = ImageDraw.Draw(img)
 
-        # Top row: play/stop, track name, live BPM
-        if deck.playing:
-            d.polygon([(4, 4), (4, 16), (14, 10)], fill=PLAY_GREEN)
-        else:
-            d.rectangle((4, 5, 13, 14), fill=STOP_RED)
-        bpm = cur.get("bpm")
-        bpm_text = f"{bpm * deck.tempo:.1f} BPM" if bpm else f"{deck.tempo:.0%}"
-        bpm_w = d.textlength(bpm_text, font=self._f_small_bold)
-        d.text((W - bpm_w - 3, 3), bpm_text, font=self._f_small_bold, fill=PLAYHEAD)
-        d.text((19, 1), self._fit(d, cur.get("name", ""), self._f_title, W - bpm_w - 26),
-               font=self._f_title, fill=TEXT)
+        # Current track
+        d.text((4, 3), self._fit(d, cur.get("name", ""), self._f_title, W - 8), font=self._f_title, fill=TEXT)
 
         # Scrolling waveform, playhead fixed in the middle
         if wave is not None and deck.samplerate:
@@ -169,36 +156,11 @@ class Screen:
                     d.line((x, mid_y - h, x, mid_y + h), fill=WAVE_PAST if x < W // 2 else WAVE_AHEAD)
             d.line((W // 2, WAVE_TOP - 2, W // 2, WAVE_BOTTOM + 2), fill=PLAYHEAD, width=2)
 
-        # Whole-track overview with progress
-        if overview is not None and deck.track is not None:
-            p, size = overview
-            mid_y = (OVERVIEW_TOP + OVERVIEW_BOTTOM) // 2
-            half_h = (OVERVIEW_BOTTOM - OVERVIEW_TOP) // 2
-            played_x = int(deck.pos / max(1, len(deck.track)) * W)
-            for x in range(min(W, len(p))):
-                h = max(1, int(p[x] * half_h))
-                d.line((x, mid_y - h, x, mid_y + h), fill=WAVE_PAST if x < played_x else DIM)
-            d.line((played_x, OVERVIEW_TOP - 1, played_x, OVERVIEW_BOTTOM + 1), fill=PLAYHEAD)
-
-        # Time and mode
-        d.text((3, 101), f"{fmt_time(deck.seconds())} / {fmt_time(deck.length())}",
-               font=self._f_small, fill=DIM)
-        if self._mode:
-            mw = d.textlength(self._mode, font=self._f_small)
-            d.text((W - mw - 3, 101), self._mode, font=self._f_small, fill=DIM)
-
-        # Next track: name, BPM, key
-        d.line((0, 116, W, 116), fill=(50, 50, 70))
-        d.text((3, 119), "NEXT", font=self._f_small_bold, fill=PLAYHEAD)
-        if nxt:
-            info = "  ".join(s for s in (f"{nxt['bpm']} BPM" if nxt.get("bpm") else "",
-                                         str(nxt.get("key", ""))) if s)
-            info_w = d.textlength(info, font=self._f_small_bold)
-            d.text((W - info_w - 3, 119), info, font=self._f_small_bold, fill=TEXT)
-            d.text((40, 119), self._fit(d, nxt["name"], self._f_small, W - info_w - 48),
-                   font=self._f_small, fill=TEXT)
-        else:
-            d.text((40, 119), "—", font=self._f_small, fill=DIM)
+        # Next track
+        d.text((4, 115), "NEXT", font=self._f_small_bold, fill=PLAYHEAD)
+        next_name = nxt["name"] if nxt else "—"
+        d.text((44, 115), self._fit(d, next_name, self._f_small, W - 48), font=self._f_small,
+               fill=TEXT if nxt else DIM)
         return img
 
     @staticmethod

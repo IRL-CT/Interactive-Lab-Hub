@@ -52,7 +52,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | Disc pads (MPR121) | 4 pairs of copper pads, each a button: **stop** (hold to freeze the record, let go to continue), **scratch** (each touch = one back-and-forth scratch stroke; tap or rub fast), **beat roll** (hold to stutter a tiny slice of the beat), **rewind** (touch once: quick backwards spin). Which electrode does what is set in `PAD_FUNCTIONS` in [`pads.py`](pads.py) |
 | Encoder turn (**JOG** mode) | Acts like a hand on the record: fast turns scratch, counterclockwise plays backwards, pausing holds the record still |
 
-**OLED:** normally shows the BPM. While an effect is active it fills the screen with one word: **ROLL**, **SCRATCH**, **REWIND**, **HOLD** (disc pads), **SKIP**, **HORN** (FX buttons), or **VOL xx%** for a second after turning the volume knob. It goes back to the BPM when you let go. The words are set in `LABELS` in [`pads.py`](pads.py) and in [`main.py`](main.py). The PiTFT's bottom-right corner shows the encoder mode and volume.
+**OLED:** normally shows just the BPM, filling the screen. While an effect is active it fills the screen with one word: **ROLL**, **SCRATCH**, **REWIND**, **HOLD** (disc pads), **SKIP**, **HORN** (FX buttons), or **VOL xx%** for a second after turning the volume knob. It goes back to the BPM when you let go. The words are set in `LABELS` in [`pads.py`](pads.py) and in [`main.py`](main.py). The PiTFT shows only the current song, a scrolling waveform, and the next song.
 
 ### Where your part plugs in
 - **Copper ring (Gaurav):** plug the MPR121 into the end of the Qwiic chain (address `0x5A`). `hw_test.py` already prints which pads are touched. Your code should turn finger movement into one number and set **`deck.platter`**:
@@ -87,7 +87,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
 ## 1. Concept
 
 ### The Idea
-A cardboard DJ turntable that lets anyone "scratch" and manipulate music with their fingers. After pressing Play (Qwiic button), the user can drag their finger around a copper-tape ring on the vinyl disc. Clockwise or counterclockwise motion speeds up, slows down, or scratches the track, and resting a finger on the center of the platter stops it. Extra copper pads trigger actions like looping or sound effects, a NeoSlider fader adjusts tempo, and a rotary encoder controls volume. The Mini PiTFT shows the waveform as the song plays, plus info about the next track (key/BPM) so the user can plan transitions, and a small Qwiic OLED shows the current BPM.
+A cardboard DJ turntable that lets anyone "scratch" and manipulate music with their fingers. After pressing Play (Qwiic button), the user can drag their finger around a copper-tape ring on the vinyl disc. Clockwise or counterclockwise motion speeds up, slows down, or scratches the track, and resting a finger on the center of the platter stops it. Extra copper pads trigger actions like looping or sound effects, a NeoSlider fader adjusts tempo, and a rotary encoder controls volume. The Mini PiTFT shows the current song, its waveform as it plays, and the next song coming up, and a small Qwiic OLED shows the current BPM.
 
 ### Inspiration
 _TODO: Who is this for, and why does it matter?_
@@ -98,7 +98,7 @@ _TODO: Who is this for, and why does it matter?_
 3. **Stop the record:** Resting a finger on the center of the platter stops playback, like holding a real record.
 4. **Effects:** Tapping extra copper pads triggers a loop or plays a sound effect.
 5. **Adjust:** Sliding the NeoSlider fader changes tempo (the OLED updates the BPM, and the fader's LEDs show faster/slower), and turning the rotary encoder changes volume.
-6. **Plan the next track:** The PiTFT shows the next song's key and BPM so the user can time a transition.
+6. **Plan the next track:** The PiTFT shows which song is coming up next.
 7. **End:** The red **Stop** button stops the music.
 
 ### Fall-back Plans
@@ -168,7 +168,7 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 | :--- | :--- |
 | [`main.py`](main.py) | Runs the deck: connects the buttons, encoder, NeoSlider, OLED, and PiTFT to the audio engine |
 | [`pads.py`](pads.py) | Disc touch pads (MPR121): stop, scratch, beat roll, and rewind |
-| [`display.py`](display.py) | PiTFT screen: current track, scrolling waveform, and the next track's BPM/key |
+| [`display.py`](display.py) | PiTFT screen: current song, scrolling waveform, and the next song |
 | [`audio_engine.py`](audio_engine.py) | Virtual record deck: variable-speed, reverse (scratch), and stop playback, plus a built-in demo beat |
 | [`hardware.py`](hardware.py) | I2C addresses and wrappers for each Qwiic part |
 | [`hw_test.py`](hw_test.py) | Checks every part on the I2C bus and shows live readings |
