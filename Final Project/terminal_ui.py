@@ -36,7 +36,7 @@ RPM = 100 / 3              # a real record: 33 1/3 turns per minute
 CELL_ASPECT = 2.1          # a terminal character is about 2.1x taller than it is wide
 DISC_MAX = 29              # biggest disc, in lines (it shrinks to fit shorter windows)
 DISC_MIN = 9
-DISC_GAP = 2               # extra blank lines between the song line and the top of the disc
+DISC_GAP = 1               # extra blank lines between the song line and the top of the disc
 TOP_LINES = 6              # header + track line + blank lines; the same space is kept below the disc
 
 TITLE = "RASPBERRY JAM"
