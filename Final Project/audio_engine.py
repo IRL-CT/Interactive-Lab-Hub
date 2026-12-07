@@ -81,9 +81,13 @@ class Deck:
         self._vol = 0.0         # fade the new track in over the first block (no click)
         self.track = data
 
-    def load_sound(self, path):
-        """Load a short sound effect, converted to the speaker's sample rate."""
+    def load_sound(self, path, trim_below=0.02):
+        """Load a short sound effect, converted to the speaker's sample rate.
+        Silence at the start is skipped so the sound plays the instant you press."""
         data, sr = sf.read(path, dtype="float32", always_2d=True)
+        loud = np.flatnonzero(np.abs(data).max(axis=1) > trim_below)
+        if len(loud):
+            data = data[loud[0]:]
         return self.prepare_sound(data, sr)
 
     def prepare_sound(self, data, samplerate):

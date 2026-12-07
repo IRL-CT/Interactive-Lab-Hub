@@ -48,7 +48,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | Encoder turn (**VOL** mode) | Volume. **Point the knob straight up (the 0 mark) before starting `main.py`**: that position is 0% (silent), and one full turn clockwise is 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup |
 | Encoder press | Switch between **VOL** and **JOG** |
 | FX button 1 (`0x6F`, end of the chain) | **Next track:** skips to the next song in `tracks/` (alphabetical order, back to the first after the last); keeps playing if it was playing |
-| FX button 2 (`0x6C`, next to the touch sensor) | **Air horn** over the music (put a `sfx/fx2.wav` to use a different sound) |
+| FX button 2 (`0x6C`, next to the touch sensor) | **Air horn** over the music (plays [`effects/Airhorn.mp3`](effects/); swap that file to change the sound) |
 | Disc pads (MPR121) | 4 pairs of copper pads, each a button: **stop** (hold to freeze the record, let go to continue), **scratch** (hold: the record rocks back and forth until you let go), **beat roll** (hold to stutter a tiny slice of the beat), **rewind** (hold: the record spins backwards fast; let go and it plays on from there). Which electrode does what is set in `PAD_FUNCTIONS` in [`pads.py`](pads.py) |
 | Encoder turn (**JOG** mode) | Acts like a hand on the record: fast turns scratch, counterclockwise plays backwards, pausing holds the record still |
 

@@ -14,7 +14,7 @@ Controls (until the copper ring is built):
                   JOG mode: acts like your hand on the record (scratch)
   encoder press   switch between VOL and JOG
   FX button 1     next track (loops through everything in tracks/; keeps playing if it was)
-  FX button 2     air horn (or sfx/fx2.wav if it exists)
+  FX button 2     air horn (effects/Airhorn.mp3)
   disc touch pads stop (hold), scratch, beat roll, rewind -- see pads.py
 
 PiTFT shows the current track, a scrolling waveform, and the next track's BPM/key.
@@ -38,7 +38,7 @@ from audio_engine import Deck, demo_track, air_horn
 
 HERE = Path(__file__).parent
 TRACKS_DIR = HERE / "tracks"
-SFX_DIR = HERE / "sfx"
+AIRHORN_FILE = HERE / "effects" / "Airhorn.mp3"
 AUDIO_EXTS = {".wav", ".flac", ".mp3", ".ogg"}
 
 TEMPO_RANGE = 0.25            # slider ends = -25% / +25% speed
@@ -122,8 +122,11 @@ def main():
     playlist = load_playlist()
     index = 0
 
-    fx2_file = SFX_DIR / "fx2.wav"
-    fx2_sound = deck.load_sound(fx2_file) if fx2_file.exists() else deck.prepare_sound(air_horn(deck.out_rate), deck.out_rate)
+    if AIRHORN_FILE.exists():
+        fx2_sound = deck.load_sound(AIRHORN_FILE)
+    else:  # fall back to the synthesized horn so the button still does something
+        print(f"Note: {AIRHORN_FILE.name} not found; using the built-in air horn.")
+        fx2_sound = deck.prepare_sound(air_horn(deck.out_rate), deck.out_rate)
 
 
     pads = None
