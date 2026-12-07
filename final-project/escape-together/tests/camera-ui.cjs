@@ -22,7 +22,7 @@ function snapshot(role='A',tracking=false,steps=[],done=false){ws.onmessage({dat
 snapshot();assert.equal(nodes.get('camera-closed').disabled,true);assert.equal(nodes.get('camera-next').hidden,true);
 snapshot('A',true);assert.equal(nodes.get('camera-closed').disabled,false);assert.equal(nodes.get('camera-open').disabled,true);nodes.get('camera-closed').click();assert.deepEqual(sent.pop(),{type:'face_capture',step:'closed'});
 snapshot('A',true,['closed']);assert.equal(nodes.get('camera-open').disabled,false);nodes.get('camera-open').click();assert.deepEqual(sent.pop(),{type:'face_capture',step:'open'});
-snapshot('A',true,['closed','open'],true);assert.equal(received.level,1);assert.equal(received.phase,'COMPLETE');assert.equal(nodes.get('camera-next').hidden,false);assert.equal(nodes.get('camera-next').href,'/?token=test&port=8766');
+snapshot('A',true,['closed','open'],true);assert.equal(received.level,1);assert.equal(received.phase,'COMPLETE');assert.equal(nodes.get('camera-next').hidden,false);assert.equal(nodes.get('camera-next').href,'/?token=test&port=8766&choose=1');
 snapshot('B',true,['closed','open']);assert.match(nodes.get('camera-role').textContent,/Close your lips/);assert.match(received.privateState.objective,/mouth/);
 ws.onclose({code:1006});assert.equal(nodes.get('camera-closed').disabled,true);assert.equal(nodes.get('camera-next').hidden,true);
 console.log('Camera UI PASS: real-mode routing, role instructions, tracking-dependent capture, server-confirmed completion, next challenge, disconnect');

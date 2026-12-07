@@ -55,7 +55,7 @@ $('puzzle-enable-audio').onclick=async()=>{
   $('puzzle-audio-status').textContent='Sound enabled. Waiting for a recording.';
  }catch{if(generation===audioEpoch)$('puzzle-audio-status').textContent='When a recording arrives, press Play to allow sound.';}
 };
-function send(data){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));else $('puzzle-status').textContent='Disconnected. Waiting to reconnect.';}
+function send(data){if(window.EscapeSession)data={...data,sessionVersion:window.EscapeSession.version()};if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));else $('puzzle-status').textContent='Disconnected. Waiting to reconnect.';}
 function playback(clipId){
  if(!clipId)return;
  loadClip(clipId);
@@ -75,10 +75,10 @@ $('puzzle-restart').onclick=()=>{if(confirm('Restart both locks for both players
 function connect(){
  if(!token||!/^\d{1,5}$/.test(port)||Number(port)>65535){$('puzzle-status').textContent='Open /puzzle/A or /puzzle/B to join.';return;}
  const id=++epoch;socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.hostname}:${port}/?token=${encodeURIComponent(token)}&chapter=3`);
- socket.onopen=()=>send({type:'puzzle_enter'});
+ socket.onopen=()=>{if(window.EscapeSession?.enter(send))return;send({type:'puzzle_enter'});};
  socket.onmessage=event=>{
   if(id!==epoch)return;let state;try{state=JSON.parse(event.data);}catch{return;}
-  if(state.type==='notice'){$('puzzle-status').textContent=state.message;return;}
+  if(window.EscapeSession?.receive(state))return;if(state.type==='notice'){$('puzzle-status').textContent=state.message;return;}
   const previous=latest,old=previous?.publicState.puzzle,shared=state.publicState?.puzzle;if(!shared)return;
   latest=state;window.EscapeTogether.receiveSnapshot(state);
   pttPanel.hidden=state.privateState.role!=='speaker'||shared.lockOpened;
@@ -108,7 +108,7 @@ function connect(){
   if(state.level==='COMPLETE'){$('puzzle-status').textContent='Both locks opened. Escape complete!';audio.pause();}
  };
  socket.onerror=()=>{$('puzzle-status').textContent='Cannot connect to the game server.';};
- socket.onclose=event=>{if(id!==epoch)return;audio.pause();$('puzzle-status').textContent='Disconnected. Puzzle controls are paused.';latest=null;if(event.code!==1008)setTimeout(connect,1500);else $('puzzle-status').textContent='Return home and choose your player again.';};
+ socket.onclose=event=>{if(id!==epoch)return;window.EscapeSession?.disconnect();audio.pause();$('puzzle-status').textContent='Disconnected. Puzzle controls are paused.';latest=null;if(event.code!==1008)setTimeout(connect,1500);else $('puzzle-status').textContent='Return home and choose your player again.';};
 }
 connect();
 })();

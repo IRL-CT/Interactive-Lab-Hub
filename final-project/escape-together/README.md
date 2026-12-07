@@ -1,3 +1,31 @@
+# Shared challenge selection and in-game restart
+
+The home page offers all three challenges and both player roles. Every live game has
+**Choose challenge** and **Restart this challenge** buttons. Either player can switch;
+the server sends the selected challenge to both authenticated player screens. Switching
+to another challenge starts it fresh. Selecting the already-active challenge or refreshing
+a page keeps the current game. Restart resets the current challenge for both players:
+face matching starts over, the maze returns to its starting point, and the voice puzzle
+resets both locks and begins round one. Camera/controller calibration is retained.
+
+Selection/restart commands include the last observed session version. Stale commands
+and commands from an old challenge page are rejected. Switching or restarting stops
+Pi recording/playback and invalidates pending captures, puzzle tokens and old audio.
+Game progress is held in memory only; no new save/resume feature is implemented.
+Existing camera, joystick and sensor setup requirements still apply to each challenge.
+
+This release changes the game server. On Pi A (`sina-pi`), pull `Fall2026` in the managed
+checkout, then run `systemctl --user restart escape-game.service` and refresh both player
+pages. Restarting the service clears the currently running game, so apply between games.
+Pi B's sensor service does not need a restart for this change.
+
+Validation: all 52 Python live tests and existing Node regressions; two real browser
+sessions against the live WebSocket server with simulated controllers exercise selection,
+all three restarts, mid-game switching, synchronized roles and refresh without reset.
+The 144-case fixed-screen browser regression still passes. Run the additional browser
+flow with `ESCAPE_SELECTION_BROWSER=1 CHROMIUM_PATH=/path/to/chromium python -m unittest
+discover -s tests -p 'live_selection.py'` (Playwright required).
+
 # Fixed-screen game layout
 
 Live challenges now fit one viewport without page scrolling. Challenge 1 places USB

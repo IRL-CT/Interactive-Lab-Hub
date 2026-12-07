@@ -1,0 +1,126 @@
+"""Real WebSocket selection/restart tests, with simulated connected controllers."""
+import asyncio
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from urllib.parse import urlsplit
+from websockets.asyncio.client import connect
+from websockets.asyncio.server import serve
+from websockets.exceptions import ConnectionClosed
+from live_game import REFS
+from live_network import free_port
+
+
+class SelectionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_shared_selection_restart_and_stale_commands(self):
+        root = Path(__file__).resolve().parents[1]
+        stopped = []
+
+        async def sensor(ws):
+            async def read():
+                async for raw in ws:
+                    stopped.append(json.loads(raw))
+            task = asyncio.create_task(read())
+            try:
+                seq = 0
+                while True:
+                    seq += 1
+                    await ws.send(json.dumps({'type':'hardware_input', 'seq':seq, 'joystickValid':True,
+                        'joystick':{'x':500,'y':500,'pressed':False}, 'sensorValid':True,
+                        'colorRaw':{'r':80,'g':10,'b':10,'clear':100}, 'colorAgeMs':0}))
+                    await asyncio.sleep(.04)
+            except ConnectionClosed:
+                pass
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+
+        async def receive(ws, predicate):
+            async with asyncio.timeout(6):
+                while True:
+                    state = json.loads(await ws.recv())
+                    if predicate(state):
+                        return state
+
+        async def command(ws, data, ok=True):
+            await ws.send(json.dumps(data))
+            notice = await receive(ws, lambda s:s.get('type')=='notice' and not s.get('busy'))
+            self.assertEqual(notice['ok'], ok, notice)
+            return notice
+
+        async with serve(sensor, '127.0.0.1', 0) as sensors:
+            with tempfile.TemporaryDirectory() as directory:
+                state_dir = Path(directory)
+                (state_dir/'calibration.json').write_text(json.dumps({p:REFS for p in 'AB'}))
+                (state_dir/'camera-calibration.json').write_text(json.dumps({p:{'closed':.1,'open':1.1} for p in 'AB'}))
+                http_port, port = free_port(), free_port()
+                address = f'ws://127.0.0.1:{sensors.sockets[0].getsockname()[1]}'
+                proc = await asyncio.create_subprocess_exec(sys.executable, '-u', str(root/'game_server.py'),
+                    '--host','127.0.0.1','--http-port',str(http_port),'--ws-port',str(port),
+                    '--pi-a',address,'--pi-b',address, env={**os.environ,'ESCAPE_STATE_DIR':directory},
+                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+                try:
+                    links = {}
+                    async with asyncio.timeout(8):
+                        while len(links)<2:
+                            line = (await proc.stdout.readline()).decode()
+                            if line.startswith('Player '): links[line[7]] = line.split(': ',1)[1].strip()
+                    urls = {p:f'ws://127.0.0.1:{port}/?{urlsplit(url).query}' for p,url in links.items()}
+                    if os.environ.get('ESCAPE_SELECTION_BROWSER') == '1':
+                        test = await asyncio.create_subprocess_exec('node', str(root/'tests/selection-browser.cjs'), f'http://127.0.0.1:{http_port}', stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+                        output, _ = await asyncio.wait_for(test.communicate(), 90)
+                        self.assertEqual(test.returncode, 0, output.decode())
+                        print(output.decode().strip())
+                        return
+
+                    async with connect(urls['A']) as a, connect(urls['B']) as b:
+                        await receive(a,lambda s:s.get('publicState',{}).get('hardware',{}).get('A',{}).get('online'))
+                        await command(a,{'type':'select_challenge','challenge':2,'sessionVersion':0})
+                        for ws in (a,b): await receive(ws,lambda s:s.get('session',{}).get('version')==1)
+                        await command(a,{'type':'start','sessionVersion':1})
+                        await command(a,{'type':'restart_challenge','sessionVersion':1})
+                        restarted = await receive(b,lambda s:s.get('session',{}).get('version')==2)
+                        self.assertTrue(restarted['publicState']['started'])
+                        self.assertEqual(restarted['publicState']['navigation']['position'],{'x':65,'y':350})
+                        self.assertTrue(restarted['publicState']['hardware']['A']['ready'])
+                        await command(b,{'type':'restart_challenge','sessionVersion':1},False)
+                        await command(a,{'type':'select_challenge','challenge':True,'sessionVersion':2},False)
+                        # A can select voice mid-maze; both views receive the same target.
+                        await command(a,{'type':'select_challenge','challenge':3,'sessionVersion':2})
+                        for ws in (a,b):
+                            state=await receive(ws,lambda s:s.get('session',{}).get('version')==3)
+                            self.assertEqual(state['session']['challenge'],3)
+                        await command(b,{'type':'start','sessionVersion':3},False)
+                    async with connect(urls['A']+'&chapter=3') as a, connect(urls['B']+'&chapter=3') as b:
+                        await command(a,{'type':'puzzle_enter','sessionVersion':3})
+                        await command(b,{'type':'puzzle_enter','sessionVersion':3})
+                        snap=await receive(a,lambda s:s.get('level')==3 and not s['paused'])
+                        token=snap['publicState']['puzzle']['roundToken']
+                        await command(b,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':3,'action':{'type':'record'}})
+                        # Restart invalidates recording and the previous round token.
+                        await command(a,{'type':'restart_challenge','sessionVersion':3})
+                        snap=await receive(b,lambda s:s.get('session',{}).get('version')==4)
+                        self.assertNotEqual(snap['publicState']['puzzle']['roundToken'],token)
+                        self.assertEqual(snap['publicState']['puzzle']['recordingState'],'IDLE')
+                        await command(a,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':4,'action':{'type':'lock_edit','slot':0,'direction':'up'}},False)
+                        self.assertTrue(any(m.get('type')=='audio_stop' for m in stopped))
+                        # Camera is freely available even while voice is active.
+                        await command(b,{'type':'select_challenge','challenge':1,'sessionVersion':4})
+                        snap=await receive(a,lambda s:s.get('session',{}).get('version')==5)
+                        self.assertEqual(snap['session']['challenge'],1)
+                    async with connect(urls['A']+'&camera=1') as a, connect(urls['B']+'&camera=1') as b:
+                        await command(a,{'type':'face_enter','sessionVersion':5})
+                        await command(b,{'type':'face_enter','sessionVersion':5})
+                        await command(a,{'type':'restart_challenge','sessionVersion':5})
+                        snap=await receive(b,lambda s:s.get('session',{}).get('version')==6)
+                        self.assertTrue(snap['cameraState']['ready'])
+                        self.assertFalse(snap['cameraState']['done'])
+                        await command(a,{'type':'select_challenge','challenge':1,'sessionVersion':6})
+                        snap=await receive(a,lambda s:s.get('session',{}).get('version')==6)
+                        self.assertEqual(snap['session']['version'],6)  # Same selection never resets.
+                finally:
+                    proc.terminate()
+                    await proc.communicate()

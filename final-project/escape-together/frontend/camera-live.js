@@ -16,7 +16,7 @@ level.prepend(panel);
 let socket,epoch=0;
 const token=params.get('token'),port=params.get('port')||'8766';
 function feedback(text){$('camera-feedback').textContent=text;}
-function send(data){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));else feedback('Disconnected. Waiting to reconnect.');}
+function send(data){if(window.EscapeSession)data={...data,sessionVersion:window.EscapeSession.version()};if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));else feedback('Disconnected. Waiting to reconnect.');}
 $('camera-closed').onclick=()=>send({type:'face_capture',step:'closed'});
 $('camera-open').onclick=()=>send({type:'face_capture',step:'open'});
 $('camera-again').onclick=()=>send({type:'face_restart'});
@@ -36,17 +36,17 @@ $('camera-closed').disabled=!c.tracking||c.done;
 $('camera-open').disabled=!c.tracking||!c.steps.includes('closed')||c.done;
 $('camera-again').disabled=false;
 $('camera-next').hidden=!c.done;
-$('camera-next').href=`/?token=${encodeURIComponent(token)}&port=${encodeURIComponent(port)}`;
+$('camera-next').href=`/?token=${encodeURIComponent(token)}&port=${encodeURIComponent(port)}&choose=1`;
 if(c.preview){const url='data:image/jpeg;base64,'+c.preview;if($('camera-preview').getAttribute('src')!==url)$('camera-preview').src=url;$('camera-preview').hidden=false;}
 $('camera-match').textContent=c.done?'✓ Shared face matched! Both players can continue to Challenge 2.':!readyBoth?'Finish both players’ two camera captures first.':`Eyes ${Math.round(f.eye*100)}% / target ${Math.round(f.targetEye*100)}% · Mouth ${Math.round(f.mouth*100)}% / target ${Math.round(f.targetMouth*100)}%. Adjust together until the hold bar fills.`;
 }
 function connect(){
 if(!token||!/^\d{1,5}$/.test(port)||Number(port)>65535){feedback('Return to the home page and choose Player A or B.');return;}
 const id=++epoch;socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.hostname}:${port}/?token=${encodeURIComponent(token)}&camera=1`);
-socket.onopen=()=>{feedback('Connected to your Pi cameras.');send({type:'face_enter'});};
-socket.onmessage=event=>{if(id!==epoch)return;let data;try{data=JSON.parse(event.data);}catch{return;}if(data.type==='notice'){feedback(data.message);return;}render(data);};
+socket.onopen=()=>{if(window.EscapeSession?.enter(send))return;feedback('Connected to your Pi cameras.');send({type:'face_enter'});};
+socket.onmessage=event=>{if(id!==epoch)return;let data;try{data=JSON.parse(event.data);}catch{return;}if(window.EscapeSession?.receive(data))return;if(data.type==='notice'){feedback(data.message);return;}render(data);};
 socket.onerror=()=>feedback('Cannot reach the game server. Checking connection…');
-socket.onclose=event=>{if(id!==epoch)return;$('camera-status').textContent='Connection lost. Camera matching is paused.';for(const key of ['camera-closed','camera-open','camera-again'])$(key).disabled=true;$('camera-next').hidden=true;$('camera-preview').hidden=true;if(event.code===1008)feedback('Return home and choose your player again.');else setTimeout(connect,1500);};
+socket.onclose=event=>{if(id!==epoch)return;window.EscapeSession?.disconnect();$('camera-status').textContent='Connection lost. Camera matching is paused.';for(const key of ['camera-closed','camera-open','camera-again'])$(key).disabled=true;$('camera-next').hidden=true;$('camera-preview').hidden=true;if(event.code===1008)feedback('Return home and choose your player again.');else setTimeout(connect,1500);};
 }
 connect();
 })();

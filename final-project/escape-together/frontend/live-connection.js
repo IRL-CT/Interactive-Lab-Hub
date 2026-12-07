@@ -63,7 +63,7 @@ rebuildSteps();
 let stepRole='A';
 let socket,latest=null,busy=false,screen='',socketEpoch=0;
 function feedback(text,ok){for(const id of ['setup-message','live-message']){$(id).textContent=text;$(id).className=ok===false?'flow-feedback is-error':ok===true?'flow-feedback is-success':'flow-feedback';}}
-function send(data){if(socket?.readyState!==WebSocket.OPEN){feedback('Disconnected. Waiting to reconnect.',false);return;}if(data.type==='calibrate')busy=true;socket.send(JSON.stringify(data));}
+function send(data){if(window.EscapeSession)data={...data,sessionVersion:window.EscapeSession.version()};if(socket?.readyState!==WebSocket.OPEN){feedback('Disconnected. Waiting to reconnect.',false);return;}if(data.type==='calibrate')busy=true;socket.send(JSON.stringify(data));}
 function drawWizard(state){
  const own=latest?.publicState.hardware[latest.currentPlayer],step=steps.find(s=>s.id===state.step),saved=own?.steps||[];
  for(const entry of steps){const row=rows.get(entry.id),done=saved.includes(entry.id);row.textContent=(done?'✓ ':'○ ')+entry.label;row.className=done?'is-done':entry.id===state.step?'is-active':'';}
@@ -96,7 +96,7 @@ $('live-manual-color').onclick=()=>{
 };
 function render(state){
  latest=state;
- $('live-next-puzzle').href='/puzzle/'+state.currentPlayer;
+ $('live-next-puzzle').href='/puzzle/'+state.currentPlayer+'?choose=1';
  const pub=state.publicState,hardware=pub.hardware,who=state.currentPlayer,own=hardware[who],partner=hardware[who==='A'?'B':'A'],nav=pub.navigation;
  if(who==='B'&&stepRole!=='B'){
   wizard.stop();stepRole='B';steps.splice(3,steps.length-3,
@@ -153,10 +153,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)wizard.paus
 function connect(){
  const port=params.get('port')||'8766';if(!token){$('live-status').textContent='Open your private player link printed by the game server.';return;}if(!/^\d{1,5}$/.test(port)||Number(port)>65535){$('live-status').textContent='Invalid server port.';return;}
  const epoch=++socketEpoch;socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.hostname}:${port}/?token=${encodeURIComponent(token)}`);
- socket.onopen=()=>{$('live-status').textContent='Connected. Waiting for controller data…';};
- socket.onmessage=event=>{if(epoch!==socketEpoch)return;let state;try{state=JSON.parse(event.data);}catch{return;}if(state.type==='notice'){busy=state.busy===true;feedback(state.message,state.ok);wizard.notice(state);if(latest)render(latest);return;}if(window.EscapeTogether.receiveSnapshot(state))render(state);};
+ socket.onopen=()=>{if(window.EscapeSession?.enter(send))return;$('live-status').textContent='Connected. Waiting for controller data…';};
+ socket.onmessage=event=>{if(epoch!==socketEpoch)return;let state;try{state=JSON.parse(event.data);}catch{return;}if(window.EscapeSession?.receive(state))return;if(state.type==='notice'){busy=state.busy===true;feedback(state.message,state.ok);wizard.notice(state);if(latest)render(latest);return;}if(window.EscapeTogether.receiveSnapshot(state))render(state);};
  socket.onerror=()=>{$('live-status').textContent='Cannot connect. Check that the game server is running.';};
- socket.onclose=event=>{if(epoch!==socketEpoch)return;busy=false;wizard.pause('Connection lost. Reconnect, then continue calibration.');$('live-status').textContent='Disconnected. Waiting to reconnect.';$('connection').textContent='Server disconnected';$('connection').classList.add('disconnected');$('pause-info').hidden=false;$('pause-info').textContent='Paused: server disconnected.';for(const section of [panel,tools,complete,scanHelp])for(const b of section.querySelectorAll('button'))b.disabled=true;if(event.code===1008)feedback('This player link expired. Open the new link from the server terminal.',false);else setTimeout(connect,1500);};
+ socket.onclose=event=>{if(epoch!==socketEpoch)return;window.EscapeSession?.disconnect();busy=false;wizard.pause('Connection lost. Reconnect, then continue calibration.');$('live-status').textContent='Disconnected. Waiting to reconnect.';$('connection').textContent='Server disconnected';$('connection').classList.add('disconnected');$('pause-info').hidden=false;$('pause-info').textContent='Paused: server disconnected.';for(const section of [panel,tools,complete,scanHelp])for(const b of section.querySelectorAll('button'))b.disabled=true;if(event.code===1008)feedback('This player link expired. Open the new link from the server terminal.',false);else setTimeout(connect,1500);};
 }
 document.body.dataset.flow='setup';level.hidden=true;drawWizard(wizard.getState());connect();
 })();
