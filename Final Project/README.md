@@ -111,6 +111,16 @@ A run with three roommates and `--day-seconds 20`, from the Pi's log:
 - Alerts fired on schedule, once per item, first "expires within a day" and then "gone off".
 - The finger count is jumpy. While one item was being claimed, the reading went 4, 2, 3, 5, 1, 5, 4, 2, 3 within about 2 s before it settled.
 
+Frames from the demo video: the laptop board is on the left, the Pi's camera view on the right.
+
+| Item recognized | Claiming it with fingers | A sauce bottle recognized as "bottle" |
+|---|---|---|
+| ![banana recognized](imgs/test_banana_seen.jpg) | ![hand tracking while claiming the banana](imgs/test_banana_fingers.jpg) | ![sauce bottle recognized](imgs/test_bottle_seen.jpg) |
+
+- **0:04:** YOLO boxes the banana ("I see: banana..."). The board on the left has just shown "your banana expires within a day" and then "has probably gone off" for an earlier banana.
+- **0:06:** MediaPipe tracks both hands while the banana is being claimed. The hand still holding the banana counts as a hand too, which is part of why the finger count jumps.
+- **0:16:** a hot sauce bottle is recognized as the generic COCO class "bottle", so it gets the 7-day bottle shelf life. That's too short for a sauce; the storyboard has sauces with no expiry.
+
 ## Concept sketches
 
 ![Hand-drawn storyboard: adding new items, recognizing a roommate, alerting about old food](imgs/storyboard.jpg)
