@@ -74,7 +74,13 @@ A run with three roommates and `--day-seconds 20`, from the Pi's log:
 
 ## Concept sketches
 
-<!-- TODO (Aryan): photos of your own hand-drawn concept sketches/notes (rubric: no AI assistance) -->
+![Hand-drawn storyboard: adding new items, recognizing a roommate, alerting about old food](imgs/storyboard.jpg)
+
+Storyboard of the three interactions:
+
+- **Adding new items:** holding a banana up to the camera logs "Aryan: 1 banana, expires ~5 days". Holding up a ketchup bottle logs "Aryan: 1 ketchup bottle, no expiry".
+- **Recognizing a roommate:** the device asks you to "hold a number up to recognize you". Holding up one finger gets "Welcome, Aryan".
+- **Alerting about old food:** the device tells you "Your bananas are expiring in 2 days".
 
 ## User testing
 
