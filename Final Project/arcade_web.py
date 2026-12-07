@@ -10,25 +10,32 @@ import json
 import logging
 import math
 from pathlib import Path
+from queue import Queue
 import re
+from shutil import which
 import sqlite3
 from threading import Event, Lock, Thread
 import time
 from urllib.parse import urlsplit
 
+from arcade_audio import (
+    CLIPS, COUNTDOWN_SECONDS, INTRO_LEAD_SECONDS, browser_cue, play_speaker_cues, round_cues,
+)
 from arcade_motor import run_motor
+from arcade_oled import OLED_MODELS, run_oled
 from proxsensor import add_sensor_arguments, open_detector, validate_sensor_arguments
 
 
 PROJECT = Path(__file__).resolve().parent
-COUNTDOWN_SECONDS = 5
 ROUND_SECONDS = 45
+DEFAULT_OLED_MODEL = '0.91'
 MAX_NAME_LENGTH = 20
 NETID_FORMAT = re.compile(r'[A-Za-z0-9]{1,20}')
 ASSETS = {
     '/': ('index.html', 'text/html'),
     '/arcade.css': ('arcade.css', 'text/css'),
     '/arcade.js': ('arcade.js', 'text/javascript'),
+    **{f'/audio/{clip}.wav': (f'audio/{clip}.wav', 'audio/wav') for clip in CLIPS},
 }
 
 
@@ -69,10 +76,16 @@ class Round:
     score: int = 0
     result: dict | None = None
     motor_stop: Event = field(default_factory=Event)
+    audio_stop: Event = field(default_factory=Event)
+    audio_cues: list[tuple[float, str]] = field(init=False)
+    basket_sounds: Queue = field(default_factory=Queue)
+
+    def __post_init__(self):
+        self.audio_cues = round_cues(self.starts_at, self.ends_at)
 
 
 class Arcade:
-    def __init__(self, db_path, duration, demo, motor=None):
+    def __init__(self, db_path, duration, demo, motor=None, speaker=None):
         self.lock = Lock()
         self.db_path = db_path
         self.duration = duration
@@ -82,6 +95,8 @@ class Arcade:
         self.motor_error = False
         self.motor = motor
         self.motor_thread = None
+        self.speaker = speaker
+        self.speaker_thread = None
         self.shutting_down = False
         with closing(self.connect()) as db, db:
             prepare_scores(db)
@@ -132,10 +147,15 @@ class Arcade:
             if self.motor_thread is not None and self.motor_thread.is_alive():
                 raise GameError('The hoop is still stopping. Try again in a moment.')
 
-            starts_at = time.monotonic() + COUNTDOWN_SECONDS
-            self.round = Round(name, netid, starts_at, starts_at + self.duration)
+            starts_at = time.monotonic() + INTRO_LEAD_SECONDS + COUNTDOWN_SECONDS
+            current = self.round = Round(name, netid, starts_at, starts_at + self.duration)
+            if self.speaker is not None:
+                self.speaker_thread = Thread(target=play_speaker_cues,
+                                             args=(self.speaker, current.audio_cues, current.audio_stop,
+                                                   current.basket_sounds))
+                self.speaker_thread.start()
             if self.motor is not None:
-                self.motor_thread = Thread(target=self.move_hoop, args=(self.round,))
+                self.motor_thread = Thread(target=self.move_hoop, args=(current,))
                 self.motor_thread.start()
 
     def move_hoop(self, current):
@@ -152,13 +172,17 @@ class Arcade:
     def cancel_active_round(self):
         if self.round is not None and time.monotonic() < self.round.ends_at:
             self.round.motor_stop.set()
+            self.round.audio_stop.set()
             self.round = None
 
-    def stop_motor(self):
+    def shutdown(self):
         with self.lock:
             self.shutting_down = True
             if self.round is not None:
                 self.round.motor_stop.set()
+                self.round.audio_stop.set()
+        if self.speaker_thread is not None:
+            self.speaker_thread.join()
         if self.motor_thread is not None:
             self.motor_thread.join()
 
@@ -167,6 +191,8 @@ class Arcade:
             now = time.monotonic()
             if self.round is not None and self.round.starts_at <= now < self.round.ends_at:
                 self.round.score += 1
+                if self.speaker is not None:
+                    self.round.basket_sounds.put_nowait(None)
 
     def disconnect_sensor(self):
         with self.lock:
@@ -182,6 +208,7 @@ class Arcade:
                 'phase': 'ready', 'seconds': self.duration, 'duration': self.duration,
                 'score': 0, 'name': '', 'result': None, 'demo': self.demo,
                 'leaders': self.leaders, 'sensor_error': self.sensor_error, 'motor_error': self.motor_error,
+                'browser_audio': self.speaker is None, 'audio_cue': None,
             }
             if current is None:
                 return state
@@ -189,12 +216,13 @@ class Arcade:
             if current.result is not None:
                 phase, seconds = 'finished', 0
             elif now < current.starts_at:
-                phase, seconds = 'countdown', math.ceil(current.starts_at - now)
+                phase, seconds = 'countdown', min(COUNTDOWN_SECONDS, math.ceil(current.starts_at - now))
             else:
                 phase, seconds = 'playing', math.ceil(current.ends_at - now)
 
             return dict(state, phase=phase, seconds=seconds, score=current.score,
-                        name=current.name, result=current.result)
+                        name=current.name, result=current.result,
+                        audio_cue=browser_cue(current.audio_cues, now) if self.speaker is None else None)
 
 
 def read_sensor(game, sensor, counter, interval, stop):
@@ -229,7 +257,9 @@ class ArcadeServer(ThreadingHTTPServer):
 class ArcadeHandler(BaseHTTPRequestHandler):
     def send_bytes(self, status, data, content_type):
         self.send_response(status)
-        self.send_header('Content-Type', f'{content_type}; charset=utf-8')
+        if content_type.startswith('text/'):
+            content_type += '; charset=utf-8'
+        self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
@@ -310,6 +340,13 @@ class ArcadeHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--demo', action='store_true', help='Use a browser button in place of the sensor')
+    audio = parser.add_mutually_exclusive_group()
+    audio.add_argument('--speaker', action='store_true', help='Require Pi speaker playback through aplay')
+    audio.add_argument('--browser-audio', action='store_true', help='Play audio on the device that starts the round')
+    parser.add_argument('--oled', choices=(*OLED_MODELS, 'off'),
+                        help='OLED model for timer and score (hardware default: 0.91, demo default: off)')
+    parser.add_argument('--oled-address', type=str.lower, choices=('0x3c', '0x3d'),
+                        help='Use this I2C address instead of the OLED model default')
     parser.add_argument('--duration', type=int, default=ROUND_SECONDS,
                         help='Round length in seconds (default: %(default)s)')
     parser.add_argument('--host', default='127.0.0.1', help='Use 0.0.0.0 to allow access on the local network')
@@ -319,6 +356,12 @@ def main():
     args = parser.parse_args()
     if args.duration < 1:
         parser.error('--duration must be at least 1 second')
+    speaker = None if args.browser_audio else which('aplay')
+    if args.speaker and speaker is None:
+        parser.error('--speaker requires aplay (install alsa-utils)')
+    oled_model = args.oled or ('off' if args.demo else DEFAULT_OLED_MODEL)
+    if args.oled_address is not None and oled_model == 'off':
+        parser.error('--oled-address requires an enabled OLED')
     validate_sensor_arguments(parser, args)
 
     if not args.demo:
@@ -326,25 +369,34 @@ def main():
         print(f'APDS9960 ready. Trigger >= {counter.trigger}, release <= {counter.release}.', flush=True)
 
     database = args.db or PROJECT / ('arcade-demo.sqlite3' if args.demo else 'arcade.sqlite3')
-    game = Arcade(database, args.duration, args.demo, motor=None if args.demo else run_motor)
+    game = Arcade(database, args.duration, args.demo, motor=None if args.demo else run_motor,
+                  speaker=speaker)
     stop = Event()
     reader = None
+    oled = None
     with ArcadeServer((args.host, args.port), game) as server:
         if not args.demo:
             reader = Thread(target=read_sensor, args=(game, sensor, counter, args.interval_ms / 1000, stop),
                             daemon=True)
             reader.start()
+        if oled_model != 'off':
+            address = int(args.oled_address, 16) if args.oled_address is not None else None
+            oled = Thread(target=run_oled, args=(oled_model, address, game.snapshot, stop), daemon=True)
+            oled.start()
         local_host = '127.0.0.1' if args.host == '0.0.0.0' else args.host
         print(f'Basketball Arcade at http://{local_host}:{server.server_port}', flush=True)
+        print('Audio output: Pi speaker (aplay)' if speaker else 'Audio output: browser', flush=True)
         try:
             server.serve_forever(poll_interval=0.2)
         except KeyboardInterrupt:
             pass
         finally:
             stop.set()
-            game.stop_motor()
+            game.shutdown()
             if reader is not None:
                 reader.join(timeout=1)
+            if oled is not None:
+                oled.join(timeout=1)
 
 
 if __name__ == '__main__':

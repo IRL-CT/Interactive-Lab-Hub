@@ -1,10 +1,11 @@
 # Raspberry Pi OS (64-bit), Python 3.11
 
-# Arcade hardware: APDS-9960 sensor and SparkFun Pi Servo pHAT
+# Arcade hardware: APDS-9960 sensor, SparkFun Pi Servo pHAT, and optional Qwiic OLED
 adafruit-blinka==10.4.0
 adafruit-circuitpython-apds9960==3.1.19
 gpiod==2.6.0; sys_platform == "linux"
 sparkfun-pi-servo-hat==2.0.0
+sparkfun-qwiic-oled-base==2.0.0
 
 # USB camera prototype and MQTT publishing
 numpy==1.24.2

@@ -16,6 +16,9 @@ const connection = document.querySelector('#connection');
 const leaders = document.querySelector('#leaders');
 const leaderRows = document.querySelector('#leader-rows');
 const emptyBoard = document.querySelector('#empty-board');
+const clips = ['game-starting-in', 'five', 'four', 'three', 'two', 'one',
+  'ten-seconds-left', 'start', 'finish', 'basket'];
+const audioBuffers = new Map();
 
 let state;
 let online = false;
@@ -23,6 +26,8 @@ let pending = false;
 let requestVersion = 0;
 let boardKey;
 let audio;
+let lastCue;
+let nextBasketSound = 0;
 
 function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
@@ -33,17 +38,45 @@ function formatTime(seconds) {
   return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function playBuzzer(frequency, duration) {
-  if (audio?.state !== 'running') return;
-  const tone = audio.createOscillator();
-  const volume = audio.createGain();
-  const now = audio.currentTime;
-  tone.frequency.value = frequency;
-  volume.gain.setValueAtTime(0.15, now);
-  volume.gain.exponentialRampToValueAtTime(0.001, now + duration);
-  tone.connect(volume).connect(audio.destination);
-  tone.start();
-  tone.stop(now + duration);
+async function prepareAudio() {
+  if (!state?.browser_audio || !('AudioContext' in window)) return;
+  audio ??= new AudioContext();
+  audio.resume().catch(() => {});
+  await Promise.all(clips.filter(clip => !audioBuffers.has(clip)).map(async clip => {
+    try {
+      const response = await fetch(`/audio/${clip}.wav`, { signal: AbortSignal.timeout(3000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      audioBuffers.set(clip, await audio.decodeAudioData(await response.arrayBuffer()));
+    } catch (error) {
+      console.warn(`Could not load arcade audio: ${clip}`, error);
+    }
+  }));
+}
+
+function playBuffer(buffer, time) {
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audio.destination);
+  source.start(time);
+}
+
+function playCue(cue) {
+  if (!cue || cue.id === lastCue || audio?.state !== 'running') return;
+  const buffer = audioBuffers.get(cue.clip);
+  if (!buffer) return;
+  lastCue = cue.id;
+  playBuffer(buffer, audio.currentTime);
+  nextBasketSound = Math.max(nextBasketSound, audio.currentTime + buffer.duration);
+}
+
+function playBasketSounds(count) {
+  const buffer = audioBuffers.get('basket');
+  if (!buffer || audio?.state !== 'running') return;
+  nextBasketSound = Math.max(nextBasketSound, audio.currentTime);
+  for (let index = 0; index < count; index += 1) {
+    playBuffer(buffer, nextBasketSound);
+    nextBasketSound += buffer.duration + 0.04;
+  }
 }
 
 function updateControls() {
@@ -78,6 +111,8 @@ function render(next) {
   const playing = phase === 'playing';
   const active = countdown || playing;
   const finished = phase === 'finished';
+  const wasActive = state?.phase === 'playing' || state?.phase === 'countdown';
+  const newBaskets = (playing || finished) && wasActive ? next.score - state.score : 0;
 
   display.dataset.phase = phase;
   display.dataset.urgent = playing && seconds <= 10;
@@ -98,7 +133,7 @@ function render(next) {
     setText(roundDetail, countdown ? next.name : 'Round in progress');
   }
 
-  if (playing && state && next.score > state.score) {
+  if (playing && newBaskets > 0) {
     setText(announcement, `${next.score} ${next.score === 1 ? 'basket' : 'baskets'}`);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       score.animate([{ transform: 'scale(1.12)', color: '#fff5e9' }, { transform: 'scale(1)' }], 220);
@@ -106,8 +141,8 @@ function render(next) {
   } else if (countdown) {
     setText(announcement, '');
   }
-  if (playing && state?.phase === 'countdown') playBuzzer(660, 0.24);
-  if (finished && (state?.phase === 'playing' || state?.phase === 'countdown')) playBuzzer(220, 0.65);
+  playCue(next.audio_cue);
+  if (next.browser_audio && newBaskets > 0) playBasketSounds(newBaskets);
 
   state = next;
   renderBoard(next.leaders, result?.id);
@@ -160,6 +195,7 @@ async function action(path, data) {
   requestVersion += 1;
   updateControls();
   try {
+    if (path === '/api/start') await prepareAudio();
     const next = await fetchState(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -179,10 +215,6 @@ async function action(path, data) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if ('AudioContext' in window) {
-    audio ??= new AudioContext();
-    audio.resume().catch(() => {});
-  }
   if (await action('/api/start', { name: nameInput.value, netid: netidInput.value })) {
     form.reset();
   }

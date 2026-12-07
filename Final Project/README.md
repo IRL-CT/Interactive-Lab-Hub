@@ -24,9 +24,9 @@ Our goal is to create an engaging physical game that is easy to understand but c
 ### Game Rules and Feedback
 
 1. Enter your nickname and NetID, then select **Start round**. Both fields are required.
-2. Get ready during the five-second countdown. The hoop starts moving when the 45-second shooting window begins.
-3. Shoot miniature basketballs at the hoop. Each accepted sensor event during the round adds one point and briefly highlights the score. The timer changes color in the last ten seconds. If browser audio is enabled, tones mark the start and end of play.
-4. At time zero, the hoop returns to its center position and the browser shows the final score and rank, even when the result falls outside the top five. Equal scores share a rank.
+2. The voice says “Game starting in…” and counts from five to one. A horn starts the shooting window and the hoop starts moving.
+3. Shoot miniature basketballs at the hoop. Each counted basket adds one point, briefly highlights the score, and plays a short chime. The timer changes color and the voice says “Ten seconds left.”
+4. The voice counts down the final five seconds, then a second horn ends the round. The hoop returns to center and the browser shows the final score and rank, even when the result falls outside the top five. Equal scores share a rank.
 
 The app runs one round at a time. Players can share a display name. Each NetID has one leaderboard entry, and its latest completed round replaces the previous score, even if the new score is lower. The operator can change the round length at launch.
 
@@ -134,6 +134,7 @@ The quantities describe one scoring station or one prototype where the design re
 | --- | --- | --- |
 | Raspberry Pi 5 | 1 | Runs the score server and reads the sensor. [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) |
 | APDS-9960 breakout | 1 | Verified scoring input. The wiring below uses the Pi's 3.3 V supply. [Adafruit breakout](https://www.adafruit.com/product/3595) |
+| SparkFun Qwiic OLED | 1 optional | Shows the timer, live basket count, and final score. [Supported OLED models](https://docs.sparkfun.com/qwiic_oled_base_py/) |
 | SparkFun Pi Servo pHAT | 1 planned | PWM controller specified in the mechanical design. Verify the installed board and revision before wiring. [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) |
 | Servo motor | 1 per hoop | MG996R and FITEC FS5106B appear in the design notes. The installed model and its voltage and current requirements are unconfirmed. |
 | USB webcam or Raspberry Pi CSI camera | 1 for camera trials | Optional hardware for the camera prototypes. [Picamera2](https://github.com/raspberrypi/picamera2) |
@@ -225,6 +226,7 @@ flowchart LR
     A ---|I2C and shared ground| C[Servo controller at 0x40]
     C ---|Channel 0 signal, servo power, ground| D[Servo]
     E[Supply matched to servo and controller] --- C
+    C ---|3.3 V Qwiic, if present| F[Optional OLED at 0x3C or 0x3D]
 ```
 
 | Raspberry Pi physical pin | APDS-9960 breakout |
@@ -399,6 +401,30 @@ python arcade_web.py
 
 Open [http://localhost:8000](http://localhost:8000) on the Pi. For a phone or laptop on the same network, start with `python arcade_web.py --host 0.0.0.0`, then open `http://<pi-ip>:8000` on that device. Run one APDS-9960 reader and one motor controller at a time. If the sensor disconnects or moves, restart the server to recalibrate. Run `python arcade_web.py --help` for options such as `--gain` and `--trigger-delta`.
 
+### Speaker and Voice Cues
+
+The Pi plays countdowns, horns, and basket chimes through its default audio output using `aplay`, the same player used in Lab 3. Select the USB speaker as the Pi's default output. Audio stays on the Pi when someone starts a round from a phone or laptop. Use `--speaker` to require `aplay` or `--browser-audio` to play through the device running the browser. On systems without `aplay`, the browser plays the audio by default. Install `alsa-utils` if `aplay` is missing on the Pi. [Raspberry Pi audio output setup](https://www.raspberrypi.com/documentation/computers/configuration.html#change-audio-output)
+
+Run `python arcade_web.py --demo --oled 0.91` to try Pi audio and the OLED with the hoop idle. The bundled announcements use Lab 3's Piper Lessac voice. Playback uses the WAV files included with the project.
+
+### Qwiic OLED Score Display
+
+With the Pi and motor power off, plug a Qwiic cable from the OLED into the SparkFun Pi Servo pHAT's Qwiic connector. That connector supplies 3.3 V and uses the Pi's I²C bus. If your controller lacks a Qwiic port, use a Pi Qwiic adapter wired to the same 3.3 V, ground, SDA, and SCL pins listed in §8.5. [Pi Servo pHAT wiring](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide/hardware-overview)
+
+Install the updated `requirements.txt` in the arcade virtual environment. Choose the flag for the model printed on your display. [SparkFun OLED Python driver](https://docs.sparkfun.com/qwiic_oled_base_py/)
+
+| Display | Flag | Default I²C address |
+| --- | --- | --- |
+| Micro OLED, 64 × 48 | `--oled micro` | `0x3D` |
+| 0.91-inch OLED, 128 × 32 | `--oled 0.91` | `0x3C` |
+| 1.3-inch OLED, 128 × 64 | `--oled 1.3` | `0x3D` |
+
+Hardware mode enables the 128 × 32 display by default and rotates it 180° to match its mount. The timer appears on the left and the basket count on the right. At time zero, the display holds the final score until the next round. Run with `--oled off` for browser-only play.
+
+To test the 128 × 32 display with the hoop idle, run `python arcade_web.py --demo --oled 0.91`, start a round, and use **Simulate basket**. Use `--oled-address 0x3c` or `--oled-address 0x3d` if the board's address jumper was changed. The browser game continues if the OLED is unavailable, and the terminal reports the display error.
+
+### Demo Mode and Leaderboard Files
+
 For a hardware-free preview, run `python3 arcade_web.py --demo` and use **Simulate basket** during a round. Add `--duration 10` for a shorter trial. Demo mode uses the browser button and leaves the motor idle. Hardware and demo scores are saved separately in `arcade.sqlite3` and `arcade-demo.sqlite3`. To start a fresh leaderboard, stop the server and rename the corresponding SQLite file to retain a backup. The app creates a fresh database on restart. Use `--db` to separate scores from rounds of different lengths.
 
 ### Final File Links
@@ -407,6 +433,7 @@ For a hardware-free preview, run `python3 arcade_web.py --demo` and use **Simula
 | --- | --- |
 | Game server and browser assets | [arcade_web.py](arcade_web.py) · [index.html](web/index.html) · [arcade.css](web/arcade.css) · [arcade.js](web/arcade.js) |
 | Proximity and servo control | [proxsensor.py](proxsensor.py) · [arcade_motor.py](arcade_motor.py) |
+| Qwiic OLED scoreboard | [arcade_oled.py](arcade_oled.py) |
 | Camera prototypes | [camera_score.py](camera_score.py) · [camera_score_diagonal.py](camera_score_diagonal.py) · [camera_score_new.py](camera_score_new.py) |
 | Concept sketch and CAD studies | [Sliding-rod sketch](imgs/InitialDesignSlidingRod.png) · [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png) |
 | Editable Fusion models, print meshes, and cut-ready files | Absent from the current archive |
