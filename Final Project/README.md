@@ -31,6 +31,7 @@ SSH into the Pi, then:
 ```bash
 cd ~/Interactive-Lab-Hub/"Final Project"
 git pull
+python3 -m venv venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt     # only needed when requirements.txt changes
 sudo systemctl stop piscreen.service           # frees the PiTFT (the class info screen)
