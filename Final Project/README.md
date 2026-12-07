@@ -45,7 +45,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | Green button | Play / resume |
 | Red button | Stop |
 | NeoSlider | Tempo, −25% to +25%; the middle is 100% (original speed). OLED shows BPM. LEDs: green = 100%, orange = faster, blue = slower |
-| Encoder turn (**VOL** mode) | Volume, 4% per click: counterclockwise = louder, clockwise = quieter, down to 0% (silent). Starts at 70% |
+| Encoder turn (**VOL** mode) | Volume. **Point the knob straight up (the 0 mark) before starting `main.py`**: that position is 0% (silent), and one full turn clockwise is 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup |
 | Encoder press | Switch between **VOL** and **JOG** |
 | FX button 1 (`0x6C`) | **Loop:** press to repeat the current bar, press again to let the song continue (LED on while looping) |
 | FX button 2 (`0x6F`) | **Air horn** over the music (put a `sfx/fx2.wav` to use a different sound) |

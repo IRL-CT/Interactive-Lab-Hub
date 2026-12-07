@@ -9,7 +9,8 @@ Controls (until the copper ring is built):
   red button      stop
   NeoSlider       tempo (middle = original speed; LEDs: green = 100%,
                   orange = faster, blue = slower)
-  encoder turn    VOL mode: volume 4% per click (counterclockwise = louder, down to silent)
+  encoder turn    VOL mode: volume. The knob's position at startup = 0% (silent);
+                  one full turn clockwise = 100%. Point it at the 0 mark before starting.
                   JOG mode: acts like your hand on the record (scratch)
   encoder press   switch between VOL and JOG
   FX button 1     loop: press to repeat the current bar, press again to release
@@ -41,8 +42,7 @@ AUDIO_EXTS = {".wav", ".flac", ".mp3", ".ogg"}
 
 TEMPO_RANGE = 0.25            # slider ends = -25% / +25% speed
 TEMPO_CENTER_ZONE = 0.04      # slider within this of the middle = exactly 100%
-VOLUME_STEP = 0.04            # per encoder click
-VOLUME_START = 0.7
+VOLUME_CLICKS_PER_TURN = 24   # encoder clicks in one full turn = 0% -> 100%
 LOOP_BEATS = 4                # loop length: one bar
 LOOP_SECONDS_NO_BPM = 2.0     # loop length when the track has no BPM
 JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
@@ -141,7 +141,8 @@ def main():
     print(f"Loaded: {track['name']}  ({len(playlist) or 'no'} tracks in tracks/)")
 
     mode = "VOL"
-    deck.volume = VOLUME_START
+    vol_clicks = 0             # clicks clockwise from the startup position (0 = silent)
+    deck.volume = 0.0
     if screen:
         screen.start()
     jog = deque()          # (time, clicks) from recent encoder turns
@@ -172,8 +173,9 @@ def main():
             clicks = enc.delta()
             if mode == "VOL":
                 if clicks:
-                    # counterclockwise = louder (reversed); rounding makes the bottom exactly 0 (silent)
-                    deck.volume = round(min(1.0, max(0.0, deck.volume - clicks * VOLUME_STEP)), 2)
+                    # clockwise = louder; clamped so turning back always lowers it right away
+                    vol_clicks = min(VOLUME_CLICKS_PER_TURN, max(0, vol_clicks + clicks))
+                    deck.volume = vol_clicks / VOLUME_CLICKS_PER_TURN
             else:
                 if clicks:
                     jog.append((now, clicks))
