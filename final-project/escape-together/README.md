@@ -1,3 +1,29 @@
+# Completion buttons, Player B direction and speaker volume
+
+Challenge 2 completion now displays two separated button-style actions: continue to
+Challenge 3 and play again. The continue link has the same sizing, alignment and focus
+style as the adjacent button and wraps cleanly in narrow windows.
+
+Player B defaults to horizontal inversion to compensate for the reversed joystick
+mount. Only the horizontal value changes: B's vertical steering and A's axes are kept.
+A/B direction settings are independent, shown in controller diagnostics, and persisted
+separately as `invertHorizontalA` / `invertHorizontalB`. Existing A-only settings files
+retain A's setting and take the new B default.
+
+On B's role assignment, its sensor process attempts to set USB speaker playback mixers
+to 100%. B playback requests also carry `volume:100` and reapply this before playback.
+The USB card is discovered rather than hardcoded; only playback volume/mute controls
+are changed, with an explicit `playback` qualifier to preserve microphone gain. Fixed
+volume USB devices or missing mixers can still play audio. A's volume is unchanged.
+
+This release needs source updates on both Pis. On Pi A, pull the managed `Fall2026`
+checkout and restart `escape-game.service`. On Pi B, pull the same checkout and restart
+`escape-sensor.service`. Refresh both browser pages afterward. Direct access to the
+physical Pis was unavailable during development; actual volume/direction need a local
+playthrough. Tests: 54 Python live tests, all Node regressions, and the 144-case browser
+layout regression including completion button styling/separation. Mixer tests check
+100% on the selected USB playback card before playback without touching capture gain.
+
 # Both players must be ready
 
 Selecting a challenge, restarting it, starting the maze after calibration, and swapping

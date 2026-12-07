@@ -139,7 +139,9 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.assertTrue((await command(a, {'type':'set_horizontal_inverted','enabled':True}))['ok'])
                         setting_state=await receive(a,lambda m:m.get('publicState',{}).get('hardware',{}).get('A',{}).get('invertHorizontal') is True)
                         self.assertTrue(json.loads((tmp/'controller-settings.json').read_text())['invertHorizontalA'])
-                        self.assertFalse((await command(b, {'type':'set_horizontal_inverted','enabled':False}))['ok'])
+                        self.assertTrue((await command(b, {'type':'set_horizontal_inverted','enabled':False}))['ok'])
+                        self.assertFalse(json.loads((tmp/'controller-settings.json').read_text())['invertHorizontalB'])
+                        self.assertTrue((await command(b, {'type':'set_horizontal_inverted','enabled':True}))['ok'])
                         self.assertTrue((await command(a, {'type':'set_horizontal_inverted','enabled':False}))['ok'])
                         # Exercise real camera transport with simulated inference values.
                         self.assertTrue((await command(a, {"type":"face_enter"}))["ok"])
@@ -246,6 +248,10 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(played['privateState']['piPlayback']['device'],'UACDemoV10')
                         self.assertEqual(self.playbacks[0][0],'A')
                         self.assertEqual(self.playbacks[0][1]['clipId'],clip_id)
+                        self.assertNotIn('volume', self.playbacks[0][1])
+                        self.assertTrue((await action(b,'preview'))['ok'])
+                        await receive(b,lambda m:m.get('privateState',{}).get('piPlayback',{}).get('state')=='PLAYING')
+                        self.assertEqual(next(packet for owner,packet in self.playbacks if owner=='B')['volume'],100)
                         data=ROUNDS[0];pics=data['pictures'][::-1]
                         for i,picture in enumerate(pics):
                             for n in range(SYMBOLS.index(CHART[picture])+1):self.assertTrue((await action(a,'lock_edit',slot=i,direction='up'))['ok'])

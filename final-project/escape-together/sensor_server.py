@@ -91,6 +91,8 @@ async def main():
                     msg = json.loads(raw)
                     if isinstance(msg, dict) and msg.get('type') == 'camera_role' and msg.get('role') in ('A', 'B'):
                         camera.start(msg['role'])
+                        if msg['role'] == 'B':
+                            await playback.set_volume(100)
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_record', 'audio_stop'):
                         await recorder.command(msg)
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_play','audio_stop_playback'):

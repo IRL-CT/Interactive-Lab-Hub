@@ -64,3 +64,26 @@ class PlaybackTests(unittest.IsolatedAsyncioTestCase):
                 await player.command({'type':'audio_stop_playback','playId':'stop-me'})
             self.assertEqual(messages[-1]['status'],'STOPPED');self.assertIsNone(player.process)
             await player.close()
+
+    async def test_requested_volume_uses_correct_usb_playback_mixer_before_play(self):
+        messages=[];arguments=[]
+        async def send(packet): messages.append(packet)
+        mixer="Simple mixer control 'Speaker',0\n  Capabilities: pvolume pswitch\nSimple mixer control 'Mic',0\n  Capabilities: cvolume cswitch\n"
+        with tempfile.TemporaryDirectory() as directory:
+            script=Path(directory)/'fake_audio.py'
+            script.write_text("import sys\nif '-l' in sys.argv: print("+repr(LISTING)+")\nelif 'scontents' in sys.argv: print("+repr(mixer)+")\n")
+            real=asyncio.create_subprocess_exec
+            async def fake(*args,**kwargs):
+                arguments.append(args)
+                return await real(sys.executable,str(script),*args[1:],**kwargs)
+            player=PiPlayback(send)
+            with patch('pi_audio.asyncio.create_subprocess_exec',side_effect=fake):
+                await player.command({'type':'audio_play','playId':'max-volume','clipId':'clip','roundId':0,'volume':100,'data':audio_packet('unused')['data']})
+                await player.task
+            self.assertIn(('amixer','-c','4','sset','Speaker,0','playback','100%','unmute'),arguments)
+            self.assertFalse(any('Mic,0' in args for args in arguments))
+            volume_index=next(i for i,args in enumerate(arguments) if 'sset' in args)
+            play_index=next(i for i,args in enumerate(arguments) if args[0]=='aplay' and '-q' in args)
+            self.assertLess(volume_index,play_index)
+            self.assertEqual(messages[-1]['status'],'ENDED')
+            await player.close()

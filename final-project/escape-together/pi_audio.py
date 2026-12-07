@@ -161,6 +161,43 @@ class PiPlayback:
         self.identity={k:packet.get(k) for k in ('playId','clipId','roundId')}
         self.task=asyncio.create_task(self.play(packet,dict(self.identity)))
 
+    async def volume_for_device(self, device, percent):
+        """Set playback mixers only; leave microphone capture gain unchanged."""
+        if type(percent) is not int or not 0 <= percent <= 100:
+            raise ValueError('Speaker volume must be an integer from 0 to 100.')
+        card = device.split(':',1)[1].split(',',1)[0]
+        try:
+            listing = await asyncio.create_subprocess_exec('amixer','-c',card,'scontents',
+                stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
+            output,_ = await asyncio.wait_for(listing.communicate(),3)
+            changed = False
+            for block in re.split(r"(?=Simple mixer control ')",output.decode(errors='replace')):
+                match = re.match(r"Simple mixer control '([^']+)',(\d+)",block)
+                if not match or not re.search(r'Capabilities:.*\bpvolume\b',block):
+                    continue
+                name,index = match.groups()
+                command = ['amixer','-c',card,'sset',name+','+index,'playback',str(percent)+'%']
+                if re.search(r'Capabilities:.*\bpswitch\b',block):
+                    command.append('unmute')
+                process = await asyncio.create_subprocess_exec(*command,
+                    stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
+                await asyncio.wait_for(process.communicate(),3)
+                changed = changed or process.returncode == 0
+            return changed
+        except (OSError,TimeoutError):
+            # USB devices with no hardware mixer must still be able to play audio.
+            return False
+
+    async def set_volume(self, percent):
+        try:
+            listing = await asyncio.create_subprocess_exec('aplay','-l',
+                stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
+            output,_ = await asyncio.wait_for(listing.communicate(),5)
+            for device,_ in playback_devices(output.decode(errors='replace')):
+                await self.volume_for_device(device,percent)
+        except (OSError,TimeoutError):
+            pass
+
     async def play(self,packet,identity):
         try:
             encoded=packet.get('data')
@@ -176,6 +213,8 @@ class PiPlayback:
             with tempfile.TemporaryDirectory(prefix='escape-playback-') as directory:
                 path=Path(directory)/'partner.wav';path.write_bytes(data)
                 for device,name in devices:
+                    if packet.get('volume') is not None:
+                        await self.volume_for_device(device,packet['volume'])
                     self.process=await asyncio.create_subprocess_exec('aplay','-q','-D',device,str(path),stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.PIPE)
                     await self.send({'type':'audio_play_status',**identity,'status':'PLAYING','device':name})
                     _,error=await asyncio.wait_for(self.process.communicate(),35)

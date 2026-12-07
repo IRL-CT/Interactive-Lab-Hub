@@ -53,6 +53,13 @@ async function bounds(page,label) {
      }
      await emit(page,s);const label=`${mode} ${player} ${phase} ${width}x${height}`;
      const scale=await bounds(page,label);checks++;
+     if(mode==='map'&&phase==='COMPLETE') {
+      const styles=await page.locator('#live-next-puzzle').evaluate(e=>({display:getComputedStyle(e).display,decoration:getComputedStyle(e).textDecorationLine,gap:getComputedStyle(e.parentElement).gap}));
+      assert(['flex','inline-flex'].includes(styles.display));assert.equal(styles.decoration,'none');assert(['10px','14px'].includes(styles.gap));
+      const a=await page.locator('#live-next-puzzle').boundingBox(),b=await page.locator('#live-play-again').boundingBox();
+      assert(a.x+a.width<b.x||a.y+a.height<b.y,label+' completion buttons overlap');
+      if(width===1366&&player==='A')await page.screenshot({path:'/tmp/escape-success-fixed.png'});
+     }
      if(mode==='camera'){
       const left=await page.locator('.camera-panel').boundingBox(),right=await page.locator('.faces').boundingBox();assert(left.x+left.width<=right.x+1,label+' columns overlap');
       const button=await page.locator('#camera-closed').boundingBox();

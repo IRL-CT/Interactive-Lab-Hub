@@ -50,6 +50,7 @@ def direction_axis(config, direction):
 class Game:
     def __init__(self, geometry, calibration=None):
         self.invert_horizontal = False
+        self.invert_horizontal_b = True
         self.geometry = geometry
         self.calibration = calibration if calibration is not None else {"A": {}, "B": {}}
         self.inputs = {p: None for p in "AB"}
@@ -247,14 +248,17 @@ class Game:
             span = config[direction][axis] - config["neutral"][axis]
             value = max(-1, min(1, delta / span))
             values.append(0.0 if abs(value) < 0.18 else math.copysign(min(1, (abs(value)-0.18)/0.82), value))
-        if player == "A" and self.invert_horizontal:
+        if (player == "A" and self.invert_horizontal) or (player == "B" and self.invert_horizontal_b):
             values[0] = -values[0]
         return tuple(values)
 
     def set_horizontal_inverted(self, player, enabled):
-        if player != 'A' or type(enabled) is not bool:
-            raise ValueError('Only Player A can set horizontal joystick direction.')
-        self.invert_horizontal = enabled
+        if player not in ('A', 'B') or type(enabled) is not bool:
+            raise ValueError('Choose a valid player and a boolean direction setting.')
+        if player == 'A':
+            self.invert_horizontal = enabled
+        else:
+            self.invert_horizontal_b = enabled
         self.wait_neutral = True
 
     def detected(self, player, now):
@@ -405,7 +409,7 @@ class Game:
                               "steps": list(self.calibration[p]), "axes": self.axes(p),
                               "capturing": self.capturing[p],
                               "recalibrating": self.recalibrating[p],
-                              "invertHorizontal": self.invert_horizontal if p == "A" else False,
+                              "invertHorizontal": self.invert_horizontal if p == "A" else self.invert_horizontal_b,
                               "sensingMode": "brightness" if p == "B" else "color",
                               "color": self.detected(p, now),
                               "colorRaw": sample["colorRaw"] if self.color_fresh(p, now) else None,
@@ -487,12 +491,14 @@ async def run(args):
             settings = json.loads(controller_settings_path.read_text())
             if type(settings.get('invertHorizontalA')) is bool:
                 game.invert_horizontal = settings['invertHorizontalA']
+            if type(settings.get('invertHorizontalB')) is bool:
+                game.invert_horizontal_b = settings['invertHorizontalB']
         except (OSError, ValueError, AttributeError):
             print('Invalid controller direction settings; using the calibrated direction.', flush=True)
 
     def save_controller_settings():
         temp = controller_settings_path.with_suffix('.tmp')
-        temp.write_text(json.dumps({'invertHorizontalA': game.invert_horizontal}))
+        temp.write_text(json.dumps({'invertHorizontalA': game.invert_horizontal, 'invertHorizontalB': game.invert_horizontal_b}))
         temp.replace(controller_settings_path)
 
     token_path = state_dir / "player-links.json"
@@ -571,6 +577,8 @@ async def run(args):
                 puzzle.accept_playback(player,{'type':'audio_play_status','playId':intent.get('playId'),'clipId':intent.get('clipId'),'roundId':puzzle.round,'status':'ERROR','error':'Pi speaker controller disconnected.'}) if intent['type'] in ('audio_play','audio_stop_playback') else puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
             else:
                 try:
+                    if player == 'B' and intent['type'] == 'audio_play':
+                        intent = {**intent, 'volume':100}
                     await channel.send(json.dumps(intent))
                 except (OSError, WebSocketException):
                     puzzle.accept_playback(player,{'type':'audio_play_status','playId':intent.get('playId'),'clipId':intent.get('clipId'),'roundId':puzzle.round,'status':'ERROR','error':'Pi speaker controller disconnected.'}) if intent['type'] in ('audio_play','audio_stop_playback') else puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})

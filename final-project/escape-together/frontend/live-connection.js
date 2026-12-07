@@ -28,7 +28,7 @@ const complete=document.createElement('section');complete.id='live-success';comp
 complete.innerHTML=`<div class="paper-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="success-seal" aria-hidden="true">★</div>
  <p class="flow-eyebrow">03 / MADE IT, TOGETHER</p><h1 id="success-title" tabindex="-1">Path cleared.<br>Teamwork unlocked.</h1>
  <p class="flow-lead">Challenge 2 completed! You matched colors and light, then guided each other all the way home.</p>
- <p class="success-checks">✓ All three paths revealed &nbsp; ✓ Both checkpoints reached</p><a id="live-next-puzzle" class="flow-primary">Continue to Challenge 3 →</a><button id="live-play-again" class="flow-primary" type="button">Play again →</button>`;
+ <p class="success-checks">✓ All three paths revealed &nbsp; ✓ Both checkpoints reached</p><div class="success-actions"><a id="live-next-puzzle" class="flow-primary">Continue to Challenge 3 →</a><button id="live-play-again" class="flow-primary" type="button">Play again →</button></div>`;
 main.append(complete);
 const tools=document.createElement('details');tools.id='live-settings';tools.className='live-settings';
 tools.innerHTML=`<summary>Controller settings &amp; diagnostics</summary><p id="live-hardware"></p>
@@ -86,7 +86,7 @@ $('live-restart').onclick=()=>{if(confirm('Restart this challenge for both playe
 function recalibrate(scope){
  if(confirm(`Recalibrate your ${scope==='colors'?'colors':'controller'}? The game pauses and keeps your exact position, checkpoint, revealed roads and completed scans.`)){wizard.stop();send({type:'reset_calibration',scope});}
 }
-$('live-invert-horizontal').onclick=()=>send({type:'set_horizontal_inverted',enabled:!latest?.publicState.hardware.A.invertHorizontal});
+$('live-invert-horizontal').onclick=()=>send({type:'set_horizontal_inverted',enabled:!latest?.publicState.hardware[latest.currentPlayer].invertHorizontal});
 $('live-reset-colors').onclick=()=>recalibrate('colors');
 $('live-reset-all').onclick=()=>recalibrate('all');
 $('live-color-recalibrate').onclick=()=>recalibrate('colors');
@@ -107,7 +107,7 @@ function render(state){
   $('live-manual-color').textContent='Manually confirm my light task';
  }
  const ownRecal=own.recalibrating===true;
- $('live-invert-horizontal').hidden=who!=='A';
+ $('live-invert-horizontal').hidden=false;
  $('live-invert-horizontal').textContent=own.invertHorizontal?'Left/right reversed · restore calibrated direction':'Reverse left/right';
  $('live-invert-horizontal').disabled=busy||Boolean(own.capturing);
  const next=!pub.started||ownRecal?'setup':state.phase==='COMPLETE'?'complete':nav.phase==='COLOR_TASK'?'color':nav.phase==='REVEAL'?'reveal':'navigate';
