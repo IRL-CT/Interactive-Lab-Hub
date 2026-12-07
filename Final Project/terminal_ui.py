@@ -36,6 +36,7 @@ RPM = 100 / 3              # a real record: 33 1/3 turns per minute
 CELL_ASPECT = 2.1          # a terminal character is about 2.1x taller than it is wide
 DISC_MAX = 29              # biggest disc, in lines (it shrinks to fit shorter windows)
 DISC_MIN = 9
+DISC_GAP = 2               # extra blank lines between the song line and the top of the disc
 TOP_LINES = 6              # header + track line + blank lines; the same space is kept below the disc
 
 TITLE = "RASPBERRY JAM"
@@ -150,14 +151,14 @@ class Panel:
         # Screen y points down, so a growing angle turns the stripe clockwise.
         angle = seconds * RPM / 60 * 2 * math.pi
         width, height = shutil.get_terminal_size((100, 24))
-        h = max(DISC_MIN, min(DISC_MAX, height - 2 * TOP_LINES))
+        h = max(DISC_MIN, min(DISC_MAX, height - 2 * TOP_LINES - DISC_GAP))
         h -= 1 - h % 2                         # odd, so the spindle sits on the middle line
         bar = "#" * width                      # header bars fill the full window width
 
         # Each line is (text, spans to color orange).
         lines = [(bar, []), (TITLE.center(width), []), (bar, []), ("", []),
                  left_right("SPINNING: ", current, "NEXT UP: ", next_up, width), ("", [])]
-        top = max(len(lines), (height - h) // 2)   # disc centered in the window
+        top = max(len(lines), (height - h) // 2) + DISC_GAP   # disc centered, then nudged down
         lines += [("", [])] * (top - len(lines))
         lines += [(row.center(width), []) for row in disc(angle, h)]
         lines += [("", [])] * (height - len(lines) - 1)   # push the readings to the bottom line
