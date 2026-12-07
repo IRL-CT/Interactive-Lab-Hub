@@ -1,26 +1,9 @@
 # Ph-UI!!!
 
-<details>
-	<summary><strong>Instructions for Students (Click to Expand)</strong></summary>
-  
-	**Submission Cleanup Reminder:**
-	- This README.md contains extra instructional text for guidance.
-	- Before submitting, remove all instructional text and example prompts from this file.
-	- You may delete these sections or use the toggle/hide feature in VS Code to collapse them for a cleaner look.
-	- Your final submission should be neat, focused on your own work, and easy to read for grading.
-  
-	This helps ensure your README.md is clear, professional, and uniquely yours!
-</details>
-
----
-
----
-
-## Lab Overview
-Team: <canvas group name>  
-Members: Xiaowei David Zhang Chen (xz2229, davidzhanggg), Ziqiao Gao (zg375, zg375)  
-
-For lab this week, we focus on both sensing and actuation, bringing new modes of input and output into your devices, while also prototyping the physical structure and overall look of the device. You will consider how the physical form supports sensing and actuation, and how these elements come together to shape the interaction and aesthetics of the device.
+**Course:** Developing and Designing Interactive Devices  
+**Institution:** Cornell Tech  
+**Semester:** Fall 2026  
+**Team Members:** Xiaowei David Zhang Chen (xz2229, davidzhanggg), Ziqiao Gao (zg375, zg375) 
 
 ---
 
@@ -309,8 +292,8 @@ As you develop your Feast Automata concept, consider where the sensor and actuat
 4. Joystick Vending Machine: The user selects one of four snacks using the joystick directions, then presses the joystick to confirm and dispense the chosen item.
 5. Rotating Sushi Carousel: A button controls a servo that rotates a platform between three sushi serving positions, bringing the next piece toward the user.
 
-![Ideas1](Ideas1.jpg)
-![Ideas2](Ideas2.jpg)
+![Ideas1](./imgs/Ideas1.jpg)
+![Ideas2](./imgs/Ideas2.jpg)
 
 
 **\*\*\*What questions do these sketches raise? What do you need to physically prototype to answer them?\*\*\***
@@ -328,9 +311,9 @@ Build a cardboard or other low-fidelity physical prototype of your design.
 
 For our rough prototype, we cut cardboard to create the cross-shaped rotating platform and used paper circles to represent the plates. Instead of using real sushi, we placed small snacks on the plates to simulate the servings. We also included the servo motor and button in the prototype so the setup would more closely represent the intended interaction and help us test the physical arrangement of the final design.
 
-![Prototype](Prototype.jpg)
-![Prototype1](Prototype1.jpg)
-![Prototype2](Prototype2.jpg)
+![Prototype](./imgs/Prototype.jpg)
+![Prototype1](./imgs/Prototype1.jpg)
+![Prototype2](./imgs/Prototype2.jpg)
 
 A demo video of our prototype can be seen in:
 https://drive.google.com/file/d/107zFRFPnj3CcGJ7PWsL-9535d5mnNfVf/view?usp=sharing
@@ -390,12 +373,12 @@ The most fun part was seeing a simple button press create a visible physical act
 
 Here is a simple interaction diagram of how sensing and actuation are connected for our Rotating Sushi Carousel, along with the iterative process we followed to build the mechanical structure. We used TinkerCAD to design the .svg files for laser cutting:
 
-![sketch](sketch.jpg)
-![idea](dimensions.png)
-![tinkercad](tinkercad.png)
-![tinkercad2](tinkercad2.png)
-![3dprint](3dprint.jpg)
-![lasercut](lasercut.jpg)
+![sketch](./imgs/sketch.jpg)
+![idea](./imgs/dimensions.png)
+![tinkercad](./imgs/tinkercad.png)
+![tinkercad2](./imgs/tinkercad2.png)
+![3dprint](./imgs/3dprint.jpg)
+![lasercut](./imgs/lasercut.jpg)
 
 
 <details>
@@ -556,7 +539,6 @@ This is a playful way to visualize how the expander works, but the same techniqu
 </details>
 
 ---
----
 
 ### Part F
 
@@ -582,7 +564,7 @@ Our final code is in the file sushi_carousel.py. A final demo of our product can
 
 https://drive.google.com/file/d/1a9rUbpS7RJNq2u2ESoLvqGxZuvJmz5cW/view?usp=sharing
 
-![FinalProto](finalproto.jpg)
+![FinalProto](./imgs/finalproto.jpg)
 
 ---
 <details>

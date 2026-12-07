@@ -1,6 +1,10 @@
 # Chatterboxes
 
-**Xiaowei David Zhang Chen**
+**Course:** Developing and Designing Interactive Devices  
+**Institution:** Cornell Tech  
+**Semester:** Fall 2026  
+**Team Members:** Xiaowei David Zhang Chen (xz2229) 
+
 
 [![Watch the video](https://user-images.githubusercontent.com/1128669/135009222-111fe522-e6ba-46ad-b6dc-d1633d21129c.png)](https://youtu.be/LZ0VJClIlRI?si=Yy84mcyVYuVV19mn)
 
@@ -44,7 +48,7 @@ pi@ixe00:~/Interactive-Lab-Hub $ git push
 Option 2: On your own GitHub repo, create a pull request to get updates from the class Interactive-Lab-Hub. After you have the latest updates online, go to your Pi, `cd` to your `Interactive-Lab-Hub` and use `git pull`.
 
 </details>
----
+
 
 # Part 1
 
@@ -327,10 +331,6 @@ The screen could also display short messages such as “Listening...”, “Chec
 
 ## Prototype your system
 
-The system should:
-* use the Raspberry Pi
-* use one or more sensors
-* require participants to speak to it
 
 *Document how the system works.*
 
@@ -349,7 +349,7 @@ https://drive.google.com/file/d/17ThzoYpmIJCY_OWZ1N20JfxNyQmVHjOy/view?usp=shari
 
 ## Test the system
 
-I got Alexander Yen and Ziqiao Gao to test my system, and my responses below reflect their experiences.
+I got Alexander Yen (ay476) and Ziqiao Gao (zg375) to test my system, and my responses below reflect their experiences.
 
 ### What worked well about the system and what didn't?
 The commands that I integrated into the system worked well and were pretty fast. There was almost no delay between the user's instruction and the system response. The calendar lookup and event creation also worked well, and new events were reflected in Google Calendar in real time.
@@ -370,12 +370,3 @@ This could help identify common requests and cases where either the speech recog
 
 Besides the microphone and speaker, the system could also benefit by using other sensing modalities such as a camera to detect when the user is facing or engaging with the device, and a touch or button input that could allow the user to interrupt, confirm, or cancel an action.
 
-<details>
-  <summary><strong>Submission Cleanup Reminder (Click to Expand)</strong></summary>
-
-  **Before submitting your README.md:**
-  - This readme.md file has a lot of extra text for guidance.
-  - Remove all instructional text and example prompts from this file.
-  - You may either delete these sections or use the toggle/hide feature in VS Code to collapse them for a cleaner look.
-  - Your final submission should be neat, focused on your own work, and easy to read for grading.
-</details>

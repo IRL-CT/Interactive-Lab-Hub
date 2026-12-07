@@ -1,8 +1,11 @@
 # Recreating the Masters of Interactive Light
 
-**NAMES:** Xiaowei David Zhang Chen & Simin Xu
+**Course:** Developing and Designing Interactive Devices  
+**Institution:** Cornell Tech  
+**Semester:** Fall 2026  
 
-**THE MASTERWORK YOU DREW FROM THE HAT:** Firefly Synchrony
+**Team Members:** Xiaowei David Zhang Chen (xz2229) & Simin Xu (sx333)  
+**The Masterwork You Drew From the Hat:** Firefly Synchrony
 
 ---
 

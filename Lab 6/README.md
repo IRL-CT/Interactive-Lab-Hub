@@ -1,6 +1,9 @@
 # Distributed Interaction: Hot Potato
 
-**Team**
+**Course:** Developing and Designing Interactive Devices  
+**Institution:** Cornell Tech  
+**Semester:** Fall 2026  
+**Team Members:**
 - Viktor Radev - https://github.com/LaboriouslyExquisite/Interactive-Lab-Hub/
 - Alex Yen - https://github.com/Alexyen04/Alex-Yen-Interactive-Lab-Hub/
 - Amy - https://github.com/zg375/Interactive-Lab-Hub

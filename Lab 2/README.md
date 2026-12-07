@@ -1,16 +1,15 @@
 # Interactive Prototyping: The Clock of Pi
-**Xiaowei David Zhang Chen and Alexander Yen**
 
-Does it feel like time is moving strangely during this semester?
+**Course:** Developing and Designing Interactive Devices  
+**Institution:** Cornell Tech  
+**Semester:** Fall 2026  
+**Team Members:** Xiaowei David Zhang Chen (xz2229) & Alexander Yen (ay476)  
 
-For our first Pi project, we will pay homage to the [timekeeping devices of old](https://en.wikipedia.org/wiki/History_of_timekeeping_devices) by making simple clocks.
-
-It is worth spending a little time thinking about how you mark time, and what would be useful in a clock of your own design.
-
-**Please indicate anyone you collaborated with on this Lab here.**
-Be generous in acknowledging their contributions! And also recognizing any other influences (e.g. from YouTube, Github, Twitter) that informed your design. 
 
 ## Prep
+
+<details>
+  <summary><strong> Prep Details (Click to Expand)</strong></summary>
 
 1. ### Set up your Lab 2 Github
 
@@ -29,10 +28,14 @@ Take inventory of the kit parts that you have, and note anything that is missing
 3. ### Prepare your Pi for lab this week
 [Follow these instructions](prep.md) to download and burn the image for your Raspberry Pi before lab Wednesday.
 
-
+</details>
 
 
 ## Overview
+
+<details>
+  <summary><strong> Overview Details (Click to Expand)</strong></summary>
+
 For this assignment, you are going to 
 
 A) [Connect to your Pi](#part-a)  
@@ -49,12 +52,16 @@ F) [Make a short video of your modified barebones PiClock](#part-f)
 
 G) [Sketch and brainstorm further interactions and features you would like for your clock for Part 2.](#part-g)
 
-## The Report
-This readme.md page in your own repository should be edited to include the work you have done. You can delete everything but the headers and the sections between the \*\*\***stars**\*\*\*. Write the answers to the questions under the starred sentences. Include any material that explains what you did in this lab hub folder, and link it in the readme.
+</details>
 
-Labs are due on Sunday midnight. Make sure this page is linked to on your main class hub page.
+## The Report
 
 ## Part A. 
+
+<details>
+  <summary><strong> Part A Details (Click to Expand)</strong></summary>
+
+
 ### Connect to your Pi
 Just like you did in the lab prep, ssh on to your pi. Once you get there, create a Python environment (named venv) by typing the following commands.
 
@@ -77,8 +84,13 @@ The support for password authentication of GitHub was removed on August 13, 2021
 
 Following the steps listed [here](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) from GitHub to set up a token. Depends on your preference, you can set up and select the scopes, or permissions, you would like to grant the token. This token will act as your GitHub password later when you use the terminal on your Pi to sync files with your lab-hub repo.
 
+</details>
 
 ## Part B. 
+
+<details>
+  <summary><strong> Part B Details (Click to Expand)</strong></summary>
+
 ### Try out the Command Line Clock
 Clone your own lab-hub repo for this assignment to your Pi and change the directory to Lab 2 folder (remember to replace the following command line with your own GitHub ID):
 
@@ -109,8 +121,13 @@ Install the packages from the requirements.txt and run the example script `cli_c
 The terminal should show the time, you can press `ctrl-c` to exit the script.
 If you are unfamiliar with the Python code in `cli_clock.py`, have a look at [this Python refresher](https://hackernoon.com/intermediate-python-refresher-tutorial-project-ideas-and-tips-i28s320p). If you are still concerned, please reach out to the teaching staff!
 
+</details>
 
 ## Part C. 
+
+<details>
+  <summary><strong> Part C Details (Click to Expand)</strong></summary>
+
 ### Set up your RGB Display
 We have asked you to equip the [Adafruit MiniPiTFT](https://www.adafruit.com/product/4393) on your Pi in the Lab 2 prep already. Here, we will introduce you to the MiniPiTFT and Python scripts on the Pi with more details.
 
@@ -156,13 +173,19 @@ You can look in `screen_boot_script.py` for how to display text on the screen!
 
 You can look in `image.py` for an example of how to display an image on the screen. Can you make it switch to another image when you push one of the buttons?
 
+</details>
+
 \*\*\***Include a picture of your own Raspberry Pi displaying the piscreen.service with your unique MAC address. Additionally, please provide another picture showing the successful completion of the screen test.**\*\*\*
 
-![Raspberry Pi](RaspberryPi.jpeg)
-![Screen Test](ScreenTest.jpeg)
+![Raspberry Pi](./images/RaspberryPi.jpeg)
+![Screen Test](./images/ScreenTest.jpeg)
 
 
 ## Part D. 
+
+<details>
+  <summary><strong> Part D Details (Click to Expand)</strong></summary>
+
 ### Set up the Display Clock Demo
 Work on `screen_clock.py`, try to show the time by filling in the while loop (at the bottom of the script where we noted "TODO" for you). You can use the code in `cli_clock.py` and `stats.py` to figure this out.
 
@@ -186,16 +209,26 @@ Option 3. A nowadays often preferred method is to use Microsoft [VS code to remo
 
 Pro Tip: Using tools like [code-server](https://coder.com/docs/code-server/latest) you can even setup a VS Code coding environment hosted on your raspberry pi and code through a web browser on your tablet or smartphone! 
 
-![PartD](PartD.jpeg)
+</details>
 
 
-## Part E. Read Part 2. Sketch and brainstorm further interactions and features you would like for your clock.
+![PartD](./images/PartD.jpeg)
+
+
+## Part E. 
+
+<details>
+  <summary><strong> Part E Details (Click to Expand)</strong></summary>
+
+Read Part 2. Sketch and brainstorm further interactions and features you would like for your clock.
 
 One potential source of ideas might be thinking about other clocks and timekeeping devices for inspiration.
 
 Another might be novel units of time. How do you measure a year? [In daylights? In midnights? In cups of coffee?](https://www.youtube.com/watch?v=wsj15wPpjLY)
 
 We strongly discourage literal digital or analog clock display: Be creative.
+
+</details>
 
 
 ** Insert ideas, sketches, [Verplank diagrams](https://ccrma.stanford.edu/courses/250a-fall-2004/IDSketchbok.pdf)), storyboards for your ideas **
@@ -215,7 +248,7 @@ We also want the user to be able to check the exact time when needed, so we are 
 5. **Dusk**: The sun disappears and the moon begins its path across the sky.
 6. **Night**: The moon is high in the dark sky above the illuminated city. The cycle repeats
 
-![Storyboard](Storyboard.jpeg)
+![Storyboard](./images/Storyboard.jpeg)
 
 
 **Put the names of the people you gave feedback to here. (Even better, add links to their repos here!)**
@@ -231,24 +264,6 @@ https://github.com/eliu1122/Interactive-Lab-Hub/tree/Fall2026/Lab%202
 
 # Lab 2 Part 2
 
-## Prep 
-
-1. Pick up remaining parts for kit on Wednesday lab class. Check the updated [parts list inventory](partslist.md) and let the TA know if there is any part missing.
-
-2. Look at and give feedback on the Part E. for at least 3 other people in the class and get 3 people to comment on your Part E!)
-**Put the feedback for your ideas here.**
-
-## Update your Lab Hub
-
-[Update your Lab Hub](pull_updates/README.md) to get the latest content and requirements for Part 2.
-
-## Modify the barebones clock to make it your own
-
-Start small, pick just one element of your overall idea, just to show you have a handle on the code and components.
-
-\*\*\***Put a copy of your code in your Lab 2 Github repo.**\*\*\*
-
-## Make a short video of your modified barebones PiClock
 
 \*\*\***Take a video of your barely modified PiClock.**\*\*\*
 
@@ -257,28 +272,16 @@ This is a video of our barely modified PiClock. At this stage, the display had a
 
 https://drive.google.com/file/d/1NtzD44-0iaYGWbAIoqBGaINFnMogyse4/view?usp=sharing
 
-![BarelyModifiedPiClock](initialpiclock.png)
+![BarelyModifiedPiClock](./images/initialpiclock.png)
 
-
-After you edit and work on the scripts for Lab 2, the files should be upload back to your own GitHub repo! You can push to your personal github repo by adding the files here, commiting and pushing.
-
-```
-(venv) pi@raspberrypi:~/Interactive-Lab-Hub/Lab 2 $ git add .
-(venv) pi@raspberrypi:~/Interactive-Lab-Hub/Lab 2 $ git commit -m 'your commit message here'
-(venv) pi@raspberrypi:~/Interactive-Lab-Hub/Lab 2 $ git push
-```
-
-After that, Git will ask you to login to your GitHub account to push the updates online, you will be asked to provide your GitHub user name and password. Remember to use the "Personal Access Tokens" you set up in Part A as the password instead of your account one! Go on your GitHub repo with your laptop, you should be able to see the updated files from your Pi!
 
 ## Now, make your own PiClock
-
-Do take advantage of having done the previous iteration to refine and simplify your design.
 
 ** Insert any updates ideas, sketches, [Verplank diagrams](https://ccrma.stanford.edu/courses/250a-fall-2004/IDSketchbok.pdf))!, storyboards for your ideas **
 
 We utilized Gemini to help generate a Verplank diagram for better visual explanation. We also used WeatherAPI to retrieve real-time temperature and weather-condition data for New York City (it required using an API KEY).
 
-![VerplankDiagram](VerplankDiagram.png)
+![VerplankDiagram](./images/VerplankDiagram.png)
 
 \*\*\***Put a copy of your code in your Lab 2 Github repo.**\*\*\*
 
@@ -291,5 +294,4 @@ After receiving feedback, we refined our initial clock design by creating a more
 Initially, we planned to use only Button A, which would display the current date and exact time. However, we later decided to make use of Button B as well by adding real-time weather information. To do this, we integrated WeatherAPI and displayed the current temperature together with a weather icon. We created different icons for conditions such as sunny, rainy, cloudy, stormy, and snowy, making the weather information easier to understand at a glance.
 
 I collaborated with Alexander Yen to complete this project: https://github.com/Alexyen04/Alex-Yen-Interactive-Lab-Hub/tree/Fall2026/Lab%202
-
 

@@ -1,7 +1,9 @@
 # Observant Systems: Overnight Sensation
 
-**Members:** Xiaowei David Zhang Chen (xz2229, davidzhanggg), Ziqiao Gao (zg375, zg375)
-
+**Course:** Developing and Designing Interactive Devices  
+**Institution:** Cornell Tech  
+**Semester:** Fall 2026  
+**Team Members:** Xiaowei David Zhang Chen (xz2229, davidzhanggg), Ziqiao Gao (zg375, zg375)   
 **Project name:** AI Dream Machine
 
 <details>
