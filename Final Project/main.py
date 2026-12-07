@@ -68,6 +68,12 @@ def slider_to_tempo(pos):
     return round(tempo, 2)  # whole percents, so slider noise doesn't flicker the BPM
 
 
+def tempo_change(tempo):
+    """Tempo as a change from the original speed: '0%', '+8%', '-12%'."""
+    pct = round((tempo - 1) * 100)
+    return f"{pct:+d}%" if pct else "0%"
+
+
 def tempo_color(tempo):
     if tempo > 1.0:
         return (255, 140, 0)   # faster: orange
@@ -239,7 +245,7 @@ def main():
                 bpm = track.get("bpm")
                 fx = [f for f in (pad_tag or button_fx, "LOOP" if deck.loop and pad_tag != "ROLL" else "") if f]
                 panel.draw(track["name"], next_name, deck.seconds(), vol,
-                           f"{bpm * deck.tempo:.1f}" if bpm else f"? (tempo {deck.tempo:.0%})",
+                           (f"{bpm * deck.tempo:.1f} " if bpm else "") + f"({tempo_change(deck.tempo)})",
                            ", ".join(fx))
                 last_panel = now
 
