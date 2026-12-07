@@ -15,6 +15,7 @@ Controls (until the copper ring is built):
   encoder press   switch between VOL and JOG
   FX button 1     loop: press to repeat the current bar, press again to release
   FX button 2     air horn (or sfx/fx2.wav if it exists)
+  disc touch pads stop (hold), scratch, beat roll, rewind -- see pads.py
 
 PiTFT shows the current track, a scrolling waveform, and the next track's BPM/key.
 Stop the class info screen first: sudo systemctl stop piscreen.service
@@ -124,6 +125,13 @@ def main():
     fx2_file = SFX_DIR / "fx2.wav"
     fx2_sound = deck.load_sound(fx2_file) if fx2_file.exists() else deck.prepare_sound(air_horn(deck.out_rate), deck.out_rate)
 
+    pads = None
+    try:
+        from pads import TouchPads
+        pads = TouchPads(i2c, deck)
+    except Exception as e:
+        print(f"Note: touch sensor not found ({e}); running without the disc pads.")
+
     def load(i):
         if playlist:
             t = playlist[i % len(playlist)]
@@ -171,6 +179,7 @@ def main():
                 jog.clear()
 
             clicks = enc.delta()
+            platter = 1.0
             if mode == "VOL":
                 if clicks:
                     # clockwise = louder; clamped so turning back always lowers it right away
@@ -182,17 +191,23 @@ def main():
                     last_jog = now
                 while jog and now - jog[0][0] > JOG_WINDOW:
                     jog.popleft()
-                if now - last_jog > JOG_RELEASE:
-                    deck.platter = 1.0      # hand off: record spins normally
-                else:
+                if now - last_jog <= JOG_RELEASE:   # otherwise hand off: record spins normally
                     speed = sum(c for _, c in jog) / JOG_WINDOW
-                    deck.platter = speed / JOG_CLICKS_PER_SEC   # 0 = held, <0 = backwards
+                    platter = speed / JOG_CLICKS_PER_SEC   # 0 = held, <0 = backwards
+
+            pad_tag = ""
+            if pads:
+                pad_platter, pad_tag = pads.update(now, track.get("bpm"))
+                if pad_platter is not None:
+                    platter = pad_platter
+            deck.platter = platter
 
             pos = slider.value()
             deck.tempo = slider_to_tempo(pos)
             slider.show_level(pos, tempo_color(deck.tempo))
             vol = deck.volume
-            tags = ("LOOP  " if deck.loop else "") + ("JOG  " if mode == "JOG" else "")
+            tags = (f"{pad_tag}  " if pad_tag else "") + ("LOOP  " if deck.loop and pad_tag != "ROLL" else "") \
+                + ("JOG  " if mode == "JOG" else "")
             if screen:
                 screen.set_mode(f"{tags}VOL {vol:.0%}")
 

@@ -47,8 +47,9 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | NeoSlider | Tempo, −25% to +25%; the middle is 100% (original speed). OLED shows BPM. LEDs: green = 100%, orange = faster, blue = slower |
 | Encoder turn (**VOL** mode) | Volume. **Point the knob straight up (the 0 mark) before starting `main.py`**: that position is 0% (silent), and one full turn clockwise is 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup |
 | Encoder press | Switch between **VOL** and **JOG** |
-| FX button 1 (`0x6C`) | **Loop:** press to repeat the current bar, press again to let the song continue (LED on while looping) |
-| FX button 2 (`0x6F`) | **Air horn** over the music (put a `sfx/fx2.wav` to use a different sound) |
+| FX button 1 (`0x6F`, end of the chain) | **Loop:** press to repeat the current bar, press again to let the song continue (LED on while looping) |
+| FX button 2 (`0x6C`, next to the touch sensor) | **Air horn** over the music (put a `sfx/fx2.wav` to use a different sound) |
+| Disc pads (MPR121) | 4 pairs of copper pads, each a button: **stop** (hold to freeze the record, let go to continue), **scratch** (each touch = one back-and-forth scratch stroke; tap or rub fast), **beat roll** (hold to stutter a tiny slice of the beat), **rewind** (touch once: quick backwards spin). Which electrode does what is set in `PAD_FUNCTIONS` in [`pads.py`](pads.py) |
 | Encoder turn (**JOG** mode) | Acts like a hand on the record: fast turns scratch, counterclockwise plays backwards, pausing holds the record still |
 
 The OLED's second line and the PiTFT's bottom-right corner show the current mode.
@@ -67,7 +68,7 @@ The OLED's second line and the PiTFT's bottom-right corner show the current mode
   ```
 
 ### Hardware setup (already done on our Pi)
-- **Qwiic chain:** PiTFT Qwiic port → red button (`0x6E`) → green button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 1 (`0x6C`) → FX button 2 (`0x6F`). The encoder (`0x36`) and OLED (`0x3C`) are on the chain too. Order doesn't matter electrically, but every address must be unique. ⚠️ The connector next to the Pi's USB ports labelled **FAN** looks like a Qwiic port but isn't: don't plug Qwiic cables into it.
+- **Qwiic chain:** PiTFT Qwiic port → red button (`0x6E`) → green button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 2 (`0x6C`, air horn) → FX button 1 (`0x6F`, loop). The encoder (`0x36`) and OLED (`0x3C`) are on the chain too. Order doesn't matter electrically, but every address must be unique. ⚠️ The connector next to the Pi's USB ports labelled **FAN** looks like a Qwiic port but isn't: don't plug Qwiic cables into it.
 - **USB speaker:** its own volume is set to 50% (`amixer -c 2 sset PCM 50%` then `sudo alsactl store`); the encoder controls volume below that.
 
 ### Troubleshooting
@@ -166,6 +167,7 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 | File | Description |
 | :--- | :--- |
 | [`main.py`](main.py) | Runs the deck: connects the buttons, encoder, NeoSlider, OLED, and PiTFT to the audio engine |
+| [`pads.py`](pads.py) | Disc touch pads (MPR121): stop, scratch, beat roll, and rewind |
 | [`display.py`](display.py) | PiTFT screen: current track, scrolling waveform, and the next track's BPM/key |
 | [`audio_engine.py`](audio_engine.py) | Virtual record deck: variable-speed, reverse (scratch), and stop playback, plus a built-in demo beat |
 | [`hardware.py`](hardware.py) | I2C addresses and wrappers for each Qwiic part |
@@ -177,7 +179,7 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 ### Setup & Run Instructions
 _Enough detail that you could rebuild this from scratch if you woke up with amnesia._
 
-**Qwiic chain:** PiTFT Qwiic port → red Stop button (`0x6E`) → green Play button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 1 (`0x6C`) → FX button 2 (`0x6F`), plus the rotary encoder (`0x36`) and OLED (`0x3C`). Every Qwiic button ships as `0x6F`, so all but the last FX button had their address changed with [`set_button_address.py`](set_button_address.py), each while it was the only `0x6F` button on the bus (unplug the buttons further down the chain first).
+**Qwiic chain:** PiTFT Qwiic port → red Stop button (`0x6E`) → green Play button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 2 (`0x6C`, air horn) → FX button 1 (`0x6F`, loop), plus the rotary encoder (`0x36`) and OLED (`0x3C`). Every Qwiic button ships as `0x6F`, so all but the last FX button had their address changed with [`set_button_address.py`](set_button_address.py), each while it was the only `0x6F` button on the bus (unplug the buttons further down the chain first).
 
 ```bash
 # system libraries for audio

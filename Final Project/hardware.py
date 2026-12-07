@@ -18,10 +18,10 @@ ADDR = {
     "encoder": 0x36,  # Adafruit I2C rotary encoder (volume)
     "oled": 0x3C,     # SparkFun Qwiic OLED 128x32 (BPM)
     "mpr121": 0x5A,   # Adafruit MPR121 touch sensor (copper ring + pads)
-    "fx1": 0x6C,      # effect button 1, next to the touch sensor: loop (changed from 0x6F)
+    "fx2": 0x6C,      # FX button next to the touch sensor: air horn (changed from 0x6F)
     "play": 0x6D,     # green Qwiic button (changed from 0x6F)
     "stop": 0x6E,     # red Qwiic button (changed from 0x6F)
-    "fx2": 0x6F,      # effect button 2, end of the chain: air horn (default address)
+    "fx1": 0x6F,      # FX button at the end of the chain: loop (default address)
 }
 
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
