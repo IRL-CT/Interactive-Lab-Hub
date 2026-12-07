@@ -1,6 +1,7 @@
 """Raspberry Jam hardware: I2C addresses and small wrappers for each Qwiic part.
 
-Chain: PiTFT Qwiic port -> red button -> green button -> FX buttons -> encoder -> NeoSlider -> OLED
+Chain: PiTFT Qwiic port -> red button -> green button -> NeoSlider -> MPR121 touch sensor -> FX button 1 -> FX button 2
+(encoder and OLED are also on the chain; order doesn't matter electrically)
 (Every Qwiic button ships as 0x6F, so each extra one needs its address changed: see set_button_address.py.)
 """
 import time
@@ -17,10 +18,10 @@ ADDR = {
     "encoder": 0x36,  # Adafruit I2C rotary encoder (volume)
     "oled": 0x3C,     # SparkFun Qwiic OLED 128x32 (BPM)
     "mpr121": 0x5A,   # Adafruit MPR121 touch sensor (copper ring + pads)
-    "fx2": 0x6C,      # effect button 2: air horn (address changed from 0x6F)
-    "fx1": 0x6D,      # effect button 1: loop (address changed from 0x6F)
-    "stop": 0x6E,     # red Qwiic button (address changed from 0x6F)
-    "play": 0x6F,     # green Qwiic button (default address)
+    "fx1": 0x6C,      # effect button 1, next to the touch sensor: loop (changed from 0x6F)
+    "play": 0x6D,     # green Qwiic button (changed from 0x6F)
+    "stop": 0x6E,     # red Qwiic button (changed from 0x6F)
+    "fx2": 0x6F,      # effect button 2, end of the chain: air horn (default address)
 }
 
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"

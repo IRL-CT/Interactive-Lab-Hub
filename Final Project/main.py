@@ -9,7 +9,7 @@ Controls (until the copper ring is built):
   red button      stop
   NeoSlider       tempo (middle = original speed; LEDs: green = 100%,
                   orange = faster, blue = slower)
-  encoder turn    VOL mode: volume +/-4% per click
+  encoder turn    VOL mode: volume 4% per click (counterclockwise = louder, down to silent)
                   JOG mode: acts like your hand on the record (scratch)
   encoder press   switch between VOL and JOG
   FX button 1     loop: press to repeat the current bar, press again to release
@@ -172,7 +172,8 @@ def main():
             clicks = enc.delta()
             if mode == "VOL":
                 if clicks:
-                    deck.volume = min(1.0, max(0.0, deck.volume + clicks * VOLUME_STEP))
+                    # counterclockwise = louder (reversed); rounding makes the bottom exactly 0 (silent)
+                    deck.volume = round(min(1.0, max(0.0, deck.volume - clicks * VOLUME_STEP)), 2)
             else:
                 if clicks:
                     jog.append((now, clicks))

@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 240, 135
 FPS = 12
+ROTATION = 270               # 90 = the class default; 270 = upside down (how it's mounted on the deck)
 WAVE_PX_PER_SEC = 40          # waveform zoom: 240 px = 6 seconds
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -121,7 +122,7 @@ class Screen:
         self._running = False
         if self._thread:
             self._thread.join(timeout=1)
-        self._disp.image(Image.new("RGB", (W, H)), 90)
+        self._disp.image(Image.new("RGB", (W, H)), ROTATION)
         self._backlight.value = False
 
     # ---- drawing ---------------------------------------------------------------
@@ -130,7 +131,7 @@ class Screen:
         while self._running:
             t0 = time.monotonic()
             try:
-                self._disp.image(self._draw(), 90)
+                self._disp.image(self._draw(), ROTATION)
             except Exception as e:  # never let a drawing bug kill the deck
                 print(f"\nscreen error: {e}")
             time.sleep(max(0, frame - (time.monotonic() - t0)))
