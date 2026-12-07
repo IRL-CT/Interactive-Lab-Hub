@@ -13,7 +13,7 @@ Controls (until the copper ring is built):
                   one full turn clockwise = 100%. Point it at the 0 mark before starting.
                   JOG mode: acts like your hand on the record (scratch)
   encoder press   switch between VOL and JOG
-  FX button 1     loop: press to repeat the current bar, press again to release
+  FX button 1     next track (loops through everything in tracks/; keeps playing if it was)
   FX button 2     air horn (or sfx/fx2.wav if it exists)
   disc touch pads stop (hold), scratch, beat roll, rewind -- see pads.py
 
@@ -44,8 +44,6 @@ AUDIO_EXTS = {".wav", ".flac", ".mp3", ".ogg"}
 TEMPO_RANGE = 0.25            # slider ends = -25% / +25% speed
 TEMPO_CENTER_ZONE = 0.04      # slider within this of the middle = exactly 100%
 VOLUME_CLICKS_PER_TURN = 24   # encoder clicks in one full turn = 0% -> 100%
-LOOP_BEATS = 4                # loop length: one bar
-LOOP_SECONDS_NO_BPM = 2.0     # loop length when the track has no BPM
 JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
 JOG_WINDOW = 0.08             # seconds of encoder history used to measure speed
 JOG_RELEASE = 0.15            # no clicks for this long = hand lifted, record spins normally
@@ -125,6 +123,7 @@ def main():
     fx2_file = SFX_DIR / "fx2.wav"
     fx2_sound = deck.load_sound(fx2_file) if fx2_file.exists() else deck.prepare_sound(air_horn(deck.out_rate), deck.out_rate)
 
+
     pads = None
     try:
         from pads import TouchPads
@@ -165,12 +164,10 @@ def main():
                 deck.play()
             if stop_btn.was_pressed():
                 deck.stop()
-            if fx1_btn and fx1_btn.was_pressed():
-                if deck.loop:
-                    deck.loop_off()
-                else:
-                    bpm = track.get("bpm")
-                    deck.loop_on(LOOP_BEATS * 60 / bpm if bpm else LOOP_SECONDS_NO_BPM)
+            if fx1_btn and fx1_btn.was_pressed() and len(playlist) > 1:
+                index = (index + 1) % len(playlist)   # after the last track, back to the first
+                track = load(index)                   # keeps playing if it was playing
+                print(f"\nNext track: {track['name']}")
             if fx2_btn and fx2_btn.was_pressed():
                 deck.trigger(fx2_sound)
             if enc.was_pressed():
@@ -212,14 +209,14 @@ def main():
                 screen.set_mode(f"{tags}VOL {vol:.0%}")
 
             if deck.finished and playlist:
-                index += 1
+                index = (index + 1) % len(playlist)
                 track = load(index)
                 deck.play()
 
             play_btn.led(deck.playing)
             stop_btn.led(not deck.playing)
             if fx1_btn:
-                fx1_btn.led(bool(deck.loop))
+                fx1_btn.led(fx1_btn.is_down())
             if fx2_btn:
                 fx2_btn.led(fx2_btn.is_down())
 

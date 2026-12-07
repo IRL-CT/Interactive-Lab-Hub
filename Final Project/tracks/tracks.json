@@ -1,7 +1,18 @@
 {
-  "David Guetta Feat. Kid Cudi - Memories (Official Video).mp3": {
-    "name": "Memories - David Guetta ft. Kid Cudi",
+  "Girl Like Me - PinkPantheress.mp3": {
+    "bpm": 92,
+    "key": "F# minor"
+  },
+  "Memories - David Guetta ft. Kid Cudi.mp3": {
     "bpm": 130,
     "key": "Bb major"
+  },
+  "This Is What You Came For - Calvin Harris ft. Rihanna.mp3": {
+    "bpm": 124,
+    "key": "A minor"
+  },
+  "You're The One - Kaytranada ft. Syd.mp3": {
+    "bpm": 117,
+    "key": "D minor"
   }
 }

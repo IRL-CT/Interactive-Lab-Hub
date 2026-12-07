@@ -21,7 +21,7 @@ ADDR = {
     "fx2": 0x6C,      # FX button next to the touch sensor: air horn (changed from 0x6F)
     "play": 0x6D,     # green Qwiic button (changed from 0x6F)
     "stop": 0x6E,     # red Qwiic button (changed from 0x6F)
-    "fx1": 0x6F,      # FX button at the end of the chain: loop (default address)
+    "fx1": 0x6F,      # FX button at the end of the chain: next track (default address)
 }
 
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"

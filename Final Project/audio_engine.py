@@ -78,6 +78,7 @@ class Deck:
         self.pos = 0.0
         self.finished = False
         self.loop = None
+        self._vol = 0.0         # fade the new track in over the first block (no click)
         self.track = data
 
     def load_sound(self, path):
