@@ -33,6 +33,8 @@ def maybe(name, make):
 
 play = maybe("play", lambda: hw.Button(hw.ADDR["play"]))
 stop = maybe("stop", lambda: hw.Button(hw.ADDR["stop"]))
+fx1 = maybe("fx1", lambda: hw.Button(hw.ADDR["fx1"]))
+fx2 = maybe("fx2", lambda: hw.Button(hw.ADDR["fx2"]))
 enc = maybe("encoder", lambda: hw.Encoder(i2c))
 slider = maybe("slider", lambda: hw.Slider(i2c))
 oled = maybe("oled", lambda: hw.Oled(i2c))
@@ -52,13 +54,16 @@ try:
             d = play.is_down(); play.led(d); parts.append(f"play:{'X' if d else '-'}")
         if stop:
             d = stop.is_down(); stop.led(d); parts.append(f"stop:{'X' if d else '-'}")
+        for name, b in (("fx1", fx1), ("fx2", fx2)):
+            if b:
+                d = b.is_down(); b.led(d); parts.append(f"{name}:{'X' if d else '-'}")
         if enc:
             pos = enc.position()
             parts.append(f"enc:{pos:4d}{'*' if enc.is_down() else ' '}")
             if oled:
                 oled.show(f"enc {pos}", "hw_test")
         if slider:
-            v = slider.value(); slider.show_level(v); parts.append(f"vol:{v:4.0%}")
+            v = slider.value(); slider.show_level(v); parts.append(f"slider:{v:4.0%}")
         if touch:
             pads = [i for i in range(12) if touch[i].value]
             parts.append(f"pads:{pads}")
@@ -67,7 +72,7 @@ try:
 except KeyboardInterrupt:
     print()
 finally:
-    for b in (play, stop):
+    for b in (play, stop, fx1, fx2):
         if b:
             b.led(False)
     if slider:

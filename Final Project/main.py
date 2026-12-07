@@ -7,10 +7,13 @@
 Controls (until the copper ring is built):
   green button    play / resume
   red button      stop
-  NeoSlider       volume
-  encoder turn    TEMPO mode: tempo +/-1% per click
-                  JOG mode:   acts like your hand on the record (scratch)
-  encoder press   switch between TEMPO and JOG
+  NeoSlider       tempo (middle = original speed; LEDs: green = 100%,
+                  orange = faster, blue = slower)
+  encoder turn    VOL mode: volume +/-4% per click
+                  JOG mode: acts like your hand on the record (scratch)
+  encoder press   switch between VOL and JOG
+  FX button 1     loop: press to repeat the current bar, press again to release
+  FX button 2     air horn (or sfx/fx2.wav if it exists)
 
 PiTFT shows the current track, a scrolling waveform, and the next track's BPM/key.
 Stop the class info screen first: sudo systemctl stop piscreen.service
@@ -29,14 +32,19 @@ from pathlib import Path
 import sounddevice as sd
 
 import hardware as hw
-from audio_engine import Deck, demo_track
+from audio_engine import Deck, demo_track, air_horn
 
 HERE = Path(__file__).parent
 TRACKS_DIR = HERE / "tracks"
+SFX_DIR = HERE / "sfx"
 AUDIO_EXTS = {".wav", ".flac", ".mp3", ".ogg"}
 
-TEMPO_STEP = 0.01             # per encoder click
-TEMPO_MIN, TEMPO_MAX = 0.5, 1.5
+TEMPO_RANGE = 0.25            # slider ends = -25% / +25% speed
+TEMPO_CENTER_ZONE = 0.04      # slider within this of the middle = exactly 100%
+VOLUME_STEP = 0.04            # per encoder click
+VOLUME_START = 0.7
+LOOP_BEATS = 4                # loop length: one bar
+LOOP_SECONDS_NO_BPM = 2.0     # loop length when the track has no BPM
 JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
 JOG_WINDOW = 0.08             # seconds of encoder history used to measure speed
 JOG_RELEASE = 0.15            # no clicks for this long = hand lifted, record spins normally
@@ -50,6 +58,33 @@ def load_playlist():
         meta = json.loads(meta_file.read_text())
     files = sorted(p for p in TRACKS_DIR.glob("*") if p.suffix.lower() in AUDIO_EXTS) if TRACKS_DIR.exists() else []
     return [{"path": p, "name": p.stem, **meta.get(p.name, {})} for p in files]
+
+
+def slider_to_tempo(pos):
+    """Slider position (0-1) -> tempo, with a dead zone in the middle that snaps to 1.0."""
+    off = pos - 0.5
+    if abs(off) < TEMPO_CENTER_ZONE:
+        return 1.0
+    amount = (abs(off) - TEMPO_CENTER_ZONE) / (0.5 - TEMPO_CENTER_ZONE)
+    tempo = 1.0 + (amount if off > 0 else -amount) * TEMPO_RANGE
+    return round(tempo, 2)  # whole percents, so slider noise doesn't flicker the BPM
+
+
+def tempo_color(tempo):
+    if tempo > 1.0:
+        return (255, 140, 0)   # faster: orange
+    if tempo < 1.0:
+        return (0, 140, 255)   # slower: blue
+    return (0, 255, 80)        # original speed: green
+
+
+def optional_button(name):
+    """Effect buttons are optional: the deck still runs if one is unplugged."""
+    try:
+        return hw.Button(hw.ADDR[name])
+    except Exception:
+        print(f"Note: {name} button not found at {hex(hw.ADDR[name])}; skipping it.")
+        return None
 
 
 def find_device(name):
@@ -74,6 +109,7 @@ def main():
 
     i2c = hw.i2c_bus()
     play_btn, stop_btn = hw.Button(hw.ADDR["play"]), hw.Button(hw.ADDR["stop"])
+    fx1_btn, fx2_btn = optional_button("fx1"), optional_button("fx2")
     enc, slider = hw.Encoder(i2c), hw.Slider(i2c)
     oled = hw.Oled(i2c, height=args.oled_height)
 
@@ -84,6 +120,9 @@ def main():
         screen = Screen(deck)
     playlist = load_playlist()
     index = 0
+
+    fx2_file = SFX_DIR / "fx2.wav"
+    fx2_sound = deck.load_sound(fx2_file) if fx2_file.exists() else deck.prepare_sound(air_horn(deck.out_rate), deck.out_rate)
 
     def load(i):
         if playlist:
@@ -101,9 +140,9 @@ def main():
     track = load(index)
     print(f"Loaded: {track['name']}  ({len(playlist) or 'no'} tracks in tracks/)")
 
-    mode = "TEMPO"
+    mode = "VOL"
+    deck.volume = VOLUME_START
     if screen:
-        screen.set_mode(mode)
         screen.start()
     jog = deque()          # (time, clicks) from recent encoder turns
     last_jog = 0.0
@@ -117,17 +156,23 @@ def main():
                 deck.play()
             if stop_btn.was_pressed():
                 deck.stop()
+            if fx1_btn and fx1_btn.was_pressed():
+                if deck.loop:
+                    deck.loop_off()
+                else:
+                    bpm = track.get("bpm")
+                    deck.loop_on(LOOP_BEATS * 60 / bpm if bpm else LOOP_SECONDS_NO_BPM)
+            if fx2_btn and fx2_btn.was_pressed():
+                deck.trigger(fx2_sound)
             if enc.was_pressed():
-                mode = "JOG" if mode == "TEMPO" else "TEMPO"
-                if screen:
-                    screen.set_mode(mode)
+                mode = "JOG" if mode == "VOL" else "VOL"
                 deck.platter = 1.0
                 jog.clear()
 
             clicks = enc.delta()
-            if mode == "TEMPO":
+            if mode == "VOL":
                 if clicks:
-                    deck.tempo = min(TEMPO_MAX, max(TEMPO_MIN, deck.tempo + clicks * TEMPO_STEP))
+                    deck.volume = min(1.0, max(0.0, deck.volume + clicks * VOLUME_STEP))
             else:
                 if clicks:
                     jog.append((now, clicks))
@@ -140,9 +185,13 @@ def main():
                     speed = sum(c for _, c in jog) / JOG_WINDOW
                     deck.platter = speed / JOG_CLICKS_PER_SEC   # 0 = held, <0 = backwards
 
-            vol = slider.value()
-            deck.volume = vol
-            slider.show_level(vol)
+            pos = slider.value()
+            deck.tempo = slider_to_tempo(pos)
+            slider.show_level(pos, tempo_color(deck.tempo))
+            vol = deck.volume
+            tags = ("LOOP  " if deck.loop else "") + ("JOG  " if mode == "JOG" else "")
+            if screen:
+                screen.set_mode(f"{tags}VOL {vol:.0%}")
 
             if deck.finished and playlist:
                 index += 1
@@ -151,11 +200,15 @@ def main():
 
             play_btn.led(deck.playing)
             stop_btn.led(not deck.playing)
+            if fx1_btn:
+                fx1_btn.led(bool(deck.loop))
+            if fx2_btn:
+                fx2_btn.led(fx2_btn.is_down())
 
             if now - last_oled > OLED_EVERY:
                 bpm = track.get("bpm")
                 big = f"{bpm * deck.tempo:.1f} BPM" if bpm else f"{deck.tempo:.0%}"
-                oled.show(big, f"{mode}  {deck.tempo - 1:+.0%}")
+                oled.show(big, f"{tags}VOL {vol:.0%}  {deck.tempo - 1:+.0%}")
                 last_oled = now
                 print(f"{'PLAY' if deck.playing else 'STOP'}  {mode:5s}  tempo {deck.tempo:.2f}  "
                       f"platter {deck.platter:+.2f}  vol {vol:4.0%}  "
@@ -168,8 +221,9 @@ def main():
         if screen:
             screen.stop()
         deck.close()
-        play_btn.led(False)
-        stop_btn.led(False)
+        for b in (play_btn, stop_btn, fx1_btn, fx2_btn):
+            if b:
+                b.led(False)
         slider.off()
         oled.clear()
 

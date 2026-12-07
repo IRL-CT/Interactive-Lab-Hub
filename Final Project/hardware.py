@@ -1,6 +1,7 @@
 """Raspberry Jam hardware: I2C addresses and small wrappers for each Qwiic part.
 
-Chain: PiTFT Qwiic port -> red button -> green button -> encoder -> NeoSlider -> OLED
+Chain: PiTFT Qwiic port -> red button -> green button -> FX buttons -> encoder -> NeoSlider -> OLED
+(Every Qwiic button ships as 0x6F, so each extra one needs its address changed: see set_button_address.py.)
 """
 import time
 
@@ -12,10 +13,12 @@ from adafruit_seesaw.analoginput import AnalogInput
 from PIL import Image, ImageDraw, ImageFont
 
 ADDR = {
-    "slider": 0x30,   # Adafruit NeoSlider (volume)
-    "encoder": 0x36,  # Adafruit I2C rotary encoder (tempo)
+    "slider": 0x30,   # Adafruit NeoSlider (tempo)
+    "encoder": 0x36,  # Adafruit I2C rotary encoder (volume)
     "oled": 0x3C,     # SparkFun Qwiic OLED 128x32 (BPM)
     "mpr121": 0x5A,   # Adafruit MPR121 touch sensor (copper ring + pads)
+    "fx2": 0x6C,      # effect button 2: air horn (address changed from 0x6F)
+    "fx1": 0x6D,      # effect button 1: loop (address changed from 0x6F)
     "stop": 0x6E,     # red Qwiic button (address changed from 0x6F)
     "play": 0x6F,     # green Qwiic button (default address)
 }
@@ -107,7 +110,7 @@ class Encoder:
 
 
 class Slider:
-    """Adafruit NeoSlider. value() is 0.0-1.0, flipped so our 'volume up' end is 1.0."""
+    """Adafruit NeoSlider. value() is 0.0-1.0 (flipped from the raw reading to suit our layout)."""
 
     def __init__(self, i2c, addr=ADDR["slider"]):
         ss = _seesaw(i2c, addr)
@@ -119,20 +122,20 @@ class Slider:
         return (1023 - self._pot.value) / 1023
 
     def show_level(self, level, color=(0, 255, 80)):
-        """Light 0-4 LEDs, filling from the volume-0 end."""
+        """Light 0-4 LEDs, filling from the 0.0 end of the slider."""
         lit = round(level * 4)
-        if lit == self._lit:
+        if (lit, color) == self._lit:
             return
         self._px.fill(0)
         for i in range(lit):
             self._px[3 - i] = color
         self._px.show()
-        self._lit = lit
+        self._lit = (lit, color)
 
     def off(self):
         self._px.fill(0)
         self._px.show()
-        self._lit = 0
+        self._lit = None
 
 
 class Oled:

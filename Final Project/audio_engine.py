@@ -9,7 +9,13 @@ backwards (scratching). Speed and pitch change together, like real vinyl.
       platter - how the record is moving: 1.0 = spinning normally,
                 0.0 = held still, negative = pulled backwards.
                 The copper ring (or the encoder in JOG mode) sets this.
+
+Effects:
+    loop_on(seconds) / loop_off()  - repeat a section starting at the playhead
+    trigger(sound)                 - play a one-shot sound (e.g. air horn) over the music
 """
+from collections import deque
+
 import numpy as np
 import sounddevice as sd
 import soundfile as sf
@@ -32,6 +38,9 @@ class Deck:
         self.volume = 0.8
         self._rate = 0.0        # rate at the end of the last block (for smooth ramps)
         self._vol = 0.0
+        self.loop = None        # (start, length) in track samples while looping
+        self._pending = deque() # one-shot sounds waiting to start (main thread -> audio thread)
+        self._voices = []       # one-shot sounds playing: [data, position] (audio thread only)
         self.out_rate = self._pick_rate()
         self._stream = sd.OutputStream(
             samplerate=self.out_rate, channels=2, dtype="float32",
@@ -68,7 +77,27 @@ class Deck:
         self._step = samplerate / self.out_rate
         self.pos = 0.0
         self.finished = False
+        self.loop = None
         self.track = data
+
+    def load_sound(self, path):
+        """Load a short sound effect, converted to the speaker's sample rate."""
+        data, sr = sf.read(path, dtype="float32", always_2d=True)
+        return self.prepare_sound(data, sr)
+
+    def prepare_sound(self, data, samplerate):
+        data = np.asarray(data, dtype=np.float32)
+        if data.ndim == 1:
+            data = data[:, None]
+        if data.shape[1] == 1:
+            data = np.repeat(data, 2, axis=1)
+        data = data[:, :2]
+        if samplerate != self.out_rate:  # resample so it plays at the right pitch
+            n_out = int(len(data) * self.out_rate / samplerate)
+            src = np.linspace(0, len(data) - 1, n_out)
+            data = np.stack([np.interp(src, np.arange(len(data)), data[:, c]) for c in range(2)],
+                            axis=1).astype(np.float32)
+        return data
 
     def close(self):
         if self._stream is not None:
@@ -85,6 +114,21 @@ class Deck:
     def stop(self):
         self.playing = False
 
+    def loop_on(self, seconds):
+        """Start repeating `seconds` of the track from the playhead."""
+        if self.track is None:
+            return
+        length = int(seconds * self.samplerate)
+        start = min(int(self.pos), max(0, len(self.track) - length - 2))
+        self.loop = (start, length)
+
+    def loop_off(self):
+        self.loop = None
+
+    def trigger(self, sound):
+        """Play a one-shot sound (from load_sound / prepare_sound) over the music."""
+        self._pending.append(sound)
+
     def seconds(self):
         return self.pos / self.samplerate if self.samplerate else 0.0
 
@@ -96,7 +140,11 @@ class Deck:
         track = self.track
         if track is None:
             outdata.fill(0)
-            return
+        else:
+            self._render_track(track, outdata, frames)
+        self._mix_voices(outdata, frames)
+
+    def _render_track(self, track, outdata, frames):
         n = len(track)
         target = self.tempo * self.platter if self.playing else 0.0
 
@@ -105,7 +153,11 @@ class Deck:
         self._rate = target
         positions = self.pos + np.cumsum(rates * self._step)
 
-        if positions[-1] >= n - 1:
+        loop = self.loop
+        if loop:  # keep the playhead inside the loop (works when scratching backwards too)
+            start, length = loop
+            positions = start + np.mod(positions - start, length)
+        elif positions[-1] >= n - 1:
             self.finished, self.playing = True, False
         positions = np.clip(positions, 0, n - 1.001)
         self.pos = float(positions[-1])
@@ -119,6 +171,34 @@ class Deck:
         vols = np.linspace(self._vol, self.volume, frames, dtype=np.float32)
         self._vol = self.volume
         outdata[:] = out * (motion * vols)[:, None]
+
+    def _mix_voices(self, outdata, frames):
+        while self._pending:
+            self._voices.append([self._pending.popleft(), 0])
+        still_playing = []
+        for voice in self._voices:
+            data, pos = voice
+            chunk = data[pos:pos + frames]
+            outdata[:len(chunk)] += chunk * self.volume
+            voice[1] = pos + frames
+            if voice[1] < len(data):
+                still_playing.append(voice)
+        self._voices = still_playing
+        np.clip(outdata, -1.0, 1.0, out=outdata)
+
+
+def air_horn(samplerate=48000):
+    """A synthesized DJ air horn: three short blasts and a long one."""
+    def blast(seconds):
+        t = np.arange(int(seconds * samplerate)) / samplerate
+        f = 466 * (1 + 0.01 * np.sin(2 * np.pi * 6 * t))       # Bb with a little wobble
+        phase = np.cumsum(f) / samplerate
+        tone = sum(((phase * m) % 1.0) * 2 - 1 for m in (1, 1.5, 2.0))  # bright, brassy sawtooth stack
+        env = np.minimum(1, t / 0.01) * np.minimum(1, (seconds - t) / 0.03)
+        return tone * env
+    gap = np.zeros(int(0.05 * samplerate))
+    horn = np.concatenate([blast(0.12), gap, blast(0.12), gap, blast(0.12), gap, blast(0.6)])
+    return (horn / np.max(np.abs(horn)) * 0.6).astype(np.float32)
 
 
 def demo_track(samplerate=44100, bpm=120, bars=16):
