@@ -52,7 +52,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | Disc pads (MPR121) | 4 pairs of copper pads, each a button: **stop** (hold to freeze the record, let go to continue), **scratch** (each touch = one back-and-forth scratch stroke; tap or rub fast), **beat roll** (hold to stutter a tiny slice of the beat), **rewind** (touch once: quick backwards spin). Which electrode does what is set in `PAD_FUNCTIONS` in [`pads.py`](pads.py) |
 | Encoder turn (**JOG** mode) | Acts like a hand on the record: fast turns scratch, counterclockwise plays backwards, pausing holds the record still |
 
-The OLED's second line and the PiTFT's bottom-right corner show the current mode.
+**OLED:** normally shows the BPM. While an effect is active it fills the screen with one word: **ROLL**, **SCRATCH**, **REWIND**, **HOLD** (disc pads), **SKIP**, **HORN** (FX buttons), or **VOL xx%** for a second after turning the volume knob. It goes back to the BPM when you let go. The words are set in `LABELS` in [`pads.py`](pads.py) and in [`main.py`](main.py). The PiTFT's bottom-right corner shows the encoder mode and volume.
 
 ### Where your part plugs in
 - **Copper ring (Gaurav):** plug the MPR121 into the end of the Qwiic chain (address `0x5A`). `hw_test.py` already prints which pads are touched. Your code should turn finger movement into one number and set **`deck.platter`**:

@@ -48,6 +48,8 @@ JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
 JOG_WINDOW = 0.08             # seconds of encoder history used to measure speed
 JOG_RELEASE = 0.15            # no clicks for this long = hand lifted, record spins normally
 OLED_EVERY = 0.1              # seconds between OLED redraws
+EFFECT_MIN_SHOW = 0.5         # a quick button tap still shows its word on the OLED this long
+VOLUME_SHOW = 1.0             # OLED shows "VOL xx%" this long after the last volume change
 
 
 def load_playlist():
@@ -155,6 +157,9 @@ def main():
     jog = deque()          # (time, clicks) from recent encoder turns
     last_jog = 0.0
     last_oled = 0.0
+    flash, flash_until = "", 0.0   # word shown on the OLED after a quick FX tap
+    last_vol_change = -99.0
+    oled_was = None
 
     try:
         while True:
@@ -165,11 +170,14 @@ def main():
             if stop_btn.was_pressed():
                 deck.stop()
             if fx1_btn and fx1_btn.was_pressed() and len(playlist) > 1:
+                oled.big("SKIP")                      # show it right away: loading takes a moment
                 index = (index + 1) % len(playlist)   # after the last track, back to the first
                 track = load(index)                   # keeps playing if it was playing
                 print(f"\nNext track: {track['name']}")
+                flash, flash_until = "SKIP", time.monotonic() + EFFECT_MIN_SHOW
             if fx2_btn and fx2_btn.was_pressed():
                 deck.trigger(fx2_sound)
+                flash, flash_until = "HORN", now + EFFECT_MIN_SHOW
             if enc.was_pressed():
                 mode = "JOG" if mode == "VOL" else "VOL"
                 deck.platter = 1.0
@@ -182,6 +190,7 @@ def main():
                     # clockwise = louder; clamped so turning back always lowers it right away
                     vol_clicks = min(VOLUME_CLICKS_PER_TURN, max(0, vol_clicks + clicks))
                     deck.volume = vol_clicks / VOLUME_CLICKS_PER_TURN
+                    last_vol_change = now
             else:
                 if clicks:
                     jog.append((now, clicks))
@@ -216,15 +225,29 @@ def main():
             play_btn.led(deck.playing)
             stop_btn.led(not deck.playing)
             if fx1_btn:
-                fx1_btn.led(fx1_btn.is_down())
+                fx1_btn.led(fx1_btn.held)
             if fx2_btn:
-                fx2_btn.led(fx2_btn.is_down())
+                fx2_btn.led(fx2_btn.held)
 
-            if now - last_oled > OLED_EVERY:
-                bpm = track.get("bpm")
-                big = f"{bpm * deck.tempo:.1f} BPM" if bpm else f"{deck.tempo:.0%}"
-                oled.show(big, f"{tags}VOL {vol:.0%}  {deck.tempo - 1:+.0%}")
-                last_oled = now
+            # OLED: the active effect in big letters while it's held, otherwise the BPM.
+            if fx1_btn and fx1_btn.held:
+                effect = "SKIP"
+            elif fx2_btn and fx2_btn.held:
+                effect = "HORN"
+            elif now < flash_until:
+                effect = flash
+            else:
+                effect = ""
+            effect = pad_tag or effect or (f"VOL {vol:.0%}" if now - last_vol_change < VOLUME_SHOW else "")
+            what = effect or "BPM"
+            if what != oled_was or now - last_oled > OLED_EVERY:   # redraw at once when it changes
+                if effect:
+                    oled.big(effect)
+                else:
+                    bpm = track.get("bpm")
+                    big = f"{bpm * deck.tempo:.1f} BPM" if bpm else f"{deck.tempo:.0%}"
+                    oled.show(big, f"{tags}VOL {vol:.0%}  {deck.tempo - 1:+.0%}")
+                oled_was, last_oled = what, now
                 print(f"{'PLAY' if deck.playing else 'STOP'}  {mode:5s}  tempo {deck.tempo:.2f}  "
                       f"platter {deck.platter:+.2f}  vol {vol:4.0%}  "
                       f"{deck.seconds():5.1f}/{deck.length():.0f}s  {track['name']}   ", end="\r")

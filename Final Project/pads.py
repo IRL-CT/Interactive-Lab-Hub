@@ -18,6 +18,7 @@ import adafruit_mpr121
 import hardware as hw
 
 PAD_FUNCTIONS = {1: "stop", 2: "scratch", 3: "roll", 4: "rewind"}
+LABELS = {"stop": "HOLD", "scratch": "SCRATCH", "roll": "ROLL", "rewind": "REWIND"}  # shown on the OLED
 
 SCRATCH_TIME = 0.25    # seconds per scratch stroke
 SCRATCH_SPEED = 4.0    # peak record speed during a stroke (x normal)
@@ -44,8 +45,8 @@ class TouchPads:
     def update(self, now, bpm):
         """Read the pads and apply their effects.
 
-        Returns (platter, tag): platter is the record speed the pads want, or None to
-        leave it alone; tag is a short label for the screens ('' when nothing is active).
+        Returns (platter, label): platter is the record speed the pads want, or None to
+        leave it alone; label is what the OLED shows (a LABELS value, or '' when no pad is active).
         """
         down = self._touched()
         pressed = down - self._prev
@@ -66,14 +67,28 @@ class TouchPads:
             self._rolling = False
 
         # Record speed, most important first.
+        platter = None
         if "stop" in down:
-            return 0.0, "HOLD"
-        if now < self._rewind_until:
-            return -REWIND_SPEED, "REWIND"
-        if self._stroke_start is not None:
+            platter = 0.0
+        elif now < self._rewind_until:
+            platter = -REWIND_SPEED
+        elif self._stroke_start is not None:
             t = now - self._stroke_start
             if t < SCRATCH_TIME:
                 # one smooth back-and-forth: backwards first, ends where it started
-                return -SCRATCH_SPEED * math.sin(2 * math.pi * t / SCRATCH_TIME), "SCRATCH"
-            self._stroke_start = None
-        return None, ("ROLL" if self._rolling else "")
+                platter = -SCRATCH_SPEED * math.sin(2 * math.pi * t / SCRATCH_TIME)
+            else:
+                self._stroke_start = None
+
+        # OLED label: shown while the pad is touched (or its effect is still running).
+        if "stop" in down:
+            label = LABELS["stop"]
+        elif "rewind" in down or now < self._rewind_until:
+            label = LABELS["rewind"]
+        elif "scratch" in down or self._stroke_start is not None:
+            label = LABELS["scratch"]
+        elif self._rolling:
+            label = LABELS["roll"]
+        else:
+            label = ""
+        return platter, label

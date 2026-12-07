@@ -72,6 +72,11 @@ class Button:
         self._was_down = down
         return edge
 
+    @property
+    def held(self):
+        """Whether the button was down at the last was_pressed() check (no extra I2C read)."""
+        return self._was_down
+
     def led(self, on, brightness=255):
         if on == self._led:  # only talk to the button when the LED changes
             return
@@ -140,12 +145,13 @@ class Slider:
 
 
 class Oled:
-    """SparkFun Qwiic OLED: one big line and one small line of text."""
+    """SparkFun Qwiic OLED: show() = one big line + one small line; big() = one word filling the screen."""
 
     def __init__(self, i2c, addr=ADDR["oled"], width=128, height=32):
         self._d = adafruit_ssd1306.SSD1306_I2C(width, height, i2c, addr=addr)
         self._big = ImageFont.truetype(FONT_PATH, 18)
         self._small = ImageFont.truetype(FONT_PATH, 10)
+        self._fonts = {}
         self._last = None
 
     def show(self, big, small=""):
@@ -159,6 +165,23 @@ class Oled:
         self._d.image(img)
         self._d.show()
         self._last = (big, small)
+
+    def big(self, text):
+        """Fill the whole screen with one word (e.g. ROLL), as large as fits, centered."""
+        if ("BIG", text) == self._last:
+            return
+        w, h = self._d.width, self._d.height
+        img = Image.new("1", (w, h))
+        draw = ImageDraw.Draw(img)
+        for size in range(h + 4, 7, -1):  # biggest font that fits
+            font = self._fonts.get(size) or self._fonts.setdefault(size, ImageFont.truetype(FONT_PATH, size))
+            left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+            if right - left <= w - 2 and bottom - top <= h - 2:
+                break
+        draw.text(((w - (right - left)) // 2 - left, (h - (bottom - top)) // 2 - top), text, font=font, fill=255)
+        self._d.image(img)
+        self._d.show()
+        self._last = ("BIG", text)
 
     def clear(self):
         self._d.fill(0)
