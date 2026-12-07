@@ -1,16 +1,12 @@
 # Final Project: Raspberry Jam
 
-> A cardboard DJ turntable that lets anyone scratch, speed up, slow down, and loop music with their fingers on a copper-tape vinyl.
-
 Members: [Neeha Ravula](https://github.com/neeharavula/Interactive-Lab-Hub/tree/Fall2026) (nr485), [Gaurav Patel](https://github.com/Gtpatel02/Interactive-Lab-Hub) (gp438), [Nishant Ray](https://github.com/Nishant-Ray/Interactive-Lab-Hub) (nr487)
 
-**Demo video:** _link_
+**Demo Video:** TODO: _link_
 
 ---
 
 ## Table of Contents
-- [Quick Start (for the team)](#quick-start-for-the-team)
-
 1. [Concept](#1-concept)
 2. [Timeline & Parts](#2-timeline-and-parts)
 3. [Design](#3-design)
@@ -22,90 +18,26 @@ Members: [Neeha Ravula](https://github.com/neeharavula/Interactive-Lab-Hub/tree/
 
 ---
 
-## Quick Start (for the team)
-
-_Status as of Nov 29:_ the deck runs end to end on the Pi with the **demo beat**: buttons, tempo, volume, scratching (with the encoder as a stand-in for the ring), BPM on the OLED, and waveform/track info on the PiTFT. **Not built yet:** copper ring, center stop pad, effect pads (all on the MPR121), real music, the cardboard deck.
-
-### Run it
-SSH into the Pi, then:
-```bash
-cd ~/Interactive-Lab-Hub/"Final Project"
-git pull
-python3 -m venv venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt     # only needed when requirements.txt changes
-sudo systemctl stop piscreen.service           # frees the PiTFT (the class info screen)
-python3 hw_test.py                             # every part should say OK (mpr121 MISSING until it's plugged in)
-python3 main.py --device USB                   # Ctrl+C to quit
-```
-
-**Shortcut:** `./lets_jam.sh` does the venv, PiTFT and `main.py --device USB` steps in one go, from any folder. Extra options pass through, e.g. `./lets_jam.sh --no-screen`.
-
-### Controls
-| Control | What it does |
-| :--- | :--- |
-| Green button | Play / resume |
-| Red button | Stop |
-| NeoSlider | Tempo, −25% to +25%; the middle is 100% (original speed). OLED shows BPM. LEDs: green = 100%, orange = faster, blue = slower |
-| Encoder turn | Volume. Starts at **50%**; clockwise = louder, counterclockwise = quieter. One full turn covers 0% to 100%, so half a turn from where it started reaches 0% or 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup (set `START_VOLUME` in `main.py` to change it) |
-| FX button 1 (`0x6F`, end of the chain) | **Next track:** skips to the next song in `tracks/` (alphabetical order, back to the first after the last); keeps playing if it was playing |
-| FX button 2 (`0x6C`, next to the touch sensor) | **Air horn** over the music (plays [`effects/Airhorn.mp3`](effects/); swap that file to change the sound) |
-| Disc pads (MPR121) | 4 pairs of copper pads, each a button: **stop** (hold to freeze the record, let go to continue), **scratch** (hold: the record rocks back and forth until you let go), **beat roll** (hold to stutter a tiny slice of the beat), **rewind** (hold: the record spins backwards fast; let go and it plays on from there). Which electrode does what is set in `PAD_FUNCTIONS` in [`pads.py`](pads.py) |
-
-**OLED:** normally shows just the BPM, filling the screen. While an effect is active it fills the screen with one word: **ROLL**, **SCRATCH**, **REWIND**, **HOLD** (disc pads), **SKIP**, **HORN** (FX buttons), or **VOL xx%** for a second after turning the volume knob. It goes back to the BPM when you let go. The words are set in `LABELS` in [`pads.py`](pads.py) and in [`main.py`](main.py). The PiTFT shows only the current song, a scrolling waveform, and the next song.
-
-### Where your part plugs in
-- **Copper ring (Gaurav):** plug the MPR121 into the end of the Qwiic chain (address `0x5A`). `hw_test.py` already prints which pads are touched. Your code should turn finger movement into one number and set **`deck.platter`**:
-  - `1.0` = record spinning normally (no finger)
-  - `0.0` = finger holding the record still (silent)
-  - `> 1` faster forward, `< 0` backwards; e.g. `-2.0` = backwards at double speed
-
-  In [`main.py`](main.py), the main loop sets `deck.platter` once per pass (look for `platter = 1.0`); the disc pads already override it there, so the ring's value goes in the same spot. The audio engine needs no changes.
-- **PiTFT (Nishant):** everything on the screen is drawn in `_draw()` in [`display.py`](display.py) (layout sketch at the top of the file; colors and sizes are constants at the top). It runs in its own thread at 12 fps. Track info comes from `tracks/tracks.json`.
-- **Music:** put `.mp3`/`.wav` files in [`tracks/`](tracks/) (they play in filename order, so prefix `01_`, `02_`…) and add their BPM and key to `tracks/tracks.json`:
-  ```json
-  {"01_funky.mp3": {"bpm": 98, "key": "A minor"}}
-  ```
-
-### Hardware setup (already done on our Pi)
-- **Qwiic chain:** PiTFT Qwiic port → red button (`0x6E`) → green button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 2 (`0x6C`, air horn) → FX button 1 (`0x6F`, next track). The encoder (`0x36`) and OLED (`0x3C`) are on the chain too. Order doesn't matter electrically, but every address must be unique. ⚠️ The connector next to the Pi's USB ports labelled **FAN** looks like a Qwiic port but isn't: don't plug Qwiic cables into it.
-- **USB speaker:** its own volume is set to 50% (`amixer -c 2 sset PCM 50%` then `sudo alsactl store`); the encoder controls volume below that.
-
-### Troubleshooting
-| Problem | Fix |
-| :--- | :--- |
-| No sound | Check the speaker volume isn't 0%: `amixer -c 2`. If the card number changed, `aplay -l` shows it. Test with `speaker-test -D plughw:2,0 -c 2 -t sine -l 1`. |
-| `No audio output matching 'USB'` | Run `python3 main.py --list-devices` and use part of the speaker's name. |
-| A button doesn't respond but `hw_test` says OK | Two buttons probably share an address (every Qwiic button ships as `0x6F`). Unplug all but the new one and run `python3 set_button_address.py 0x6B` (any free address), then add it to `ADDR` in `hardware.py`. |
-| `Seesaw hardware ID returned 0xff` | Startup glitch on the slider/encoder; run again. If it keeps happening, check the Qwiic cables. |
-| PiTFT flickers or shows the IP screen | `sudo systemctl stop piscreen.service` |
-| `ModuleNotFoundError` | Activate `.venv` first, then `python3 -m pip install -r requirements.txt` |
-| Need to run without the PiTFT | `python3 main.py --device USB --no-screen` |
-
----
-
 ## 1. Concept
 
 ### The Idea
-A cardboard DJ turntable that lets anyone "scratch" and manipulate music with their fingers. After pressing Play (Qwiic button), the user can drag their finger around a copper-tape ring on the vinyl disc. Clockwise or counterclockwise motion speeds up, slows down, or scratches the track, and resting a finger on the center of the platter stops it. Extra copper pads trigger actions like looping or sound effects, a NeoSlider fader adjusts tempo, and a rotary encoder controls volume. The Mini PiTFT shows the current song, its waveform as it plays, and the next song coming up, and a small Qwiic OLED shows the current BPM.
+> An interactive DJ turntable that lets anyone jam out and mix music using FX buttons and a vinyl disc with copper-tape pads.
 
 ### Inspiration
-_TODO: Who is this for, and why does it matter?_
+_TODO: What inspired this, and why?_
 
 ### User Experience
 1. **Start:** The user presses the green **Play** button and a song from the playlist starts. The PiTFT shows the waveform and track info, and the OLED shows the BPM.
-2. **Scratch / speed:** The user drags a finger around the copper-tape ring on the vinyl. Clockwise and counterclockwise motion speeds up, slows down, or scratches the track depending on direction and speed.
-3. **Stop the record:** Resting a finger on the center of the platter stops playback, like holding a real record.
-4. **Effects:** Tapping extra copper pads triggers a loop or plays a sound effect.
-5. **Adjust:** Sliding the NeoSlider fader changes tempo (the OLED updates the BPM, and the fader's LEDs show faster/slower), and turning the rotary encoder changes volume.
-6. **Plan the next track:** The PiTFT shows which song is coming up next.
-7. **End:** The red **Stop** button stops the music.
+2. **Mix on the disc:** The user holds the copper pads on the vinyl. One freezes the record (like holding a real one), one scratches it back and forth, one stutters a slice of the beat (a beat roll), and one spins it backwards. Letting go puts the music back to normal.
+3. **Effects:** The FX buttons skip to the next track or play an air horn over the music. The OLED spells out each effect while it's active.
+4. **Adjust:** Sliding the NeoSlider fader changes tempo (the OLED displays the BPM, and the fader's LEDs show faster/slower), and turning the rotary encoder changes volume.
+5. **Plan the next track:** The PiTFT shows which song is coming up next.
+6. **End:** The red **Stop** button stops the music.
 
 ### Fall-back Plans
-- **Scratching isn't responsive enough:** Switch to discrete gestures. A clockwise swipe speeds up, a counterclockwise swipe slows down, and a fast back-and-forth plays a pre-recorded scratch sample
+- **Scratching isn't responsive enough or copper ring doesn't work:** Switch to discrete gestures with the Adafruit APDS9960 gesture sensor. A clockwise swipe speeds up, a counterclockwise swipe slows down, and a fast back-and-forth plays a pre-recorded scratch sample
 - **Real-time audio processing on the Pi is too slow:** Pre-render a few speed versions of each track (plus scratch samples) and switch between them
-- **Copper ring doesn't work for touch:** Use an Adafruit APDS9960 gesture sensor instead (e.g. swipe to speed up/slow down, hand distance for effects)
-- **Minimum viable version:** Play/Stop buttons, center stop pad, effect pads that trigger sounds, and the screen showing the current track. This still delivers a playful, touch-based DJ experience we can test with users
+- **Minimum viable version:** Play/Stop buttons, center stop pad, effect pads that trigger sounds, and the screen showing the current track
 
 
 ---
@@ -116,9 +48,9 @@ _TODO: Who is this for, and why does it matter?_
 | Dates | Goal |
 | :--- | :--- |
 | Nov 9–11 | Submit concept and form team |
-| Nov 16–18 | Design and storyboard. Get audio playback and key buttons working with Pi |
-| Nov 19–30 | Make the ring control playback speed and scratching. Add the stop pad, effect pads, rotary encoder, NeoSlider, and waveform display |
-| Week of Dec 1 | Functional check-off. Print out turntable deck, discs, and additional buttons. Test and iterate. |
+| Nov 16–18 | Sketches and draft 3D printing designs. Get audio playback and key buttons working with Pi |
+| Nov 19–30 | Add additional hardware (NeoSlider, buttons, copper pads, rotary encoder) and code in FX |
+| Week of Dec 1 | Functional check-off. Print out turntable deck, disc(s), and additional features as needed. Test and iterate. |
 | Dec 7 | Presentation and demo |
 | Dec 14 | Write-up and documentation due |
 
@@ -126,10 +58,10 @@ _TODO: Who is this for, and why does it matter?_
 | Part | Purpose | Have it? |
 | :--- | :--- | :--- |
 | Raspberry Pi 5 + power supply + microSD | Runs touch sensing, audio, and display | ✅ |
-| Adafruit MPR121 capacitive touch sensor | Reads the copper-tape ring and pads | ✅ |
-| Copper foil tape + alligator clips | Touch ring, center stop pad, and effect pads | ✅ (need extra tape) |
+| Adafruit MPR121 capacitive touch sensor | Reads the copper-tape pads on the disc | ✅ |
+| Copper foil tape + alligator clips | The four pad pairs on the disc | ✅ |
 | SparkFun Qwiic buttons (green, red) | Play / Stop | ✅ |
-| 2 more SparkFun Qwiic buttons | Effects: loop and air horn | ✅ |
+| 2 more SparkFun Qwiic buttons | Extra FX buttons | ✅ |
 | Adafruit rotary encoder + soft rubber knob | Volume control | ✅ |
 | Adafruit NeoSlider (I2C, `0x30`) | Tempo fader; LEDs show faster/slower | ✅ |
 | Adafruit Mini PiTFT + micro HDMI cable | Waveform and track info display (HDMI monitor if we need a bigger screen) | ✅ |
@@ -138,30 +70,101 @@ _TODO: Who is this for, and why does it matter?_
 | Breadboard | Wiring | ✅ |
 | USB speaker | Audio output (the Pi 5 has no headphone jack; USB avoids Bluetooth lag when scratching) | ✅ |
 | Bluetooth speaker | Backup audio output | ✅ |
-| Adafruit APDS9960 gesture sensor | Backup input if the copper ring doesn't work | ✅ |
-| Cardboard | Turntable enclosure and vinyl disc | ❌ |
-| Royalty-free/local audio tracks | Playlist | ❌ |
+| Adafruit APDS9960 gesture sensor | Backup input if the copper pads didn't work (not needed) | ✅ |
 
 ---
 
 ## 3. Design
 
-_Sketches, storyboards, photos, and videos showing how the idea evolved. What changed and why?_
-
-### Storyboard
+### Sketches
 <!-- ![storyboard](images/storyboard.jpg) -->
+TODO: _Add rough sketch image + short description_
 
-### Prototypes
+### 3D Printing Designs
 <!-- ![prototype v1](images/prototype_v1.jpg) -->
+TODO: _Add screenshots of design files + short description of each_
 
 ---
 
 ## 4. Technical Development
 
 ### System Architecture
-_Diagram of how the pieces connect (sensors → Pi → outputs / network / models)._
+**Hardware:** how each part connects to the Raspberry Pi.
 
-<!-- ![architecture](images/architecture.png) -->
+```mermaid
+flowchart LR
+    laptop["💻 Laptop<br/>SSH terminal"]
+    pi["Raspberry Pi 5"]
+    speaker["🔊 USB speaker"]
+
+    subgraph qwiic["I2C bus: Qwiic chain (every address unique)"]
+        direction LR
+        tft["Mini PiTFT<br/>Qwiic port"]
+        stop["Red Stop button<br/>0x6E"]
+        play["Green Play button<br/>0x6D"]
+        slider["NeoSlider<br/>0x30"]
+        mpr["MPR121 touch sensor<br/>0x5A"]
+        fx2["FX button 2: air horn<br/>0x6C"]
+        fx1["FX button 1: next track<br/>0x6F"]
+        enc["Rotary encoder<br/>0x36"]
+        oled["Qwiic OLED<br/>0x3C"]
+        tft --> stop --> play --> slider --> mpr --> fx2 --> fx1
+        tft -.-> enc
+        tft -.-> oled
+    end
+
+    disc["Vinyl disc<br/>8 copper pads = 4 pairs<br/>stop · scratch · roll · rewind"]
+
+    laptop -- "SSH / Wi-Fi" --> pi
+    pi -- "GPIO header: SPI screen + I2C" --> tft
+    pi -- "USB audio" --> speaker
+    mpr -- "one electrode per pad pair" --- disc
+```
+
+**Software:** what each file does while the deck is running.
+
+```mermaid
+flowchart LR
+    subgraph inputs["Inputs"]
+        hw["hardware.py<br/>buttons · encoder · slider"]
+        pads["pads.py<br/>disc pads → platter value"]
+    end
+
+    subgraph files["Files"]
+        tracks["tracks/<br/>songs + tracks.json BPM/key"]
+        horn["effects/Airhorn.mp3"]
+    end
+
+    main["main.py<br/>main loop, every ~5 ms"]
+
+    subgraph audio["audio_engine.py: Deck"]
+        deck["playhead speed =<br/>tempo × platter<br/>+ volume, loops, one-shot sounds"]
+    end
+
+    subgraph outputs["Outputs"]
+        speaker["🔊 USB speaker"]
+        oledout["OLED<br/>BPM or effect word"]
+        leds["Button + slider LEDs"]
+        tftout["PiTFT via display.py<br/>song · waveform · next song<br/>own thread, 12 fps"]
+        term["Terminal via terminal_ui.py<br/>songs · spinning disc · readings"]
+    end
+
+    hw --> main
+    pads --> main
+    tracks --> main
+    horn --> main
+    main -- "load, play/stop,<br/>tempo, volume, platter, trigger" --> deck
+    deck -- "audio callback" --> speaker
+    main --> oledout
+    main --> leds
+    main --> term
+    deck -- "playhead position" --> tftout
+    deck -- "playhead position" --> term
+```
+
+- **Qwiic chain:** PiTFT Qwiic port → red Stop button (`0x6E`) → green Play button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 2 (`0x6C`, air horn) → FX button 1 (`0x6F`, next track), plus the rotary encoder (`0x36`) and OLED (`0x3C`). Order doesn't matter, but every address must be unique. We changed the button addresses as needed with [`set_button_address.py`](set_button_address.py)
+- **Disc pads:** the disc has 8 copper pads wired in 4 neighbouring pairs; each pair is one MPR121 electrode. [`pads.py`](pads.py) maps electrodes to functions (`PAD_FUNCTIONS`), sets the OLED words (`LABELS`), and has the timing settings (scratch speed, roll length, rewind speed)
+- **PiTFT:** everything on the screen is drawn in `_draw()` in [`display.py`](display.py); colors and sizes are constants at the top of the file
 
 ### Software & Code
 | File | Description |
@@ -178,23 +181,23 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 | [`requirements.txt`](requirements.txt) | Python libraries |
 | `tracks/` | Music files (`.wav`/`.flac`/`.mp3`) and optional `tracks.json` with each track's BPM/key |
 
-### Setup & Run Instructions
-_Enough detail that you could rebuild this from scratch if you woke up with amnesia._
+### Other Notes
 
-**Qwiic chain:** PiTFT Qwiic port → red Stop button (`0x6E`) → green Play button (`0x6D`) → NeoSlider (`0x30`) → MPR121 touch sensor (`0x5A`) → FX button 2 (`0x6C`, air horn) → FX button 1 (`0x6F`, next track), plus the rotary encoder (`0x36`) and OLED (`0x3C`). Every Qwiic button ships as `0x6F`, so all but the last FX button had their address changed with [`set_button_address.py`](set_button_address.py), each while it was the only `0x6F` button on the bus (unplug the buttons further down the chain first).
+**USB speaker:** its own volume is set to 50% (`amixer -c 2 sset PCM 50%`, then `sudo alsactl store` to keep it after reboots); the encoder controls volume below that.
 
+**First-time installation** (on the Pi, in `Final Project` folder):
 ```bash
-# system libraries for audio
-sudo apt install -y libportaudio2 libsndfile1
+sudo apt install -y libportaudio2 libsndfile1   # system libraries for audio
+python3 -m venv .venv                           # create the virtual environment
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt      # Python libraries
+python3 hw_test.py                              # every part should say OK
+```
+After that, [`./lets_jam.sh`](lets_jam.sh) starts the deck (see [Final Demo](#6-final-demo)).
 
-# Python libraries (inside the project's .venv)
-python3 -m pip install -r requirements.txt
-
-# check every part is connected
-python3 hw_test.py
-
-# run the deck (--device USB picks the USB speaker; --list-devices shows outputs)
-python3 main.py --device USB
+**Adding music:** put `.mp3`/`.wav` files in [`tracks/`](tracks/). They play in filename order. Add each track's BPM and key to `tracks/tracks.json` so the screens can show them:
+```json
+{"Party Rock Anthem - LMFAO.mp3": {"bpm": 130, "key": "F minor"}}
 ```
 
 ---
@@ -202,16 +205,18 @@ python3 main.py --device USB
 ## 5. Testing and Iteration
 
 ### Test Plan
-_Who will you test with, what tasks will they do, and what are you trying to learn?_
+TODO: _What tasks are you testing, and what are you trying to learn?_
 
-### Test Sessions
+### Testing
 | Participant | Date | Observations | Key Feedback |
 | :--- | :--- | :--- | :--- |
 | P1 | | | |
 | P2 | | | |
 
 ### Changes Made
-_What did you revise in code, hardware, or design after testing, and why?_
+TODO: _What did you revise in code, hardware, or design after testing, and why?_
+
+- **Dropped the copper-tape ring for four touch pads.** Our original design had a copper ring around the disc: dragging a finger around it would scratch or change the speed, and a pad in the center would stop the record. We replaced it with four pad pairs on the disc, each with its own effect (stop, scratch, beat roll, rewind). A ring can only really do one thing, moving the record, so it limited the deck to stopping and scratching. Separate pads let us add more DJ moves while keeping the disc just as hands-on. The scratch is now a built-in back-and-forth motion instead of following the finger.
 
 ---
 
@@ -223,11 +228,38 @@ _Photos and video of the finished device, plus a description of what it can do._
 
 **Video of people using it:** _link_
 
+### Running the deck
+SSH into the Pi (under the `Final Project` folder), then run [`lets_jam.sh`](lets_jam.sh) to start the experience. Press **Ctrl+C** to quit.
+
+### Controls
+| Control | What it does |
+| :--- | :--- |
+| **Green button** | Play / Resume |
+| **Red button** | Stop |
+| **Rotary Encoder** | Volume: Starts at 50%; clockwise = louder. One full turn covers 0% to 100% |
+| **FX button 1** (`0x6F`) | Skips to the **next track** (loops through all songs loaded in `tracks/`) |
+| **FX button 2** (`0x6C`) | Plays **air horn** effect over the music (from [`effects/Airhorn.mp3`](effects/)) |
+| **NeoSlider** | Tempo: −25% to +25% (the middle zone is the original speed). BPM is shown on the OLED. |
+| **Disc pads** (MPR121) | Four touch pads, activated when touched/held down: **stop** (freeze the record), **scratch** (rocks back and forth), **beat roll** (stutters a slice of the beat), **rewind** (spins backwards fast). Let go and the music carries on |
+
+### Terminal UI
+Displays the song that's playing and the one up next, with a spinning record animation that follows the interaction on the deck (stops, speeds up, rewinds, etc. based on user actions), the volume and tempo (BPM and % change), and active FX along the bottom.
+
+TODO: _Add screenshot_
+
+### Troubleshooting
+| Problem | Fix |
+| :--- | :--- |
+| A button doesn't respond but `hw_test.py` says OK | Two buttons probably share an address. Unplug all but the new one, run `python3 set_button_address.py 0x6B` (any free address), and add it to `ADDR` in [`hardware.py`](hardware.py) |
+| PiTFT flickers or shows the IP screen | `sudo systemctl stop piscreen.service` (`lets_jam.sh` does this for you) |
+| `ModuleNotFoundError` | Activate `.venv` first, then `python3 -m pip install -r requirements.txt` |
+| `Permission denied` running `./lets_jam.sh` | `chmod +x lets_jam.sh` once, or run `bash lets_jam.sh` |
+
 ---
 
 ## 7. Reflections
 
-_What did you learn? What would you do differently? What do you wish you knew at the start?_
+TODO: _What did you learn? What would you do differently? What do you wish you knew at the start?_
 
 ---
 
@@ -235,7 +267,7 @@ _What did you learn? What would you do differently? What do you wish you knew at
 
 | Member | Contributions |
 | :--- | :--- |
-| Neeha Ravula | **Audio engine:** playback, scratch/speed changes, stopping when a finger rests on the platter, loop/sound-effect pads, and NeoSlider (tempo) and rotary encoder (volume) controls. **Documentation:** code archive and README on GitHub. |
-| Gaurav Patel | **Touch sensing:** wires the copper-tape ring and pads to the MPR121 and writes the code that turns finger movement around the ring into direction and speed. |
-| Nishant Ray | **Display + turntable:** builds the PiTFT/HDMI interface (waveform, track info, next song's key/BPM) and the cardboard turntable. |
-| All of us | User testing, the demo video, 3D printing, and reflections/documentation. We synced up weekly to make progress and test. |
+| Neeha Ravula | Built the **audio engine**, from loading to playing tracks; **hardware controls** including Qwiic connections and code for all controls (Play/Stop and FX buttons, NeoSlider, rotary encoder); **terminal UI and scripts** |
+| Gaurav Patel | Worked on **fabrication,** 3D-printing designs and printing; wiring the **touch pads** by adding the copper tape to the discs and making sure they work with the touch sensor and code; **user testing** with participants. |
+| Nishant Ray | Set up **displays** for the PiTFT and OLED interfaces (waveform, track info, next song's key/BPM); **user testing** with participants; **written reflections** in the README. |
+| All of us | Ideation and initial design, plus visual and written documentation. |
