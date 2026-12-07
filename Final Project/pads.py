@@ -22,8 +22,8 @@ LABELS = {"stop": "HOLD", "scratch": "SCRATCH", "roll": "ROLL", "rewind": "REWIN
 
 SCRATCH_TIME = 0.25    # seconds per back-and-forth scratch stroke
 SCRATCH_SPEED = 4.0    # peak record speed during a stroke (x normal)
-ROLL_BEATS = 0.5       # length of the repeated slice while rolling
-ROLL_SECONDS_NO_BPM = 0.25
+ROLL_BEATS = 1.0       # length of the repeated slice while rolling (1 beat)
+ROLL_SECONDS_NO_BPM = 0.5
 REWIND_SPEED = 5.0     # how fast it spins backwards while held (x normal)
 
 
