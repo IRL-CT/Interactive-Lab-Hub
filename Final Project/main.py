@@ -35,6 +35,7 @@ import sounddevice as sd
 
 import hardware as hw
 from audio_engine import Deck, demo_track, air_horn
+from terminal_ui import Panel
 
 HERE = Path(__file__).parent
 TRACKS_DIR = HERE / "tracks"
@@ -49,6 +50,7 @@ JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
 JOG_WINDOW = 0.08             # seconds of encoder history used to measure speed
 JOG_RELEASE = 0.15            # no clicks for this long = hand lifted, record spins normally
 OLED_EVERY = 0.1              # seconds between OLED redraws
+TERMINAL_EVERY = 0.08         # seconds between terminal panel redraws (spinning disc frame rate)
 EFFECT_MIN_SHOW = 0.5         # a quick button tap still shows its word on the OLED this long
 VOLUME_SHOW = 1.0             # OLED shows "VOL xx%" this long after the last volume change
 
@@ -164,6 +166,8 @@ def main():
     flash, flash_until = "", 0.0   # word shown on the OLED after a quick FX tap
     last_vol_change = -99.0
     oled_was = None
+    panel = Panel()
+    last_panel = 0.0
 
     try:
         while True:
@@ -177,7 +181,6 @@ def main():
                 oled.big("SKIP")                      # show it right away: loading takes a moment
                 index = (index + 1) % len(playlist)   # after the last track, back to the first
                 track = load(index)                   # keeps playing if it was playing
-                print(f"\nNext track: {track['name']}")
                 flash, flash_until = "SKIP", time.monotonic() + EFFECT_MIN_SHOW
             if fx2_btn and fx2_btn.was_pressed():
                 deck.trigger(fx2_sound)
@@ -242,6 +245,7 @@ def main():
                 effect = flash
             else:
                 effect = ""
+            button_fx = effect
             effect = pad_tag or effect or (f"VOL {vol:.0%}" if now - last_vol_change < VOLUME_SHOW else "")
             what = effect or "BPM"
             if what != oled_was or now - last_oled > OLED_EVERY:   # redraw at once when it changes
@@ -252,14 +256,23 @@ def main():
                     big = f"{bpm * deck.tempo:.1f} BPM" if bpm else f"{deck.tempo:.0%}"
                     oled.big(big)   # just the BPM, filling the screen
                 oled_was, last_oled = what, now
-                print(f"{'PLAY' if deck.playing else 'STOP'}  {mode:5s}  tempo {deck.tempo:.2f}  "
-                      f"platter {deck.platter:+.2f}  vol {vol:4.0%}  "
-                      f"{deck.seconds():5.1f}/{deck.length():.0f}s  {track['name']}   ", end="\r")
+
+            # Terminal panel: track names, spinning disc, and the live readings.
+            if now - last_panel > TERMINAL_EVERY:
+                next_name = playlist[(index + 1) % len(playlist)]["name"] if len(playlist) > 1 else "none"
+                bpm = track.get("bpm")
+                fx = [f for f in (pad_tag or button_fx, "LOOP" if deck.loop and pad_tag != "ROLL" else "",
+                                  "JOG" if mode == "JOG" else "") if f]
+                panel.draw(track["name"], next_name, deck.seconds(), vol,
+                           f"{bpm * deck.tempo:.1f}" if bpm else f"? (tempo {deck.tempo:.0%})",
+                           deck.platter, ", ".join(fx))
+                last_panel = now
 
             time.sleep(0.005)
     except KeyboardInterrupt:
-        print()
+        pass
     finally:
+        panel.close()
         if screen:
             screen.stop()
         deck.close()

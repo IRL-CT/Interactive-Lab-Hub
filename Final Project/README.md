@@ -168,9 +168,11 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 ### Software & Code
 | File | Description |
 | :--- | :--- |
+| [`lets_jam.sh`](lets_jam.sh) | One-command start: turns on the venv, frees the PiTFT, runs `main.py --device USB` |
 | [`main.py`](main.py) | Runs the deck: connects the buttons, encoder, NeoSlider, OLED, and PiTFT to the audio engine |
 | [`pads.py`](pads.py) | Disc touch pads (MPR121): stop, scratch, beat roll, and rewind |
 | [`display.py`](display.py) | PiTFT screen: current song, scrolling waveform, and the next song |
+| [`terminal_ui.py`](terminal_ui.py) | Live terminal panel: current/next song, a spinning ASCII record, and volume, BPM, platter, and FX |
 | [`audio_engine.py`](audio_engine.py) | Virtual record deck: variable-speed, reverse (scratch), and stop playback, plus a built-in demo beat |
 | [`hardware.py`](hardware.py) | I2C addresses and wrappers for each Qwiic part |
 | [`hw_test.py`](hw_test.py) | Checks every part on the I2C bus and shows live readings |
