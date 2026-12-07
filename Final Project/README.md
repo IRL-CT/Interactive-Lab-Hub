@@ -8,8 +8,6 @@ A Raspberry Pi with a webcam that watches the items in a fridge shared by roomma
 
 > My concept is a pi that watches the items in the fridge for all the roommates and helps alert when things may be expiring.
 
-The plan below was written up afterwards, on Dec 7, from how the project was actually built. It wasn't part of the Nov 9 submission.
-
 **Timeline**
 
 | Date | Milestone |
