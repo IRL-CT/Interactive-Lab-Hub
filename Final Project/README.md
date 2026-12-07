@@ -39,6 +39,8 @@ python3 hw_test.py                             # every part should say OK (mpr12
 python3 main.py --device USB                   # Ctrl+C to quit
 ```
 
+**Shortcut:** `./lets_jam.sh` does the venv, PiTFT and `main.py --device USB` steps in one go, from any folder. Extra options pass through, e.g. `./lets_jam.sh --no-screen`.
+
 ### Controls
 | Control | What it does |
 | :--- | :--- |
