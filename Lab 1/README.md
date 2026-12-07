@@ -44,7 +44,7 @@ Frames:
 4. Another synchronized burst lights up the surroundings.
 5. The person stops and watches the repeating pattern in surprise.
 
-![Storyboard1](./Storyboard1.png)
+![Storyboard1](./imgs/Storyboard1.png)
 
 ### **Storyboard 2: Group Synchronization** 
 **How does synchrony emerge?** A group of fireflies flashing at different times, until they eventually become synchronized (gradual synchronization).
@@ -55,7 +55,7 @@ Frames:
 4. Their flashes become closer together.
 5. Everyone flashes together and continues synchronized flashing.
 
-![Storyboard2](./Storyboard2.jpeg)
+![Storyboard2](./imgs/Storyboard2.jpeg)
 
 
 ### **Storyboard 3: Courtship**
@@ -68,7 +68,7 @@ Frames:
 5. The males flash again, responding/continuing the courtship sequence.
 6. The female responds again during the next dark interval.
 
-![Storyboard3](./Storyboard3.jpeg)
+![Storyboard3](./imgs/Storyboard3.jpeg)
 
 **Summarize the feedback you got here.**
 
@@ -122,9 +122,9 @@ One of our main concerns was making the interaction recognizable. In our first p
 
 We also wanted to keep the costume simple so that it would not interfere with the phone's light. The paper design allows the light to remain visible while giving the device the appearance of a firefly. Recording outside in a darker environment also gives us the opportunity to recreate the natural setting more closely and make the flashes stand out.
 
-![Firefly costume](./Costume1.jpeg)
-![Firefly costume 2](./Costume2.jpeg)
-![Firefly costume 3](./Costume3.jpeg)
+![Firefly costume](./imgs/Costume1.jpeg)
+![Firefly costume 2](./imgs/Costume2.jpeg)
+![Firefly costume 3](./imgs/Costume3.jpeg)
 
 
 ## Part F. Record
@@ -160,7 +160,7 @@ Overall, the feedback was positive about our explanation of firefly synchrony an
 We remixed the modality by adding both light and sound to the final video performance. The paper fireflies also helped make the interaction easier for viewers to understand, while changing the setting to an outdoor area with trees and vegetation helped recreate an environment closer to where the real phenomenon occurs.
 
 Our initial first storyboard focused on two fireflies gradually synchronizing their flashes. However, based on the feedback we received, we realized that it was too similar to our second storyboard, which also focused on the synchronization process. Therefore, we redesigned the first storyboard to explore a different perspective, focusing instead on how a human observer experiences the masterwork and reacts to the synchronized flashing.
-![OriginalStoryboard](./Storyboard1old.jpeg)
+![OriginalStoryboard](./imgs/Storyboard1old.jpeg)
 
 ---
 
