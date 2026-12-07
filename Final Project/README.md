@@ -268,6 +268,10 @@ The camera code records several issues it was designed to address, including dar
 
 The sensor utility printed a running count. The web app added round boundaries, live feedback, and saved scores. Demo mode allowed the timed flow and rankings to be checked independently. Browser testing verified a simulated basket during the round and the final result. Server testing verified that counts stop at the deadline and that completed scores persist.
 
+### Additional Iteration: Audio Playback
+
+We tried playing the countdown, horns, and basket chimes through a speaker connected to the Raspberry Pi. During play, some cues were too quiet and the basket chime did not play consistently after a score. We switched to browser audio so the laptop running the scoreboard also plays the game sounds through its speakers.
+
 ## 10. Functional Checkoff
 
 The core physical interaction is a shot at a moving hoop that produces one point for a made basket. The available checks cover sensor startup and the web interaction. The official course checkoff outcome and teaching team feedback are unconfirmed.
@@ -349,6 +353,8 @@ Participant feedback is unavailable. The documented changes come from mechanical
 
 The documented prototype consists of a miniature hoop and backboard on a guided rack-and-pinion mechanism, a Raspberry Pi, an APDS-9960 scoring input, and a browser scoreboard. The browser implementation handles one timed round at a time and saves scores locally. The original plan centered on camera-based scoring. The implemented game uses proximity events, and the camera code remains available for comparison. The server starts the hoop sweep when the countdown ends and parks it in the center when the round ends.
 
+We also incorporated a 128 × 32 SparkFun Qwiic OLED so players can see the time remaining and basket count on the arcade itself. The OLED shows the same live timer and score as the browser scoreboard and holds the final score until the next round. [OLED setup](#qwiic-oled-score-display)
+
 ### Final Project Photographs
 
 **#TODO:** Insert photographs of the front, rear, enclosure interior, moving mechanism, scoring sensor placement, electronics, and completed assembly.
@@ -402,6 +408,8 @@ python arcade_web.py
 Open [http://localhost:8000](http://localhost:8000) on the Pi. For a phone or laptop on the same network, start with `python arcade_web.py --host 0.0.0.0`, then open `http://<pi-ip>:8000` on that device. Run one APDS-9960 reader and one motor controller at a time. If the sensor disconnects or moves, restart the server to recalibrate. Run `python arcade_web.py --help` for options such as `--gain` and `--trigger-delta`.
 
 ### Speaker and Voice Cues
+
+For the laptop speaker setup we used, start the server with `python arcade_web.py --browser-audio` and open the scoreboard on the laptop.
 
 The Pi plays countdowns, horns, and basket chimes through its default audio output using `aplay`, the same player used in Lab 3. Select the USB speaker as the Pi's default output. Audio stays on the Pi when someone starts a round from a phone or laptop. Use `--speaker` to require `aplay` or `--browser-audio` to play through the device running the browser. On systems without `aplay`, the browser plays the audio by default. Install `alsa-utils` if `aplay` is missing on the Pi. [Raspberry Pi audio output setup](https://www.raspberrypi.com/documentation/computers/configuration.html#change-audio-output)
 
