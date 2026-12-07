@@ -1,6 +1,6 @@
 import math
 import adafruit_ssd1306
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 
 class ManifestOLED:
@@ -20,7 +20,24 @@ class ManifestOLED:
         image = Image.new("1", (128, 32))
         draw = ImageDraw.Draw(image)
 
-        if phase == "idle":
+        if phase == "select":
+            font = ImageFont.load_default()
+            draw.text(
+                (64, 5), "FIND YOUR TOKEN",
+                font=font, fill=1, anchor="mt"
+            )
+
+            label = (color or "").upper()
+            text_image = Image.new("1", (64, 12))
+            td = ImageDraw.Draw(text_image)
+            td.text((32, 0), label, font=font,
+                    fill=1, anchor="mt")
+            text_image = text_image.resize(
+                (128, 24), Image.Resampling.NEAREST
+            )
+            image.paste(text_image, (0, 12))
+
+        elif phase == "idle":
             level = 0.08 + 0.92 * (
                 0.5 - 0.5 * math.cos(t * 2 * math.pi / 4)
             )
@@ -50,7 +67,7 @@ class ManifestOLED:
                         (x, 28-h, x+8, 28), fill=1
                     )
 
-        elif color == "RED":
+        elif color == "PINK":
             for i in range(3):
                 cx = 24 + i * 40
                 s = 0.85 + 0.15 * math.sin(t * 5)
@@ -70,7 +87,7 @@ class ManifestOLED:
 
                 draw.polygon(points, fill=1)
 
-        elif color == "PURPLE":
+        elif color == "GREEN":
             for i in range(3):
                 r = 4 + ((t * 0.45 + i/3) % 1) * 54
                 h = r * 0.25

@@ -21,28 +21,21 @@ def generate_manifestation(category):
 
     theme = themes.get(category, category)
 
-    prompt = f"""You are a gentle oracle crystal.
+    prompt = f"""Write a blessing about {theme}.
 
-Write a personal blessing about {theme}.
+Start with "May you".
+Write exactly one sentence.
+Use 12 to 20 words.
+Make it warm, poetic, and natural.
+Do not give advice.
 
-Begin with "May you".
-Write one sentence of 15 to 25 words.
-Sound warm, sincere, and quietly magical.
-Use natural spoken English.
-Do not give instructions or predict the future.
-No emojis or extra commentary.
-
-Put the blessing in affirmation.
+Return the sentence in affirmation.
 Set action to an empty string.
 """
 
     payload = {
         "model": MODEL,
-        "system": (
-            "You are MANIFEST, a reflective AI device "
-            "that encourages positive intentions "
-            "and practical actions."
-        ),
+        "system": "You are a gentle oracle offering poetic blessings, not advice or predictions.",
         "prompt": prompt,
         "think": False,
         "stream": False,
@@ -56,7 +49,7 @@ Set action to an empty string.
             "required": ["affirmation", "action"]
         },
         "options": {
-            "temperature": 0.4,
+            "temperature": 0.6,
             "num_predict": 100
         }
     }
@@ -71,6 +64,22 @@ Set action to an empty string.
 
     result = json.loads(response.json()["response"])
 
+    blessing = result.get("affirmation", "").strip()
+
+    if not blessing.lower().startswith("may you "):
+        raise ValueError("Invalid blessing opening")
+
+    if not 12 <= len(blessing.split()) <= 25:
+        raise ValueError("Invalid blessing length")
+
+    if len([x for x in blessing.split(".") if x.strip()]) != 1:
+        raise ValueError("Multiple sentences")
+
+    if not blessing.endswith("."):
+        blessing += "."
+
+    result["affirmation"] = blessing
+    result["action"] = ""
     return result
 
 

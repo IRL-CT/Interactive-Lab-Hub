@@ -8,7 +8,7 @@ MODEL = "/home/pi/Interactive-Lab-Hub/Lab 3/voices/en_US-ryan-medium.onnx"
 
 AUDIO_DEVICE = "plughw:CARD=UACDemoV10,DEV=0"
 
-LENGTH_SCALE = 1.4
+LENGTH_SCALE = 1.05
 SENTENCE_SILENCE = 1.0
 PITCH = -300
 
