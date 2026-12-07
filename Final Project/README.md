@@ -2,6 +2,41 @@
 
 A Raspberry Pi with a webcam that watches the items in a fridge shared by roommates and alerts each person when something of theirs may be expiring.
 
+## Concept and plan
+
+**Original concept (submitted Nov 9):**
+
+> My concept is a pi that watches the items in the fridge for all the roommates and helps alert when things may be expiring.
+
+The plan below was written up afterwards, on Dec 7, from how the project was actually built. It wasn't part of the Nov 9 submission.
+
+**Timeline**
+
+| Date | Milestone |
+|---|---|
+| Nov 9 | Concept submitted |
+| Nov 11 – 18 | Team formation and working sessions |
+| Week of Dec 1 | Functional check-off <!-- TODO (Aryan): did the check-off happen, and what was shown? --> |
+| Dec 7 | Webcam version built and tested on the Pi, first real test, demo video, in-class presentation |
+| Dec 14 | Write-up and documentation due |
+
+**Parts**
+
+| Part | Used for |
+|---|---|
+| Raspberry Pi 5 Model B (Raspberry Pi OS, Debian 12 bookworm) | runs `fridge_watch.py`: camera, YOLO, MediaPipe, MQTT |
+| USB 1080p webcam (generic, USB ID `32e6:9221`) | sees the items and the finger counts |
+| Laptop | runs `fridge_board.py`: fridge contents and alert notifications |
+| Wi-Fi (a phone hotspot during testing) and the class MQTT broker `farlab.infosci.cornell.edu` | carries the alerts from the Pi to the laptop |
+
+**Core technical loop** (what has to work for the project to work at all): an item is held up and recognized, a roommate claims it, and that roommate is alerted before it expires.
+
+**Fallback plans**
+
+- *YOLO doesn't recognize the item* (it only knows about a dozen foods, and has no class for potatoes or milk cartons): the roommate picks the item from a short list or types its name instead. Not built yet.
+- *Finger counting is unreliable:* use one touch pad per roommate (the MPR121 from Lab 6) or a keypad to claim items.
+- *The broker or Wi-Fi is down:* alerts still print on the Pi, and the item list is saved in `items.json` (already built).
+
 ## Demo video
 
 [![Fridge Watch demo](https://img.youtube.com/vi/s6J65SfIj9k/0.jpg)](https://youtu.be/s6J65SfIj9k)
@@ -13,6 +48,10 @@ https://youtu.be/s6J65SfIj9k
 ![Fridge Watch setup: Pi and webcam on the kitchen counter next to the fridge](imgs/setup.jpg)
 
 The Pi and webcam sit on the counter next to the fridge. A laptop runs the board that shows the fridge's contents and pops up alerts.
+
+![What the Pi's camera sees, with the status bar drawn by fridge_watch.py](imgs/camera_view.jpg)
+
+The Pi's camera view as served by `--web`. The status bar at the top tells the user what to do next ("Hold an item up to the camera", "banana: show fingers", "Done! Take the item away").
 
 ## How it works
 
