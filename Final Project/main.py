@@ -153,7 +153,6 @@ def main():
         return t
 
     track = load(index)
-    print(f"Loaded: {track['name']}  ({len(playlist) or 'no'} tracks in tracks/)")
 
     mode = "VOL"
     vol_clicks = round(START_VOLUME * VOLUME_CLICKS_PER_TURN)   # 0 = silent, 24 = full

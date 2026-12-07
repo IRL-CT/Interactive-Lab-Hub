@@ -26,5 +26,4 @@ if systemctl is-active --quiet piscreen.service 2>/dev/null; then
     sudo systemctl stop piscreen.service
 fi
 
-echo "Let's jam!"
 exec python3 main.py --device USB "$@"
