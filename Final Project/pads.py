@@ -4,9 +4,9 @@ The disc has 8 pads wired in 4 neighbouring pairs; each pair is one MPR121 elect
 and works like a button with its own function:
 
     stop     hold to freeze the record; let go and it keeps playing
-    scratch  each touch is one scratch stroke (back, then forward): tap or rub fast to scratch
+    scratch  hold to scratch: the record rocks back and forth until you let go
     roll     hold to repeat a tiny slice of the beat (stutter); let go to continue
-    rewind   touch once: the record spins backwards fast for a moment, then plays on
+    rewind   hold to spin the record backwards fast; let go and it plays on from there
 
 Change PAD_FUNCTIONS to match which electrode number each pair is wired to
 (hw_test.py prints the numbers as you touch them).
@@ -20,12 +20,11 @@ import hardware as hw
 PAD_FUNCTIONS = {1: "stop", 2: "scratch", 3: "roll", 4: "rewind"}
 LABELS = {"stop": "HOLD", "scratch": "SCRATCH", "roll": "ROLL", "rewind": "REWIND"}  # shown on the OLED
 
-SCRATCH_TIME = 0.25    # seconds per scratch stroke
+SCRATCH_TIME = 0.25    # seconds per back-and-forth scratch stroke
 SCRATCH_SPEED = 4.0    # peak record speed during a stroke (x normal)
 ROLL_BEATS = 0.5       # length of the repeated slice while rolling
 ROLL_SECONDS_NO_BPM = 0.25
-REWIND_TIME = 0.8      # seconds of spinning backwards
-REWIND_SPEED = 5.0     # how fast it spins backwards (x normal)
+REWIND_SPEED = 5.0     # how fast it spins backwards while held (x normal)
 
 
 class TouchPads:
@@ -34,7 +33,6 @@ class TouchPads:
         self.deck = deck
         self._prev = set()
         self._stroke_start = None
-        self._rewind_until = 0.0
         self._saved_loop = None
         self._rolling = False
 
@@ -55,9 +53,7 @@ class TouchPads:
         deck = self.deck
 
         if "scratch" in pressed:
-            self._stroke_start = now
-        if "rewind" in pressed:
-            self._rewind_until = now + REWIND_TIME
+            self._stroke_start = now   # strokes are timed from the moment you touch
         if "roll" in pressed and not self._rolling:
             self._saved_loop = deck.loop
             deck.loop_on(ROLL_BEATS * 60 / bpm if bpm else ROLL_SECONDS_NO_BPM)
@@ -67,28 +63,13 @@ class TouchPads:
             self._rolling = False
 
         # Record speed, most important first.
-        platter = None
+        # Record speed and OLED label while a pad is held, most important first.
         if "stop" in down:
-            platter = 0.0
-        elif now < self._rewind_until:
-            platter = -REWIND_SPEED
-        elif self._stroke_start is not None:
+            return 0.0, LABELS["stop"]
+        if "rewind" in down:
+            return -REWIND_SPEED, LABELS["rewind"]
+        if "scratch" in down:
+            # smooth back-and-forth strokes, backwards first; each one ends where it started
             t = now - self._stroke_start
-            if t < SCRATCH_TIME:
-                # one smooth back-and-forth: backwards first, ends where it started
-                platter = -SCRATCH_SPEED * math.sin(2 * math.pi * t / SCRATCH_TIME)
-            else:
-                self._stroke_start = None
-
-        # OLED label: shown while the pad is touched (or its effect is still running).
-        if "stop" in down:
-            label = LABELS["stop"]
-        elif "rewind" in down or now < self._rewind_until:
-            label = LABELS["rewind"]
-        elif "scratch" in down or self._stroke_start is not None:
-            label = LABELS["scratch"]
-        elif self._rolling:
-            label = LABELS["roll"]
-        else:
-            label = ""
-        return platter, label
+            return -SCRATCH_SPEED * math.sin(2 * math.pi * t / SCRATCH_TIME), LABELS["scratch"]
+        return None, (LABELS["roll"] if self._rolling else "")
