@@ -89,7 +89,7 @@ TODO: _Add screenshots of design files + short description of each_
 ## 4. Technical Development
 
 ### System Architecture
-**Hardware:** how each part connects to the Raspberry Pi.
+**Hardware:** how each part connects to the Raspberry Pi
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ flowchart LR
     mpr -- "one electrode per pad pair" --- disc
 ```
 
-**Software:** what each file does while the deck is running.
+**Software:** what each file does while the deck is running
 
 ```mermaid
 flowchart LR
@@ -268,6 +268,6 @@ TODO: _What did you learn? What would you do differently? What do you wish you k
 | Member | Contributions |
 | :--- | :--- |
 | Neeha Ravula | Built the **audio engine**, from loading to playing tracks; **hardware controls** including Qwiic connections and code for all controls (Play/Stop and FX buttons, NeoSlider, rotary encoder); **terminal UI and scripts** |
-| Gaurav Patel | Worked on **fabrication,** 3D-printing designs and printing; wiring the **touch pads** by adding the copper tape to the discs and making sure they work with the touch sensor and code; **user testing** with participants. |
-| Nishant Ray | Set up **displays** for the PiTFT and OLED interfaces (waveform, track info, next song's key/BPM); **user testing** with participants; **written reflections** in the README. |
-| All of us | Ideation and initial design, plus visual and written documentation. |
+| Gaurav Patel | Worked on **fabrication,** 3D-printing designs and printing; wiring the **touch pads** by adding the copper tape to the discs and making sure they work with the touch sensor and code; **user testing** with participants |
+| Nishant Ray | Set up **displays** for the PiTFT and OLED interfaces (waveform, track info, next song's key/BPM); **user testing** with participants; **written reflections** in the README |
+| All of us | Ideation and initial design, plus visual and written documentation |
