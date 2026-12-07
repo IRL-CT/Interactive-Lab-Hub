@@ -9,8 +9,8 @@ Controls (until the copper ring is built):
   red button      stop
   NeoSlider       tempo (middle = original speed; LEDs: green = 100%,
                   orange = faster, blue = slower)
-  encoder turn    VOL mode: volume. The knob's position at startup = 0% (silent);
-                  one full turn clockwise = 100%. Point it at the 0 mark before starting.
+  encoder turn    VOL mode: volume. Starts at 50%; clockwise = louder. One full turn
+                  covers 0% -> 100%, so half a turn either way from startup hits 0% or 100%.
                   JOG mode: acts like your hand on the record (scratch)
   encoder press   switch between VOL and JOG
   FX button 1     next track (loops through everything in tracks/; keeps playing if it was)
@@ -44,6 +44,7 @@ AUDIO_EXTS = {".wav", ".flac", ".mp3", ".ogg"}
 TEMPO_RANGE = 0.25            # slider ends = -25% / +25% speed
 TEMPO_CENTER_ZONE = 0.04      # slider within this of the middle = exactly 100%
 VOLUME_CLICKS_PER_TURN = 24   # encoder clicks in one full turn = 0% -> 100%
+START_VOLUME = 0.5            # volume when the deck starts
 JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
 JOG_WINDOW = 0.08             # seconds of encoder history used to measure speed
 JOG_RELEASE = 0.15            # no clicks for this long = hand lifted, record spins normally
@@ -153,8 +154,8 @@ def main():
     print(f"Loaded: {track['name']}  ({len(playlist) or 'no'} tracks in tracks/)")
 
     mode = "VOL"
-    vol_clicks = 0             # clicks clockwise from the startup position (0 = silent)
-    deck.volume = 0.0
+    vol_clicks = round(START_VOLUME * VOLUME_CLICKS_PER_TURN)   # 0 = silent, 24 = full
+    deck.volume = vol_clicks / VOLUME_CLICKS_PER_TURN
     if screen:
         screen.start()
     jog = deque()          # (time, clicks) from recent encoder turns

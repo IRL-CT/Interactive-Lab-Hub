@@ -47,7 +47,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | Green button | Play / resume |
 | Red button | Stop |
 | NeoSlider | Tempo, −25% to +25%; the middle is 100% (original speed). OLED shows BPM. LEDs: green = 100%, orange = faster, blue = slower |
-| Encoder turn (**VOL** mode) | Volume. **Point the knob straight up (the 0 mark) before starting `main.py`**: that position is 0% (silent), and one full turn clockwise is 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup |
+| Encoder turn (**VOL** mode) | Volume. Starts at **50%**; clockwise = louder, counterclockwise = quieter. One full turn covers 0% to 100%, so half a turn from where it started reaches 0% or 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup (set `START_VOLUME` in `main.py` to change it) |
 | Encoder press | Switch between **VOL** and **JOG** |
 | FX button 1 (`0x6F`, end of the chain) | **Next track:** skips to the next song in `tracks/` (alphabetical order, back to the first after the last); keeps playing if it was playing |
 | FX button 2 (`0x6C`, next to the touch sensor) | **Air horn** over the music (plays [`effects/Airhorn.mp3`](effects/); swap that file to change the sound) |
