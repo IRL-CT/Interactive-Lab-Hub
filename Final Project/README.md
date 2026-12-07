@@ -47,12 +47,10 @@ python3 main.py --device USB                   # Ctrl+C to quit
 | Green button | Play / resume |
 | Red button | Stop |
 | NeoSlider | Tempo, −25% to +25%; the middle is 100% (original speed). OLED shows BPM. LEDs: green = 100%, orange = faster, blue = slower |
-| Encoder turn (**VOL** mode) | Volume. Starts at **50%**; clockwise = louder, counterclockwise = quieter. One full turn covers 0% to 100%, so half a turn from where it started reaches 0% or 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup (set `START_VOLUME` in `main.py` to change it) |
-| Encoder press | Switch between **VOL** and **JOG** |
+| Encoder turn | Volume. Starts at **50%**; clockwise = louder, counterclockwise = quieter. One full turn covers 0% to 100%, so half a turn from where it started reaches 0% or 100%. The encoder has no fixed positions, so the code counts from wherever it points at startup (set `START_VOLUME` in `main.py` to change it) |
 | FX button 1 (`0x6F`, end of the chain) | **Next track:** skips to the next song in `tracks/` (alphabetical order, back to the first after the last); keeps playing if it was playing |
 | FX button 2 (`0x6C`, next to the touch sensor) | **Air horn** over the music (plays [`effects/Airhorn.mp3`](effects/); swap that file to change the sound) |
 | Disc pads (MPR121) | 4 pairs of copper pads, each a button: **stop** (hold to freeze the record, let go to continue), **scratch** (hold: the record rocks back and forth until you let go), **beat roll** (hold to stutter a tiny slice of the beat), **rewind** (hold: the record spins backwards fast; let go and it plays on from there). Which electrode does what is set in `PAD_FUNCTIONS` in [`pads.py`](pads.py) |
-| Encoder turn (**JOG** mode) | Acts like a hand on the record: fast turns scratch, counterclockwise plays backwards, pausing holds the record still |
 
 **OLED:** normally shows just the BPM, filling the screen. While an effect is active it fills the screen with one word: **ROLL**, **SCRATCH**, **REWIND**, **HOLD** (disc pads), **SKIP**, **HORN** (FX buttons), or **VOL xx%** for a second after turning the volume knob. It goes back to the BPM when you let go. The words are set in `LABELS` in [`pads.py`](pads.py) and in [`main.py`](main.py). The PiTFT shows only the current song, a scrolling waveform, and the next song.
 
@@ -62,7 +60,7 @@ python3 main.py --device USB                   # Ctrl+C to quit
   - `0.0` = finger holding the record still (silent)
   - `> 1` faster forward, `< 0` backwards; e.g. `-2.0` = backwards at double speed
 
-  JOG mode in [`main.py`](main.py) does exactly this with the encoder (look for `deck.platter`), so the ring can replace that block. The audio engine needs no changes.
+  In [`main.py`](main.py), the main loop sets `deck.platter` once per pass (look for `platter = 1.0`); the disc pads already override it there, so the ring's value goes in the same spot. The audio engine needs no changes.
 - **PiTFT (Nishant):** everything on the screen is drawn in `_draw()` in [`display.py`](display.py) (layout sketch at the top of the file; colors and sizes are constants at the top). It runs in its own thread at 12 fps. Track info comes from `tracks/tracks.json`.
 - **Music:** put `.mp3`/`.wav` files in [`tracks/`](tracks/) (they play in filename order, so prefix `01_`, `02_`…) and add their BPM and key to `tracks/tracks.json`:
   ```json
@@ -172,7 +170,7 @@ _Diagram of how the pieces connect (sensors → Pi → outputs / network / model
 | [`main.py`](main.py) | Runs the deck: connects the buttons, encoder, NeoSlider, OLED, and PiTFT to the audio engine |
 | [`pads.py`](pads.py) | Disc touch pads (MPR121): stop, scratch, beat roll, and rewind |
 | [`display.py`](display.py) | PiTFT screen: current song, scrolling waveform, and the next song |
-| [`terminal_ui.py`](terminal_ui.py) | Live terminal panel: current/next song, a spinning ASCII record, and volume, BPM, platter, and FX |
+| [`terminal_ui.py`](terminal_ui.py) | Live terminal panel: current/next song, a spinning ASCII record, and volume, tempo (BPM), and FX |
 | [`audio_engine.py`](audio_engine.py) | Virtual record deck: variable-speed, reverse (scratch), and stop playback, plus a built-in demo beat |
 | [`hardware.py`](hardware.py) | I2C addresses and wrappers for each Qwiic part |
 | [`hw_test.py`](hw_test.py) | Checks every part on the I2C bus and shows live readings |

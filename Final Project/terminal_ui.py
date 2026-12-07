@@ -1,5 +1,5 @@
-"""Raspberry Jam terminal display: a live status panel redrawn in place,
-centered in the terminal window.
+"""Raspberry Jam terminal display: a live status panel that fills the terminal window,
+redrawn in place (header at the top, readings on the bottom line).
 
 #######################################################################
                             RASPBERRY JAM
@@ -19,7 +19,9 @@ SPINNING: Girl Like Me - PinkPantheress      NEXT UP: Memories - David Guetta ft
                    ##     ****  ##
                       #########
 
-         VOL: 50%  BPM: 92.0  PLATTER: +1.00  FX: none
+    (blank lines down to the bottom of the window)
+
+VOLUME: 50%                      TEMPO (BPM): 92.0                      FX: none
 
 The disc turns with the music itself (33 1/3 rpm at normal speed): it stops when the
 track stops or is held, spins faster with the tempo, and runs backwards when rewinding.
@@ -34,7 +36,7 @@ RPM = 100 / 3              # a real record: 33 1/3 turns per minute
 CELL_ASPECT = 2.1          # a terminal character is about 2.1x taller than it is wide
 DISC_MAX = 25              # biggest disc, in lines (it shrinks to fit shorter windows)
 DISC_MIN = 9
-OTHER_LINES = 9            # header, track line, readings, and blank lines around the disc
+OTHER_LINES = 8            # header, track line, readings, and blank lines around the disc
 
 TITLE = "RASPBERRY JAM"
 
@@ -77,7 +79,7 @@ def disc(angle, h):
 
 def left_right(left, right, width):
     """One line with `left` at the left edge and `right` at the right edge."""
-    room = width - 3                       # at least 2 spaces between them
+    room = width - 2                       # at least 2 spaces between them
     if len(left) + len(right) > room:      # too long: shorten both evenly
         half = room // 2
         if len(left) > half and len(right) > half:
@@ -86,7 +88,26 @@ def left_right(left, right, width):
             left = left[: room - len(right) - 1] + "…"
         else:
             right = right[: room - len(left) - 1] + "…"
-    return left + " " * (width - 1 - len(left) - len(right)) + right
+    return left + " " * (width - len(left) - len(right)) + right
+
+
+def spread(items, width):
+    """Items spaced evenly across the line: first at the left edge, last at the right edge.
+
+    The middle items sit at fixed spots, so a changing value doesn't shift its neighbours."""
+    n = len(items)
+    line = [" "] * width
+    for i, text in enumerate(items):
+        if i == 0:
+            start = 0
+        elif i == n - 1:
+            start = width - len(text)
+        else:
+            start = round(width * i / (n - 1) - len(text) / 2)
+        for j, ch in enumerate(text):
+            if 0 <= start + j < width:
+                line[start + j] = ch
+    return "".join(line)
 
 
 class Panel:
@@ -94,31 +115,33 @@ class Panel:
         self._lines_drawn = 0
         sys.stdout.write(HIDE_CURSOR)
 
-    def draw(self, current, next_up, seconds, vol, bpm_text, platter, fx):
+    def draw(self, current, next_up, seconds, vol, bpm_text, fx):
+        """Redraw the whole window: header at the top, readings on the bottom line."""
         # Screen y points down, so a growing angle turns the stripe clockwise.
         angle = seconds * RPM / 60 * 2 * math.pi
         width, height = shutil.get_terminal_size((100, 24))
         h = max(DISC_MIN, min(DISC_MAX, height - OTHER_LINES))
         h -= 1 - h % 2                         # odd, so the spindle sits on the middle line
-        bar = "#" * (width - 1)   # header bars span the whole window (minus 1 so they don't wrap)
-        lines = [bar, TITLE, bar, "",
+        bar = "#" * width                      # header bars fill the full window width
+        lines = [bar, TITLE.center(width), bar, "",
                  left_right(f"SPINNING: {current}", f"NEXT UP: {next_up}", width), ""]
-        lines += disc(angle, h)
-        lines += ["", f"VOL: {vol:.0%}  BPM: {bpm_text}  PLATTER: {platter:+.2f}  FX: {fx or 'none'}"]
+        lines += [row.center(width) for row in disc(angle, h)]
+        lines += [""] * (height - len(lines) - 1)   # push the readings to the bottom line
+        lines.append(spread([f"VOLUME: {vol:.0%}", f"TEMPO (BPM): {bpm_text}", f"FX: {fx or 'none'}"], width))
 
-        out = []
-        if self._lines_drawn:
-            out.append(f"\x1b[{self._lines_drawn - 1}F")   # back to the panel's first line
+        if not self._lines_drawn:
+            out = ["\n" * height]               # first frame: scroll earlier output up out of the way
         else:
-            out.append("\n")
-        for i, line in enumerate(lines):
-            if len(line) >= width:            # a wrapped line would break the redraw
-                line = line[: width - 2] + "…"
-            line = line.center(width - 1).rstrip()   # every disc row is the same width, so it stays round
-            out.append(line + CLEAR_LINE + ("\n" if i < len(lines) - 1 else ""))
+            out = []
+        out.append("\x1b[H")                    # cursor to the top-left corner
+        for i, line in enumerate(lines[:height]):
+            line = line[:width].rstrip()
+            if len(line) < width:
+                line += CLEAR_LINE               # (a full-width line has nothing left to clear)
+            out.append(line + ("\n" if i < height - 1 else ""))
         sys.stdout.write("".join(out))
         sys.stdout.flush()
-        self._lines_drawn = len(lines)
+        self._lines_drawn = height
 
     def close(self):
         sys.stdout.write("\n" + SHOW_CURSOR)

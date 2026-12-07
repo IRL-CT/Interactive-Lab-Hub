@@ -9,10 +9,8 @@ Controls (until the copper ring is built):
   red button      stop
   NeoSlider       tempo (middle = original speed; LEDs: green = 100%,
                   orange = faster, blue = slower)
-  encoder turn    VOL mode: volume. Starts at 50%; clockwise = louder. One full turn
+  encoder turn    volume. Starts at 50%; clockwise = louder. One full turn
                   covers 0% -> 100%, so half a turn either way from startup hits 0% or 100%.
-                  JOG mode: acts like your hand on the record (scratch)
-  encoder press   switch between VOL and JOG
   FX button 1     next track (loops through everything in tracks/; keeps playing if it was)
   FX button 2     air horn (effects/Airhorn.mp3)
   disc touch pads stop (hold), scratch, beat roll, rewind -- see pads.py
@@ -28,7 +26,6 @@ With no files, a built-in 120 BPM demo beat plays.
 import argparse
 import json
 import time
-from collections import deque
 from pathlib import Path
 
 import sounddevice as sd
@@ -46,9 +43,6 @@ TEMPO_RANGE = 0.25            # slider ends = -25% / +25% speed
 TEMPO_CENTER_ZONE = 0.04      # slider within this of the middle = exactly 100%
 VOLUME_CLICKS_PER_TURN = 24   # encoder clicks in one full turn = 0% -> 100%
 START_VOLUME = 0.5            # volume when the deck starts
-JOG_CLICKS_PER_SEC = 15       # turning this fast = normal record speed
-JOG_WINDOW = 0.08             # seconds of encoder history used to measure speed
-JOG_RELEASE = 0.15            # no clicks for this long = hand lifted, record spins normally
 OLED_EVERY = 0.1              # seconds between OLED redraws
 TERMINAL_EVERY = 0.08         # seconds between terminal panel redraws (spinning disc frame rate)
 EFFECT_MIN_SHOW = 0.5         # a quick button tap still shows its word on the OLED this long
@@ -154,13 +148,10 @@ def main():
 
     track = load(index)
 
-    mode = "VOL"
     vol_clicks = round(START_VOLUME * VOLUME_CLICKS_PER_TURN)   # 0 = silent, 24 = full
     deck.volume = vol_clicks / VOLUME_CLICKS_PER_TURN
     if screen:
         screen.start()
-    jog = deque()          # (time, clicks) from recent encoder turns
-    last_jog = 0.0
     last_oled = 0.0
     flash, flash_until = "", 0.0   # word shown on the OLED after a quick FX tap
     last_vol_change = -99.0
@@ -184,29 +175,16 @@ def main():
             if fx2_btn and fx2_btn.was_pressed():
                 deck.trigger(fx2_sound)
                 flash, flash_until = "HORN", now + EFFECT_MIN_SHOW
-            if enc.was_pressed():
-                mode = "JOG" if mode == "VOL" else "VOL"
-                deck.platter = 1.0
-                jog.clear()
-
             clicks = enc.delta()
-            platter = 1.0
-            if mode == "VOL":
-                if clicks:
-                    # clockwise = louder; clamped so turning back always lowers it right away
-                    vol_clicks = min(VOLUME_CLICKS_PER_TURN, max(0, vol_clicks + clicks))
-                    deck.volume = vol_clicks / VOLUME_CLICKS_PER_TURN
-                    last_vol_change = now
-            else:
-                if clicks:
-                    jog.append((now, clicks))
-                    last_jog = now
-                while jog and now - jog[0][0] > JOG_WINDOW:
-                    jog.popleft()
-                if now - last_jog <= JOG_RELEASE:   # otherwise hand off: record spins normally
-                    speed = sum(c for _, c in jog) / JOG_WINDOW
-                    platter = speed / JOG_CLICKS_PER_SEC   # 0 = held, <0 = backwards
+            if clicks:
+                # clockwise = louder; clamped so turning back always lowers it right away
+                vol_clicks = min(VOLUME_CLICKS_PER_TURN, max(0, vol_clicks + clicks))
+                deck.volume = vol_clicks / VOLUME_CLICKS_PER_TURN
+                last_vol_change = now
 
+            # Record speed (the "platter"): 1 = spinning normally. The disc pads (and later the
+            # copper ring) change it: 0 = held still, negative = backwards.
+            platter = 1.0
             pad_tag = ""
             if pads:
                 pad_platter, pad_tag = pads.update(now, track.get("bpm"))
@@ -218,8 +196,7 @@ def main():
             deck.tempo = slider_to_tempo(pos)
             slider.show_level(pos, tempo_color(deck.tempo))
             vol = deck.volume
-            tags = (f"{pad_tag}  " if pad_tag else "") + ("LOOP  " if deck.loop and pad_tag != "ROLL" else "") \
-                + ("JOG  " if mode == "JOG" else "")
+            tags = (f"{pad_tag}  " if pad_tag else "") + ("LOOP  " if deck.loop and pad_tag != "ROLL" else "")
             if screen:
                 screen.set_mode(f"{tags}VOL {vol:.0%}")
 
@@ -260,11 +237,10 @@ def main():
             if now - last_panel > TERMINAL_EVERY:
                 next_name = playlist[(index + 1) % len(playlist)]["name"] if len(playlist) > 1 else "none"
                 bpm = track.get("bpm")
-                fx = [f for f in (pad_tag or button_fx, "LOOP" if deck.loop and pad_tag != "ROLL" else "",
-                                  "JOG" if mode == "JOG" else "") if f]
+                fx = [f for f in (pad_tag or button_fx, "LOOP" if deck.loop and pad_tag != "ROLL" else "") if f]
                 panel.draw(track["name"], next_name, deck.seconds(), vol,
                            f"{bpm * deck.tempo:.1f}" if bpm else f"? (tempo {deck.tempo:.0%})",
-                           deck.platter, ", ".join(fx))
+                           ", ".join(fx))
                 last_panel = now
 
             time.sleep(0.005)
