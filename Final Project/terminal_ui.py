@@ -34,7 +34,7 @@ import sys
 
 RPM = 100 / 3              # a real record: 33 1/3 turns per minute
 CELL_ASPECT = 2.1          # a terminal character is about 2.1x taller than it is wide
-DISC_MAX = 25              # biggest disc, in lines (it shrinks to fit shorter windows)
+DISC_MAX = 29              # biggest disc, in lines (it shrinks to fit shorter windows)
 DISC_MIN = 9
 TOP_LINES = 6              # header + track line + blank lines; the same space is kept below the disc
 
@@ -42,7 +42,9 @@ TITLE = "RASPBERRY JAM"
 
 HIDE_CURSOR, SHOW_CURSOR, CLEAR_LINE = "\x1b[?25l", "\x1b[?25h", "\x1b[K"
 ALT_SCREEN_ON, ALT_SCREEN_OFF, CLEAR_SCREEN = "\x1b[?1049h", "\x1b[?1049l", "\x1b[2J"
-ORANGE, RESET = "\x1b[38;5;208m", "\x1b[0m"   # highlight color for the live values
+# Highlight color for the live values: plain yellow first (every terminal has it), then
+# 256-color orange on top for terminals that support it.
+ORANGE, RESET = "\x1b[33m\x1b[38;5;208m", "\x1b[0m"
 
 
 def disc(angle, h):
