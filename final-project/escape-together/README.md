@@ -1,3 +1,24 @@
+# Fixed-screen game layout
+
+Live challenges now fit one viewport without page scrolling. Challenge 1 places USB
+camera calibration on the left and face matching on the right. Challenge 2 pairs scan
+cards with the route thumbnail; Challenge 3 puts connection/audio tools beside the
+puzzle. Short or narrow windows scale the complete board so controls stay reachable;
+very narrow portrait screens therefore show smaller text. Mock/debug pages retain
+normal document scrolling. Diagnostics are a dismissible overlay.
+
+This changes presentation only. No server, sensor, camera processing, recording or
+puzzle rules changed. On Pi A, update the managed checkout with
+`git -C ~/.local/share/escape-together/repository pull --ff-only origin Fall2026`,
+then refresh both player pages. No game-server restart is needed for this frontend update.
+
+Validation: `node tests/screen-layout.cjs` against a local frontend server checks 144
+viewport/role/phase combinations, scroll locking, visible controls, stable camera capture
+positions, capture clicks, symbol edits, hold-to-talk/release and manual scan confirmation.
+The test requires Playwright and Chromium (`CHROMIUM_PATH` can select the executable).
+Existing Node regressions and 51 Python live tests pass. Physical Pi devices still need
+a local playthrough after deployment.
+
 # Third-challenge confirmation needs no joystick push switch
 
 The joystick is only tilted: LEFT/RIGHT selects a dial/action, UP/DOWN changes a symbol.

@@ -4,7 +4,7 @@
 const params=new URLSearchParams(location.search);
 if(params.get('chapter')!=='3'||params.get('mock')==='1')return;
 const $=id=>document.getElementById(id),token=params.get('token'),port=params.get('port')||'8766';
-const panel=document.createElement('section');panel.className='calibration';
+const panel=document.createElement('section');panel.className='calibration';panel.id='puzzle-connection';
 panel.innerHTML=`<h2>Picture & voice · connected</h2><p id="puzzle-status" role="status">Connecting…</p>
 <p>Hold the dedicated Qwiic button to speak into your Pi USB microphone. Release to stop and send automatically. Your partner presses Play to hear the message on their own Pi USB speaker.</p>
 <button id="puzzle-play" disabled>Play on my Pi speaker</button><p id="puzzle-pi-status" role="status">Playback uses your Pi USB speaker.</p><details><summary>Optional: listen on this computer</summary><button id="puzzle-enable-audio">Play on computer</button> <a id="puzzle-download" hidden download="partner-message.wav">Download recording</a><audio id="puzzle-audio" controls preload="metadata" style="display:block;width:100%;margin-top:12px"></audio>

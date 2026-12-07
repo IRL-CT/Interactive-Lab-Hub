@@ -5,9 +5,9 @@ const params=new URLSearchParams(location.search);
 if(params.get('camera')!=='1'||params.get('mock')==='1')return;
 const $=id=>document.getElementById(id),level=$('level-1');
 level.querySelector('.calibration').hidden=true;
-const panel=document.createElement('section');panel.className='calibration';
+const panel=document.createElement('section');panel.className='calibration camera-panel';
 panel.innerHTML=`<h2 id="camera-title">Your USB camera</h2><p id="camera-role"></p>
-<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center"><img id="camera-preview" width="240" height="180" alt="Live preview from your Raspberry Pi camera" hidden style="background:#203e38;border-radius:12px;object-fit:contain"><div><p id="camera-status" role="status">Connecting…</p><p id="camera-calibration"></p><button id="camera-closed">1 · Capture closed</button><button id="camera-open">2 · Capture open</button></div></div>
+<div class="camera-capture"><div class="camera-preview-frame"><img id="camera-preview" width="240" height="180" alt="Live preview from your Raspberry Pi camera" hidden style="background:#203e38;border-radius:12px;object-fit:contain"></div><div class="camera-capture-actions"><p id="camera-status" role="status">Connecting…</p><p id="camera-calibration"></p><button id="camera-closed">1 · Capture closed</button><button id="camera-open">2 · Capture open</button></div></div>
 <p id="camera-match"></p><p id="camera-feedback" role="status"></p>
 <p>Hold each pose steady for one second before clicking Capture. Once both players are calibrated, match the target face together and hold for 1.2 seconds.</p>
 <button id="camera-again" class="secondary">Restart face challenge</button>

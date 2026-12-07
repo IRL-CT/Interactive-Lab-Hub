@@ -146,7 +146,7 @@ function render(state){
    $('challenge-detail').textContent=next==='color'?(ownDone?'Wait for A to finish their color.':bright?'Uncover the sensor or shine your phone light on it. Hold until it locks.':'Cover the small light sensor with your hand. Hold until it locks.'):next==='reveal'?'Release both joysticks to move together.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
   }
  }
- if(next!==screen){screen=next;if(next==='complete')$('success-title').focus({preventScroll:true});else if(['color','navigate','reveal'].includes(next))$('challenge-title').focus({preventScroll:true});if(!document.hidden)window.scrollTo({top:0,behavior:'smooth'});}
+ if(next!==screen){screen=next;if(next==='complete')$('success-title').focus({preventScroll:true});else if(['color','navigate','reveal'].includes(next))$('challenge-title').focus({preventScroll:true});}
 }
 setInterval(()=>wizard.tick(),100);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wizard.pause('Calibration paused while this window was hidden. Click Continue when you return.');});
