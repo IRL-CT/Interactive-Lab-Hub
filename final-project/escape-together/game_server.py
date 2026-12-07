@@ -26,7 +26,7 @@ COLORS = ("red", "yellow", "blue", "empty")
 TARGETS = ({"A": "red", "B": "bright"}, {"A": "yellow", "B": "dark"})
 UNLOCKS = ((0,), (1, 2))
 NAVIGATION_BASE_SPEED = 110
-NAVIGATION_MULTIPLIERS = (1.0, 1.4, 1.8)
+NAVIGATION_MULTIPLIERS = (1.6, 2.4, 3.2)
 NAVIGATION_DIFFICULTY = ('Easy', 'Medium', 'Hard')
 
 
@@ -94,6 +94,13 @@ class Game:
         self.phase, self.notice, self.exit_hold = "COLOR_TASK", "Calibrate both controllers, then start.", 0.0
         self.wait_neutral = True
         self.reveal_until = 0.0
+
+    def prepare_navigation(self):
+        """New maze attempt: retain joystick setup, require current room light/color samples."""
+        self.reset()
+        for player in 'AB':
+            self.reset_calibration(player, 'colors')
+        self.notice = 'Calibrate colors and brightness for this game, then both players get ready.'
 
     def ingest(self, player, data, now):
         if not isinstance(data, dict) or data.get("type") != "hardware_input":
@@ -283,7 +290,7 @@ class Game:
         threshold = min(0.20, min(distance(refs[best], refs[c]) for c in COLORS if c != best) * 0.49)
         return best if best != "empty" and distance(value, refs[best]) <= threshold else None
 
-    def start(self, now):
+    def check_start(self, now):
         if self.updating(now):
             raise ValueError("Installing an update. Please wait a moment.")
         if self.started:
@@ -293,6 +300,9 @@ class Game:
         if not all(self.ready(p) and self.fresh(p, now) and self.color_fresh(p, now)
                    and self.views[p] for p in "AB"):
             raise ValueError("Both players must open their links and finish calibration with sensors connected.")
+
+    def start(self, now):
+        self.check_start(now)
         self.started = True
         self.notice = "Find and scan your target color."
 
@@ -375,10 +385,16 @@ class Game:
         speed = NAVIGATION_BASE_SPEED * self.movement_multiplier()
         candidate = (self.position["x"] + x/magnitude*speed*dt, self.position["y"] + y/magnitude*speed*dt)
         if x or y:
-            if self.inside(candidate, self.cleared):
+            # Check the whole movement, so higher speed cannot jump across a wall.
+            travel = math.hypot(candidate[0]-self.position['x'], candidate[1]-self.position['y'])
+            samples = max(1, math.ceil(travel/4))
+            swept = [(self.position['x']+(candidate[0]-self.position['x'])*i/samples,
+                      self.position['y']+(candidate[1]-self.position['y'])*i/samples)
+                     for i in range(1,samples+1)]
+            if all(self.inside(point, self.cleared) for point in swept):
                 self.position = dict(zip(("x", "y"), candidate))
                 self.notice = "A guides horizontally; B guides vertically."
-            elif self.inside(candidate, range(3)):
+            elif all(self.inside(point, range(3)) for point in swept):
                 self.notice = "Scan both colors to reveal the next path."
             else:
                 self.position = dict(self.geometry["checkpoints"][self.checkpoint-1]
@@ -532,6 +548,9 @@ async def run(args):
         temp.write_text(json.dumps(game.calibration, indent=2))
         temp.replace(calibration_path)
 
+    # Disk references must never bypass fresh pre-game color/light calibration.
+    game.prepare_navigation()
+
     async def sensor(player, url):
         while True:
             try:
@@ -605,9 +624,11 @@ async def run(args):
             return 'This challenge is already selected.'
         old_capture, old_round = puzzle.capture_id, puzzle.round
         old_speaker = 'A' if puzzle.role('A') == 'speaker' else 'B'
-        was_started = game.started
         # Invalidate in-flight captures and puzzle messages before awaiting I/O.
-        game.reset()
+        if target == 2:
+            game.prepare_navigation()
+        else:
+            game.reset()
         save_calibration()
         face.active = False
         puzzle.active = False
@@ -616,11 +637,6 @@ async def run(args):
         puzzle.reset_round()
         if target == 1:
             face.reset()
-        elif target == 2 and restart and was_started:
-            try:
-                game.start(time.monotonic())
-            except ValueError:
-                pass  # Setup remains available if a controller is disconnected.
         elif target == 3:
             puzzle.active = True
         session.update(challenge=target, version=session['version'] + 1)
@@ -631,7 +647,7 @@ async def run(args):
                 await output.send(json.dumps({'type':'audio_stop_playback'}))
             except (OSError, WebSocketException):
                 pass
-        return ('Restarted' if restart else 'Selected') + f' Challenge {target} for both players. Calibration kept.'
+        return ('Restarted' if restart else 'Selected') + f' Challenge {target} for both players. ' + ('Calibrate colors and brightness for this game.' if target == 2 else 'Calibration kept.')
 
     async def ready_action(player, action, target, expected_version=None, proposal_id=None):
         nonlocal proposal_serial
@@ -647,6 +663,8 @@ async def run(args):
                 raise ValueError('That ready check ended. Wait for the updated screen.')
             if action == 'select' and target == session['challenge'] and not proposal:
                 return 'This challenge is already selected.'
+            if action == 'start':
+                game.check_start(time.monotonic())
             if action == 'face_next' and (not face.round_done or face.done):
                 raise ValueError('Match the current face before preparing for the next face.')
             if action == 'next_round' and (not puzzle.active or puzzle.round != 0 or 0 not in puzzle.opened):

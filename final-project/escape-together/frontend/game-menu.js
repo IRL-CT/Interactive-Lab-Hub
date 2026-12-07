@@ -13,7 +13,7 @@
   const dialog = document.createElement('dialog');
   dialog.id = 'game-menu';
   dialog.innerHTML = `<div class="game-menu-heading"><h2 id="game-menu-title">Choose your next challenge</h2><button id="game-menu-close" type="button" aria-label="Close game menu">✕</button></div>
-    <p id="game-menu-description">Choose any challenge, then wait for your partner to confirm. Both players must be ready before switching or restarting. Camera and controller calibration are kept.</p>
+    <p id="game-menu-description">Choose any challenge, then wait for your partner to confirm. Both players must be ready before switching or restarting. Camera and joystick setup are kept. Maze games require fresh color/light calibration.</p>
     <div class="game-choices"><button type="button" data-challenge="1"><b>01 · Face to face</b><span>Match the expression using your cameras.</span></button><button type="button" data-challenge="2"><b>02 · Guide together</b><span>Find colors and light, then steer as a team.</span></button><button type="button" data-challenge="3"><b>03 · Picture & voice</b><span>Describe the pictures and decode the symbol lock.</span></button></div>
     <section id="game-ready-panel" hidden><div class="ready-players"><p id="game-ready-A"></p><p id="game-ready-B"></p></div><p id="game-ready-message" role="status"></p><div class="ready-actions"><button id="game-ready-confirm" type="button">I’m ready</button><button id="game-ready-cancel" type="button">Cancel ready check</button></div></section>
     <p id="game-menu-status" role="status"></p>`;
@@ -35,14 +35,14 @@
     for (const button of buttons) button.disabled = !connected || pending;
     if (!proposal) {
       $('game-menu-title').textContent = 'Choose your next challenge';
-      $('game-menu-description').textContent = 'Choose any challenge, then wait for your partner to confirm. Both players must be ready before switching or restarting. Camera and controller calibration are kept.';
+      $('game-menu-description').textContent = 'Choose any challenge, then wait for your partner to confirm. Both players must be ready before switching or restarting. Camera and joystick setup are kept. Maze games require fresh color/light calibration.';
       return;
     }
     const label = proposal.action === 'restart' ? `Restart Challenge ${proposal.challenge}` : proposal.action === 'start' ? 'Start Challenge 2' : proposal.action === 'face_next' ? `Next face · Round ${proposal.roundIndex+2} of 3` : proposal.action === 'next_round' ? 'Continue to round 2 · swap roles' : `Enter Challenge ${proposal.challenge}`;
     const ownReady = proposal.ready[player] === true;
     const partnerReady = proposal.ready[player === 'A' ? 'B' : 'A'] === true;
     $('game-menu-title').textContent = label;
-    $('game-menu-description').textContent = 'Both players must confirm before the game continues. The current game is paused while you decide. Calibration is kept.';
+    $('game-menu-description').textContent = proposal.challenge===2&&['select','restart'].includes(proposal.action)?'Both players must confirm. Then capture fresh colors and brightness for this game. Saved joystick setup is kept.':'Both players must confirm before the game continues. The current game is paused while you decide. Calibration is kept.';
     for (const p of ['A','B']) {
       $('game-ready-'+p).textContent = `Player ${p}${p===player?' · You':''}: ${proposal.ready[p]?'✓ Ready':'Waiting to be ready'}`;
       $('game-ready-'+p).classList.toggle('is-ready', proposal.ready[p]);

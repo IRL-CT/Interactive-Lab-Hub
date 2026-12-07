@@ -1,6 +1,7 @@
 // Real browser/WS ready checks: one player can propose; only two players can proceed.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const fs=require('node:fs');
 (async()=>{
  const base=process.argv[2],browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  const errors=[];
@@ -42,8 +43,28 @@ const {chromium}=require('playwright');
   await pages[0].locator('#game-restart').click();
   await confirmOther(pages[1]);
   for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&!EscapeTogether.getLatest().session.proposal,cameraVersion);
+  async function calibrate(){
+   for(const page of pages) {
+    assert(await page.locator('#live-start').isDisabled(),'Saved colors bypassed calibration');
+    const own=await page.evaluate(()=>EscapeTogether.getLatest().publicState.hardware[EscapeTogether.getLatest().currentPlayer]);
+    assert(own.steps.includes('neutral'));assert(!own.ready);
+   }
+   for(const [index,steps] of [[0,[['empty',[50,50,50]],['red',[80,10,10]],['yellow',[48,48,4]],['blue',[10,10,80]]]],[1,[['bright',[100,0,0]],['dark',[0,0,0]]]]]){
+    const page=pages[index],role=index===0?'A':'B';
+    await page.locator('#live-settings summary').click();
+    for(const [step,rgb] of steps){
+     const values=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+     values[role]={r:rgb[0],g:rgb[1],b:rgb[2],clear:rgb.reduce((a,b)=>a+b,0)};
+     fs.writeFileSync(process.argv[3],JSON.stringify(values));
+     await page.locator(`#live-steps [data-step="${step}"]`).click();
+     await page.waitForFunction(step=>EscapeTogether.getLatest().publicState.hardware[EscapeTogether.getLatest().currentPlayer].steps.includes(step),step);
+    }
+    await page.locator('#live-settings summary').click();
+   }
+   for(const page of pages)await page.waitForSelector('#live-start:not([disabled])');
+  }
   await choose(pages[0],pages[1],2);
-  for(const page of pages)await page.waitForSelector('#live-start:not([disabled])');
+  await calibrate();
   await pages[0].locator('#live-start').click();
   await pages[1].waitForSelector('#game-ready-confirm:not([disabled])');
   assert.equal(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.started),false,'One player started alone');
@@ -56,7 +77,10 @@ const {chromium}=require('playwright');
   for(const page of pages)await page.waitForFunction(()=>!EscapeTogether.getLatest().session.proposal);
   assert.equal(await pages[1].evaluate(()=>EscapeSession.version()),mapVersion,'Cancel restarted the game');
   await pages[1].locator('#game-restart').click();await confirmOther(pages[0]);
-  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&document.body.dataset.flow==='color'&&!EscapeTogether.getLatest().session.proposal,mapVersion);
+  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&document.body.dataset.flow==='setup'&&!EscapeTogether.getLatest().session.proposal,mapVersion);
+  await calibrate();
+  await pages[0].locator('#live-start').click();await confirmOther(pages[1]);
+  for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='color'&&!EscapeTogether.getLatest().session.proposal);
   await choose(pages[0],pages[1],3);
   for(const page of pages){
    assert.equal(await page.evaluate(()=>scrollY),0);

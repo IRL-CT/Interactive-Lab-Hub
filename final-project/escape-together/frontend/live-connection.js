@@ -7,7 +7,7 @@ document.body.classList.add('live-mode');
 const $=id=>document.getElementById(id),token=params.get('token'),main=document.querySelector('main'),level=$('level-2');
 const panel=document.createElement('section');panel.id='live-setup';panel.className='flow-page setup-page';
 panel.innerHTML=`<p class="flow-eyebrow" id="setup-kicker">01 / GET READY</p><h1 id="setup-title">Let’s get in sync.</h1>
- <p class="flow-lead">One click to begin. Follow the prompts; we’ll capture each step automatically.</p>
+ <p id="setup-lead" class="flow-lead">One click to begin. Follow the prompts; we’ll capture each step automatically.</p>
  <p id="live-status" class="connection-note" role="status">Connecting…</p>
  <div class="setup-grid"><div class="setup-prompt"><div id="wizard-icon" class="wizard-icon" aria-hidden="true">✦</div>
  <p id="live-next" class="step-counter">Follow your controller setup.</p><h2 id="wizard-title">Ready when you are.</h2>
@@ -119,7 +119,8 @@ function render(state){
  const joy=own.joystick,color=own.colorRaw;$('live-hardware').textContent=`Joystick: ${joy?`${joy.x}, ${joy.y}`:'unavailable'} · RGB: ${color?`${color.r}, ${color.g}, ${color.b}`:'unavailable'} · Clear: ${color?.clear??'unavailable'} · Detected: ${own.color||'none'} · Direction: ${own.axes.map(v=>v.toFixed(2)).join(', ')}`;
  if(joy){$('live-x').value=joy.x;$('live-y').value=joy.y;}
  $('setup-kicker').textContent=ownRecal?'RECALIBRATE / PROGRESS SAVED':'01 / GET READY';
- $('setup-title').textContent=ownRecal?'Fine-tune. Pick up where you left off.':'Let’s get in sync.';
+ $('setup-title').textContent=ownRecal?'Fine-tune. Pick up where you left off.':'Calibrate for this game.';
+ $('setup-lead').textContent=ownRecal?'Follow the prompts to recalibrate. Your position and progress are kept.':who==='A'?'Capture fresh colors in your current room lighting. Saved joystick setup is kept.':'Capture fresh bright and dark readings in your current room lighting. Saved joystick setup is kept.';
  if(ownRecal)$('partner-ready').textContent=`Position saved at checkpoint ${nav.lastReachedCheckpoint}. Your revealed roads and completed scans are kept.`;
  $('live-start').textContent=ownRecal?'Resume saved game →':'Start challenge →';
  $('live-start').disabled=ownRecal?(busy||Boolean(own.capturing)||!own.ready||!own.online):(pub.started||busy||Boolean(hardware.A.capturing)||Boolean(hardware.B.capturing)||!hardware.A.ready||!hardware.B.ready||!hardware.A.online||!hardware.B.online||!state.partnerConnected);
@@ -134,7 +135,7 @@ function render(state){
  $('challenge-title').textContent=next==='color'?(ownDone?'Your color is locked.':`Find something ${String(nav.targets[who]).toUpperCase()}.`):next==='reveal'?'A new path is open!':'Guide the piece together.';
  $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold the matching color in front of your sensor until it locks.'):next==='reveal'?'Release both joysticks. Get ready to move together.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
  const segment=Number.isInteger(nav.segmentIndex)?nav.segmentIndex:nav.lastReachedCheckpoint;
- const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1,1.4,1.8][segment]||1;
+ const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1.6,2.4,3.2][segment]||1.6;
  const difficulty=nav.difficulty||['Easy','Medium','Hard'][segment]||'Easy';
  $('map-caption').textContent=next==='color'?'Your route · scan both colors to reveal the next path':`Path ${segment+1} / 3 · ${difficulty} · ${multiplier.toFixed(1)}× movement · ${segment?'Use short, gentle pushes':'Stay on the paper path'}`;
  $('steering-guide').hidden=next==='color';$('steering-own').textContent=who==='A'?'← YOU →':'↑ YOU ↓';$('steering-partner').textContent=who==='A'?'↑ PARTNER ↓':'← PARTNER →';$('nav-phase-message').textContent=pub.notice;

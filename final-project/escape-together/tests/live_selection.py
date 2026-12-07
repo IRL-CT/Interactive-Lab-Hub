@@ -18,11 +18,16 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
     async def test_shared_selection_restart_and_stale_commands(self):
         root = Path(__file__).resolve().parents[1]
         stopped = []
+        input_path = None
 
         async def sensor(ws):
+            role = 'A'
             async def read():
+                nonlocal role
                 async for raw in ws:
-                    stopped.append(json.loads(raw))
+                    message=json.loads(raw)
+                    stopped.append(message)
+                    if message.get('type')=='camera_role': role=message['role']
             task = asyncio.create_task(read())
             try:
                 seq = 0
@@ -30,9 +35,9 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                     seq += 1
                     await ws.send(json.dumps({'type':'hardware_input', 'seq':seq, 'joystickValid':True,
                         'joystick':{'x':500,'y':500,'pressed':False}, 'sensorValid':True,
-                        'colorRaw':{'r':80,'g':10,'b':10,'clear':100}, 'colorAgeMs':0}))
+                        'colorRaw':json.loads(input_path.read_text())[role], 'colorAgeMs':0}))
                     await asyncio.sleep(.04)
-            except ConnectionClosed:
+            except (ConnectionClosed, FileNotFoundError):
                 pass
             finally:
                 task.cancel()
@@ -54,6 +59,8 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
         async with serve(sensor, '127.0.0.1', 0) as sensors:
             with tempfile.TemporaryDirectory() as directory:
                 state_dir = Path(directory)
+                input_path = state_dir/'sensors.json'
+                input_path.write_text(json.dumps({p:{'r':80,'g':10,'b':10,'clear':100} for p in 'AB'}))
                 (state_dir/'calibration.json').write_text(json.dumps({p:REFS for p in 'AB'}))
                 (state_dir/'camera-calibration.json').write_text(json.dumps({p:{'closed':.1,'open':1.1} for p in 'AB'}))
                 http_port, port = free_port(), free_port()
@@ -70,7 +77,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                             if line.startswith('Player '): links[line[7]] = line.split(': ',1)[1].strip()
                     urls = {p:f'ws://127.0.0.1:{port}/?{urlsplit(url).query}' for p,url in links.items()}
                     if os.environ.get('ESCAPE_SELECTION_BROWSER') == '1':
-                        test = await asyncio.create_subprocess_exec('node', str(root/'tests/selection-browser.cjs'), f'http://127.0.0.1:{http_port}', stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+                        test = await asyncio.create_subprocess_exec('node', str(root/'tests/selection-browser.cjs'), f'http://127.0.0.1:{http_port}', str(input_path), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
                         output, _ = await asyncio.wait_for(test.communicate(), 90)
                         self.assertEqual(test.returncode, 0, output.decode())
                         print(output.decode().strip())
@@ -92,14 +99,27 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                             result = await receive(ws, lambda s:s.get('session',{}).get('version')==expected+1 and not s['session']['proposal'])
                         return result
 
+                    async def calibrate_colors(a,b):
+                        for player,ws,steps in (('A',a,(('empty',(50,50,50)),('red',(80,10,10)),('yellow',(48,48,4)),('blue',(10,10,80)))),('B',b,(('bright',(100,0,0)),('dark',(0,0,0))))):
+                            for step,rgb in steps:
+                                values=json.loads(input_path.read_text())
+                                values[player]=dict(zip(('r','g','b','clear'),(*rgb,sum(rgb))))
+                                input_path.write_text(json.dumps(values))
+                                await asyncio.sleep(.12)
+                                await command(ws,{'type':'calibrate','step':step})
+
                     async with connect(urls['A']) as a, connect(urls['B']) as b:
                         await receive(a,lambda s:s.get('publicState',{}).get('hardware',{}).get('A',{}).get('online'))
-                        await agree(a,b,{'type':'select_challenge','challenge':2},0)
+                        fresh=await agree(a,b,{'type':'select_challenge','challenge':2},0)
+                        self.assertFalse(fresh['publicState']['hardware']['A']['ready'])
+                        await command(a,{'type':'start','sessionVersion':1},False)
+                        await calibrate_colors(a,b)
                         await agree(a,b,{'type':'start'},1)
                         restarted = await agree(a,b,{'type':'restart_challenge'},2)
-                        self.assertTrue(restarted['publicState']['started'])
+                        self.assertFalse(restarted['publicState']['started'])
                         self.assertEqual(restarted['publicState']['navigation']['position'],{'x':65,'y':350})
-                        self.assertTrue(restarted['publicState']['hardware']['A']['ready'])
+                        self.assertFalse(restarted['publicState']['hardware']['A']['ready'])
+                        self.assertIn('neutral',restarted['publicState']['hardware']['A']['steps'])
                         await command(b,{'type':'restart_challenge','sessionVersion':1},False)
                         await command(a,{'type':'select_challenge','challenge':True,'sessionVersion':3},False)
                         # Cancelled proposals cannot later be confirmed by a stale click.

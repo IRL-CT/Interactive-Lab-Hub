@@ -1,3 +1,23 @@
+# Faster maze with fresh pre-game sensor calibration
+
+Maze movement now uses **1.6× / 2.4× / 3.2×** response across its three segments.
+The same multiplier applies to horizontal and vertical movement; diagonals remain
+normalized. Movement checks sample the entire displacement to prevent fast inputs
+from skipping through walls.
+
+Each new maze attempt, explicit restart, and server startup clears old color/light
+references and opens setup. A recaptures empty/red/yellow/blue; B recaptures bright/dark.
+Saved joystick calibration and inversion settings are kept. Both players must complete
+the fresh samples and then confirm readiness before starting. Refreshing during the
+same attempt, returning to a collision checkpoint, and resuming after mid-game
+recalibration do not create a new attempt or discard current progress.
+
+Update Pi A's managed checkout and restart `escape-game.service`, then refresh both
+browser pages. Pi B's sensor process needs no new update. Validation: 61 Python live
+tests, Node regressions and two actual browser sessions complete fresh sensor capture,
+start readiness, restart back to setup and another full calibration/start sequence.
+Physical speed/detection still needs an on-device playthrough.
+
 # Challenge 2: progressively sharper movement
 
 The three maze segments use movement multipliers of **1.0×**, **1.4×**, and **1.8×**

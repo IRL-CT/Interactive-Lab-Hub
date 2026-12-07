@@ -49,7 +49,7 @@ async function bounds(page,label) {
      } else if(mode==='map'){
       const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
       s.phase=phase.startsWith('NAVIGATE')?'NAVIGATE':phase;s.publicState.navigation.phase=s.phase;s.publicState.started=phase!=='SETUP';
-      Object.assign(s.publicState.navigation,{segmentIndex:segment,segmentCount:3,movementMultiplier:[1,1.4,1.8][segment],difficulty:['Easy','Medium','Hard'][segment],lastReachedCheckpoint:segment});
+      Object.assign(s.publicState.navigation,{segmentIndex:segment,segmentCount:3,movementMultiplier:[1.6,2.4,3.2][segment],difficulty:['Easy','Medium','Hard'][segment],lastReachedCheckpoint:segment});
      } else {
       s.level=phase==='complete'?'COMPLETE':3;s.phase=phase==='complete'?'COMPLETE':'DESCRIBE_AND_DECODE';
       s.publicState={puzzle:{roundId:phase==='swap'?1:0,roundToken:'r'+version,openedLocks:phase==='complete'?2:phase==='swap'?1:0,lockOpened:phase==='swap',audioId:null,recordingState:'IDLE',feedback:phase==='swap'?'Lock opened! Continue to swap roles.':''}};
@@ -59,7 +59,7 @@ async function bounds(page,label) {
      const scale=await bounds(page,label);checks++;
      if(mode==='map'&&phase.startsWith('NAVIGATE')) {
       const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
-      assert.match(await page.locator('#map-caption').textContent(),new RegExp(['1.0','1.4','1.8'][segment]+'× movement'));
+      assert.match(await page.locator('#map-caption').textContent(),new RegExp(['1.6','2.4','3.2'][segment]+'× movement'));
       if(width===1366&&player==='A'&&segment===2)await page.screenshot({path:'/tmp/escape-hard-maze.png'});
      }
      if(mode==='map'&&phase==='COMPLETE') {
