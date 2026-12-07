@@ -168,3 +168,5 @@ body.fixed-game main {
 #game-ready-status {background:#f5bd4d}
 .game-actions {flex-wrap:wrap;justify-content:flex-end;max-width:440px}
 @media(max-width:560px){.ready-players{grid-template-columns:1fr;gap:8px}}
+
+.fixed-game .camera-panel h2 {min-height:48px}

@@ -154,12 +154,21 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                             for ws in (a,b):
                                 self.assertTrue((await command(ws, {'type':'face_capture','step':step}))["ok"])
                         self.assertTrue((tmp/'camera-calibration.json').exists())
-                        self.frames['A']['camera']['value']=.65
-                        self.frames['B']['camera']['value']=.2
-                        camera_done=await receive(a,lambda m:m.get('cameraState',{}).get('done'))
-                        self.assertEqual(camera_done['cameraState']['preview'],'YWJj')
-                        self.assertNotIn('ZGVm',json.dumps(camera_done))
-                        await receive(b,lambda m:m.get('cameraState',{}).get('done'))
+                        for index,targets in enumerate(((.55,.45),(.8,.7),(.25,.8))):
+                            self.frames['A']['camera']['value']=.1+targets[0]
+                            self.frames['B']['camera']['value']=.02+targets[1]*.4
+                            matched=await receive(a,lambda m:m.get('cameraState',{}).get('roundIndex')==index and m['cameraState'].get('roundDone'))
+                            self.assertEqual(matched['cameraState']['preview'],'YWJj')
+                            self.assertNotIn('ZGVm',json.dumps(matched))
+                            self.assertEqual(matched['cameraState']['done'],index==2)
+                            await receive(b,lambda m:m.get('cameraState',{}).get('roundIndex')==index and m['cameraState'].get('roundDone'))
+                            if index<2:
+                                self.assertIn('Waiting',(await command(a,{'type':'face_next','roundIndex':index}))['message'])
+                                waiting=await receive(b,lambda m:m.get('session',{}).get('proposal'))
+                                self.assertEqual(waiting['cameraState']['roundIndex'],index)
+                                self.assertTrue((await command(b,{'type':'session_ready','proposalId':waiting['session']['proposal']['id']}))['ok'])
+                                await receive(a,lambda m:m.get('cameraState',{}).get('roundIndex')==index+1)
+                                self.assertFalse((await command(a,{'type':'face_next','roundIndex':index}))['ok'])
                         for ws in (a,b):
                             self.assertTrue((await command(ws, {'type':'select_challenge','challenge':2}))['ok'])
                     async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}") as a, \

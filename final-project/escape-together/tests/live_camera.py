@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from face_challenge import FaceChallenge
+from face_challenge import FaceChallenge, FACE_ROUNDS
 from game_server import Game
 from live_game import GEOMETRY, REFS, packet
 
@@ -26,8 +26,37 @@ class CameraTests(unittest.TestCase):
         for i in range(30,60):
             self.feed(i*.05)
             self.face.tick(.05, i*.05, {'A':1,'B':1})
-        self.assertTrue(self.face.done)
+        self.assertTrue(self.face.round_done)
+        self.assertFalse(self.face.done)
         self.assertFalse(self.face.active)
+
+    def test_three_distinct_faces_advance_only_after_confirmation_and_keep_calibration(self):
+        original=json.loads(json.dumps(self.face.calibration))
+        now=0
+        for index,info in enumerate(FACE_ROUNDS):
+            self.assertEqual(self.face.round_index,index)
+            for _ in range(25):
+                now+=.05
+                self.feed(now,a=.1+info['A'],b=.02+info['B']*.4)
+                self.face.tick(.05,now,{'A':1,'B':1})
+            self.assertTrue(self.face.round_done)
+            self.assertEqual(self.face.done,index==2)
+            state=self.face.snapshot('A',now,{'A':1,'B':1})
+            self.assertEqual(state['roundCount'],3)
+            self.assertEqual(state['face']['mode'],info['mode'])
+            # Continued camera input cannot skip to the next portrait.
+            self.face.tick(10,now,{'A':1,'B':1})
+            self.assertEqual(self.face.round_index,index)
+            if index<2:
+                with self.assertRaises(ValueError):self.face.next_round(index+1)
+                self.face.next_round(index)
+                self.assertEqual(self.face.hold,0)
+        with self.assertRaises(ValueError):self.face.next_round(2)
+        self.face.reset()
+        self.assertEqual(self.face.round_index,0)
+        self.assertFalse(self.face.round_done)
+        self.assertFalse(self.face.done)
+        self.assertEqual(self.face.calibration,original)
 
     def test_disconnect_and_wrong_pose_reset_hold(self):
         self.feed(1)

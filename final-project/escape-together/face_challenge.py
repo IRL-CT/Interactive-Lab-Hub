@@ -5,6 +5,13 @@ import math
 import statistics
 
 
+FACE_ROUNDS = (
+    {'name':'The sleepy face', 'mode':'eyes-mouth', 'hand':'eye openness', 'mouth':'mouth opening', 'A':.55, 'B':.45},
+    {'name':'The surprised face', 'mode':'brows-width', 'hand':'eyebrow height', 'mouth':'mouth width', 'A':.8, 'B':.7},
+    {'name':'The cheeky face', 'mode':'tilt-smile', 'hand':'head tilt', 'mouth':'smile curve', 'A':.25, 'B':.8},
+)
+
+
 class FaceChallenge:
     def __init__(self, calibration=None):
         self.calibration = calibration or {'A': {}, 'B': {}}
@@ -13,7 +20,9 @@ class FaceChallenge:
         self.active = False
         self.done = False
         self.hold = 0.0
-        self.targets = {'A': 0.55, 'B': 0.45}
+        self.round_index = 0
+        self.round_done = False
+        self.targets = {p:FACE_ROUNDS[0][p] for p in 'AB'}
 
     def ingest(self, player, data, now):
         if not isinstance(data, dict):
@@ -40,7 +49,7 @@ class FaceChallenge:
     def capture(self, player, step, now):
         if step not in ('closed', 'open'):
             raise ValueError('Choose closed or open.')
-        if self.done:
+        if self.done or self.round_done:
             raise ValueError('Restart the camera challenge before recalibrating.')
         samples = [s['value'] for s in self.history[player] if now-s['time'] < 0.65]
         if not self.fresh(player, now) or len(samples) < 3:
@@ -67,26 +76,40 @@ class FaceChallenge:
         return max(0, min(1, (self.inputs[player]['value']-cfg['closed'])/(cfg['open']-cfg['closed'])))
 
     def tick(self, dt, now, views):
-        if not self.active or self.done:
+        if not self.active or self.done or self.round_done:
             return
         good = all(views[p] and self.ready(p) and self.fresh(p, now)
                    and abs(self.value(p, now)-self.targets[p]) <= 0.18 for p in 'AB')
         self.hold = min(1.2, self.hold+min(0.05, max(0, dt))) if good else 0
         if self.hold >= 1.2-1e-8:
-            self.done, self.active = True, False
+            self.round_done, self.active = True, False
+            self.done = self.round_index == len(FACE_ROUNDS)-1
 
     def snapshot(self, player, now, views):
         own = self.inputs[player] or {}
+        info = FACE_ROUNDS[self.round_index]
         return {'active': self.active, 'done': self.done,
+                'roundIndex':self.round_index, 'roundCount':len(FACE_ROUNDS),
+                'roundDone':self.round_done, 'roundName':info['name'],
+                'handControl':info['hand'], 'mouthControl':info['mouth'],
                 'steps': list(self.calibration[player]), 'ready': self.ready(player),
                 'partnerReady': self.ready('B' if player == 'A' else 'A'),
                 'status': own.get('status', 'Waiting for USB camera.'),
                 'tracking': self.fresh(player, now), 'preview': own.get('preview'),
-                'face': {'eye': self.value('A', now), 'mouth': self.value('B', now),
+                'face': {'mode':info['mode'], 'roundIndex':self.round_index, 'roundCount':len(FACE_ROUNDS), 'roundName':info['name'], 'handControl':info['hand'], 'mouthControl':info['mouth'], 'eye': self.value('A', now), 'mouth': self.value('B', now),
                          'targetEye': self.targets['A'], 'targetMouth': self.targets['B'],
                          'eyeValid': bool(views['A'] and self.fresh('A', now)),
                          'mouthValid': bool(views['B'] and self.fresh('B', now)),
                          'holdMs': self.hold*1000, 'holdTargetMs': 1200}}
 
+    def next_round(self, expected_round):
+        if type(expected_round) is not int or expected_round != self.round_index or not self.round_done or self.done:
+            raise ValueError('Match this face first and wait for both players to be ready.')
+        self.round_index += 1
+        self.targets = {p:FACE_ROUNDS[self.round_index][p] for p in 'AB'}
+        self.round_done, self.hold, self.active = False, 0, True
+
     def reset(self):
+        self.round_index, self.round_done = 0, False
+        self.targets = {p:FACE_ROUNDS[0][p] for p in 'AB'}
         self.done, self.active, self.hold = False, True, 0

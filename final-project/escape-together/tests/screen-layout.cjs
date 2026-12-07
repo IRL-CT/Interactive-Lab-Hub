@@ -40,10 +40,12 @@ async function bounds(page,label) {
    for(const [width,height] of viewports){
     await page.setViewportSize({width,height});
     let cameraBounds=null;
-    for(const phase of mode==='camera'?['CALIBRATE','MATCHING','COMPLETE']:mode==='map'?['SETUP','COLOR_TASK','REVEAL','NAVIGATE','COMPLETE']:['speaker','decoder','swap','complete']){
+    for(const phase of mode==='camera'?['CALIBRATE','MATCHING','ROUND2','ROUND2_COMPLETE','ROUND3','COMPLETE']:mode==='map'?['SETUP','COLOR_TASK','REVEAL','NAVIGATE','COMPLETE']:['speaker','decoder','swap','complete']){
      const s=snapshot(player);s.stateVersion=++version;
      if(mode==='camera'){
-      s.cameraState={done:phase==='COMPLETE',steps:phase==='CALIBRATE'?[]:['closed','open'],ready:phase!=='CALIBRATE',partnerReady:true,tracking:true,status:'Camera tracking live',preview:null,face:{eye:.55,mouth:.45,targetEye:.55,targetMouth:.45,eyeValid:true,mouthValid:true,holdMs:phase==='COMPLETE'?1200:0,holdTargetMs:1200}};
+      const round=phase.startsWith('ROUND2')?1:phase==='ROUND3'||phase==='COMPLETE'?2:0;
+      const modes=['eyes-mouth','brows-width','tilt-smile'],hands=['eye openness','eyebrow height','head tilt'],mouths=['mouth opening','mouth width','smile curve'];
+      s.cameraState={done:phase==='COMPLETE',roundDone:phase==='ROUND2_COMPLETE'||phase==='COMPLETE',roundIndex:round,roundCount:3,roundName:['The sleepy face','The surprised face','The cheeky face'][round],handControl:hands[round],mouthControl:mouths[round],steps:phase==='CALIBRATE'?[]:['closed','open'],ready:phase!=='CALIBRATE',partnerReady:true,tracking:true,status:'Camera tracking live',preview:null,face:{mode:modes[round],roundIndex:round,roundCount:3,handControl:hands[round],mouthControl:mouths[round],eye:.55,mouth:.45,targetEye:[.55,.8,.25][round],targetMouth:[.45,.7,.8][round],eyeValid:true,mouthValid:true,holdMs:phase==='COMPLETE'?1200:0,holdTargetMs:1200}};
      } else if(mode==='map'){
       s.phase=phase;s.publicState.navigation.phase=phase;s.publicState.started=phase!=='SETUP';
      } else {
@@ -63,8 +65,24 @@ async function bounds(page,label) {
      if(mode==='camera'){
       const left=await page.locator('.camera-panel').boundingBox(),right=await page.locator('.faces').boundingBox();assert(left.x+left.width<=right.x+1,label+' columns overlap');
       const button=await page.locator('#camera-closed').boundingBox();
-      if(cameraBounds)for(const key of ['x','y','width','height'])assert(Math.abs(button[key]-cameraBounds[key])<1,label+' moved capture button');
-      cameraBounds=button;
+      if(cameraBounds&&cameraBounds.round===s.cameraState.roundIndex)for(const key of ['x','y','width','height'])assert(Math.abs(button[key]-cameraBounds[key])<1,label+' moved capture button');
+      cameraBounds={...button,round:s.cameraState.roundIndex};
+      if(['ROUND2','ROUND3'].includes(phase)) {
+       const mouthBefore=await page.locator('#current-mouth').getAttribute('d');
+       const part=phase==='ROUND2'?'#current-brows':'#current-component';
+       const handBefore=await page.locator(part).getAttribute('transform');
+       s.stateVersion=++version;s.cameraState.face.eye=.1;await emit(page,s);
+       assert.equal(await page.locator('#current-mouth').getAttribute('d'),mouthBefore,label+' hand changed mouth');
+       assert.notEqual(await page.locator(part).getAttribute('transform'),handBefore,label+' hand did not move feature');
+       const handAfter=await page.locator(part).getAttribute('transform');
+       s.stateVersion=++version;s.cameraState.face.mouth=.9;await emit(page,s);
+       assert.equal(await page.locator(part).getAttribute('transform'),handAfter,label+' mouth changed hand feature');
+       assert.notEqual(await page.locator('#current-mouth').getAttribute('d'),mouthBefore,label+' mouth did not move feature');
+      }
+      if(phase==='ROUND2')assert.equal(await page.locator('#current-brows').getAttribute('visibility'),'visible');
+      if(phase==='ROUND3')assert.notEqual(await page.locator('#current-component').getAttribute('transform'),'rotate(0 238 250)');
+      if(width===1366&&phase==='ROUND2'&&player==='A')await page.screenshot({path:'/tmp/escape-face-round2.png'});
+      if(width===1366&&phase==='ROUND3'&&player==='A')await page.screenshot({path:'/tmp/escape-face-round3.png'});
       if(phase==='CALIBRATE') {await page.locator('#camera-closed').click();assert.equal((await page.evaluate(()=>sent.at(-1))).type,'face_capture');}
      }
      if(mode==='puzzle'&&phase==='decoder') {await page.locator('[data-l3-slot="0"]').click();assert.equal((await page.evaluate(()=>sent.at(-1))).action.type,'lock_edit');}

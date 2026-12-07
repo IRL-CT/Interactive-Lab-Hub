@@ -6,13 +6,23 @@
   const playtestMode = mockMode && params.get('playtest') === '1';
   const unit = value => Number.isFinite(value) ? Math.max(0,Math.min(1,value)) : 0;
   const label = value => typeof value === 'string' ? value : '';
-  function drawFace(prefix, eye, mouth) {
+  function drawFace(prefix, eye, mouth, mode='eyes-mouth') {
     eye=unit(eye); mouth=unit(mouth);
-    for (const side of ['left','right']) $(prefix+'-'+side+'-lid').setAttribute('height',((1-eye)*52).toFixed(2));
-    // A paper-outline mouth changes opening, independently from the eye channel.
-    const height=mouth*32;
-    $(prefix+'-mouth').setAttribute('fill','#243D37');
-    $(prefix+'-mouth').setAttribute('d', `M184 327 Q238 ${(327-height).toFixed(2)} 294 327 Q238 ${(327+height).toFixed(2)} 184 327`);
+    for (const side of ['left','right']) $(prefix+'-'+side+'-lid').setAttribute('height',((1-(mode==='eyes-mouth'?eye:.8))*52).toFixed(2));
+    const node=$(prefix+'-mouth'), height=mouth*32;
+    node.setAttribute('fill',mode==='tilt-smile'?'none':'#243D37');
+    if(mode==='brows-width') {
+      const half=25+mouth*65;
+      node.setAttribute('d',`M${238-half} 327 Q238 311 ${238+half} 327 Q238 343 ${238-half} 327`);
+    } else if(mode==='tilt-smile') {
+      node.setAttribute('d',`M184 327 Q238 ${(290+mouth*90).toFixed(2)} 294 327`);
+    } else {
+      node.setAttribute('d',`M184 327 Q238 ${(327-height).toFixed(2)} 294 327 Q238 ${(327+height).toFixed(2)} 184 327`);
+    }
+    $(prefix+'-component')?.setAttribute('transform',`rotate(${mode==='tilt-smile'?(eye-.5)*32:0} 238 250)`);
+    $(prefix+'-brows')?.setAttribute('visibility',mode==='brows-width'?'visible':'hidden');
+    $(prefix+'-brows')?.setAttribute('transform',`translate(0 ${mode==='brows-width'?-eye*28:0})`);
+    $(prefix+'-skin')?.setAttribute('fill',mode==='brows-width'?'#86B9CC':mode==='tilt-smile'?'#91BEA1':'#F36B67');
   }
   const calibration=createCalibration({progress:$('calibration-progress'), instruction:$('calibration-instruction'), message:$('calibration-message'), capture:$('calibration-capture'), error:$('calibration-error'), reset:$('calibration-reset')},mockMode);
   let lastCleared = null, lastCheckpoint = null, lastLevel = null;
@@ -41,18 +51,21 @@
     $('level-complete').hidden=state.level!=='COMPLETE';
     if (state.level===1) {
       const f=state.publicState.face || {};
-      drawFace('target',f.targetEye,f.targetMouth); drawFace('current',f.eye,f.mouth);
+      drawFace('target',f.targetEye,f.targetMouth,f.mode); drawFace('current',f.eye,f.mouth,f.mode);
+      if(f.roundCount){
+        $('face-completed').textContent=state.phase==='COMPLETE'?'All three faces matched!':`Face ${f.roundIndex+1} matched!`;
+      }
       for (const part of ['eye','mouth']) {
         const valid=f[part+'Valid']===true, node=$(part+'-valid');
         const owner=(part==='eye'?'A':'B')===state.currentPlayer?'Your':'Partner’s';
-        node.textContent=`${owner} ${part}: ${valid?'tracking':'tracking lost'}`;
+        node.textContent=`${owner} ${part==='eye'?(f.handControl||part):(f.mouthControl||part)}: ${valid?'tracking':'tracking lost'}`;
         node.classList.toggle('on',valid);
       }
       const ms=Number.isFinite(f.holdMs)?Math.max(0,f.holdMs):0, total=Number.isFinite(f.holdTargetMs)&&f.holdTargetMs>0?f.holdTargetMs:1500;
       $('face-hold').textContent=`Hold: ${(ms/1000).toFixed(1)} / ${(total/1000).toFixed(1)} s`;
       $('face-progress').style.width=`${Math.min(1,ms/total)*100}%`;
       $('face-progress-track').setAttribute('aria-valuenow',Math.round(Math.min(1,ms/total)*100));
-      $('face-completed').hidden=state.phase!=='COMPLETE';
+      $('face-completed').hidden=!['COMPLETE','ROUND_COMPLETE'].includes(state.phase);
       if (mockMode) $('mock-values').textContent=`Eye: ${unit(f.eye).toFixed(2)} · Mouth: ${unit(f.mouth).toFixed(2)}`;
     }
     if (state.level===2) {

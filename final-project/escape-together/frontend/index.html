@@ -74,13 +74,13 @@ body:has(#level-3:not([hidden])) main{padding-top:18px;padding-bottom:24px}body:
 <header class="top"><div class="brand"><span></span>Escape Together</div><div class="chapter" id="chapter-label">Waiting for game</div></header>
 <div class="phase-summary" aria-live="polite"><span id="identity">Player: awaiting assignment</span><span id="partner" class="disconnected">Partner: unknown</span><span id="phase">Phase: waiting</span><span id="connection" class="disconnected">No server connected</span></div>
 <p id="pause-info" class="state-error" hidden></p><p id="task" class="phase-task">Waiting for a server-assigned role and game state.</p>
-<section id="level-1" class="phase-panel" hidden><div class="intro"><h1>Face to face.</h1><p>Match the expression together.</p></div><section class="faces" aria-label="Compare the expressions"><div class="card"><div class="card-head"><h2>Target face</h2><small>the one to match</small></div><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="400" viewBox="0 0 480 480" role="img" aria-label="Editable vector PaperFace designed for Escape Together">
+<section id="level-1" class="phase-panel" hidden><div class="intro"><h1>Face to face.</h1><p id="face-round-label">Match the expression together.</p></div><section class="faces" aria-label="Compare the expressions"><div class="card"><div class="card-head"><h2>Target face</h2><small>the one to match</small></div><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="400" viewBox="0 0 480 480" role="img" aria-label="Editable vector PaperFace designed for Escape Together">
     
     <g id="target-component" data-name="PaperFace component">
       <g id="target-backing-paper" data-name="01 · Backing paper">
         <path d="M102 140 L132 92 L215 98 L274 66 L360 98 L408 170 L396 250 L412 304 L358 402 L276 431 L190 410 L110 390 L74 306 L90 236 L76 180 Z" fill="#124B52"/>
         <path d="M90 127 L128 84 L209 92 L263 63 L355 88 L404 158 L389 240 L403 293 L349 388 L267 412 L186 398 L98 378 L64 290 L78 221 L68 164 Z" fill="#A881C8"/>
-        <path d="M109 133 L153 103 L231 114 L274 89 L353 113 L389 173 L376 236 L397 288 L343 373 L270 398 L197 385 L116 366 L84 290 L95 230 L87 171 Z" fill="#F36B67"/>
+        <path id="target-skin" d="M109 133 L153 103 L231 114 L274 89 L353 113 L389 173 L376 236 L397 288 L343 373 L270 398 L197 385 L116 366 L84 290 L95 230 L87 171 Z" fill="#F36B67"/>
         <path d="M100 187 L115 159 L128 170 L121 240 L100 252Z" fill="#FF9E9A" opacity=".7"/>
       </g>
       <g id="target-side-tabs" data-name="02 · Side tabs and torn-paper pieces">
@@ -104,6 +104,7 @@ body:has(#level-3:not([hidden])) main{padding-top:18px;padding-bottom:24px}body:
         <path d="M317 337 L346 328 L335 341 Z" fill="#E45960" opacity=".5"/>
         <path d="M112 211 L122 206 M117 221 L130 219 M359 205 L372 210" stroke="#FCA699" stroke-width="3" stroke-linecap="round" opacity=".8"/>
       </g>
+      <g id="target-brows" visibility="hidden" stroke="#243D37" stroke-width="10" stroke-linecap="round" fill="none"><path d="M162 205 Q186 191 210 205"/><path d="M266 205 Q290 191 314 205"/></g>
       <g id="target-eyes" data-name="Eyes with moving paper eyelids">
         <defs><clipPath id="target-left-eye-clip"><ellipse cx="186" cy="235" rx="26" ry="25"/></clipPath><clipPath id="target-right-eye-clip"><ellipse cx="290" cy="235" rx="26" ry="25"/></clipPath></defs>
         <ellipse cx="186" cy="235" rx="26" ry="25" fill="#FFF5DF"/><ellipse cx="290" cy="235" rx="26" ry="25" fill="#FFF5DF"/>
@@ -126,7 +127,7 @@ body:has(#level-3:not([hidden])) main{padding-top:18px;padding-bottom:24px}body:
       <g id="current-backing-paper" data-name="01 · Backing paper">
         <path d="M102 140 L132 92 L215 98 L274 66 L360 98 L408 170 L396 250 L412 304 L358 402 L276 431 L190 410 L110 390 L74 306 L90 236 L76 180 Z" fill="#124B52"/>
         <path d="M90 127 L128 84 L209 92 L263 63 L355 88 L404 158 L389 240 L403 293 L349 388 L267 412 L186 398 L98 378 L64 290 L78 221 L68 164 Z" fill="#A881C8"/>
-        <path d="M109 133 L153 103 L231 114 L274 89 L353 113 L389 173 L376 236 L397 288 L343 373 L270 398 L197 385 L116 366 L84 290 L95 230 L87 171 Z" fill="#F36B67"/>
+        <path id="current-skin" d="M109 133 L153 103 L231 114 L274 89 L353 113 L389 173 L376 236 L397 288 L343 373 L270 398 L197 385 L116 366 L84 290 L95 230 L87 171 Z" fill="#F36B67"/>
         <path d="M100 187 L115 159 L128 170 L121 240 L100 252Z" fill="#FF9E9A" opacity=".7"/>
       </g>
       <g id="current-side-tabs" data-name="02 · Side tabs and torn-paper pieces">
@@ -150,6 +151,7 @@ body:has(#level-3:not([hidden])) main{padding-top:18px;padding-bottom:24px}body:
         <path d="M317 337 L346 328 L335 341 Z" fill="#E45960" opacity=".5"/>
         <path d="M112 211 L122 206 M117 221 L130 219 M359 205 L372 210" stroke="#FCA699" stroke-width="3" stroke-linecap="round" opacity=".8"/>
       </g>
+      <g id="current-brows" visibility="hidden" stroke="#243D37" stroke-width="10" stroke-linecap="round" fill="none"><path d="M162 205 Q186 191 210 205"/><path d="M266 205 Q290 191 314 205"/></g>
       <g id="current-eyes" data-name="Eyes with moving paper eyelids">
         <defs><clipPath id="current-left-eye-clip"><ellipse cx="186" cy="235" rx="26" ry="25"/></clipPath><clipPath id="current-right-eye-clip"><ellipse cx="290" cy="235" rx="26" ry="25"/></clipPath></defs>
         <ellipse cx="186" cy="235" rx="26" ry="25" fill="#FFF5DF"/><ellipse cx="290" cy="235" rx="26" ry="25" fill="#FFF5DF"/>

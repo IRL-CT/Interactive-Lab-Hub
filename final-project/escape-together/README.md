@@ -1,3 +1,32 @@
+# Challenge 1: three cooperative faces
+
+The camera challenge now contains three consecutive portraits:
+
+| Round | Portrait | A: thumb/index pinch controls | B: mouth opening controls |
+| --- | --- | --- | --- |
+| 1 | The sleepy face | Eye openness | Mouth opening |
+| 2 | The surprised face | Eyebrow height | Mouth width |
+| 3 | The cheeky face | Head tilt | Smile curve |
+
+Each portrait has its own target pair and color. Both inputs must match within the
+existing tolerance and hold together for 1.2 seconds. The first two matches stop at a
+round-complete screen; **Next face** starts the shared ready check, and only A + B's
+confirmation advances. Finishing the third face unlocks the Challenge 2 link. Restart
+returns to portrait one and retains the same two-point camera calibration.
+
+The physical gestures remain the original pinch distance / mouth opening. Changing the
+visual mapping does not require new camera models or a new Pi B sensor process. The
+left camera panel, right face comparison and fixed-screen layout remain in place.
+Update Pi A's managed `Fall2026` checkout and restart `escape-game.service`, then refresh
+both player pages. No additional Pi B update is required for this release.
+
+Validation: 55 Python live tests (three targets, fresh tracking, no automatic round skips,
+shared ready checks, stale-round rejection, restart/calibration preservation and original
+game regressions); all Node regressions; 180 browser viewport/role/phase combinations
+including independent hand/mouth mappings in the new portraits and original levels 2/3.
+The two-browser ready/cancel/restart flow still passes. Physical camera matching still
+needs an on-device playthrough after updating.
+
 # Completion buttons, Player B direction and speaker volume
 
 Challenge 2 completion now displays two separated button-style actions: continue to

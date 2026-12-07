@@ -629,13 +629,15 @@ async def run(args):
                 raise ValueError('Installing an update. Please wait.')
             if expected_version is not None and (type(expected_version) is not int or expected_version != session['version']):
                 raise ValueError('The game changed. Wait for the updated screen and try again.')
-            if action not in ('select', 'restart', 'start', 'next_round') or type(target) is not int or target not in (1, 2, 3):
+            if action not in ('select', 'restart', 'start', 'next_round', 'face_next') or type(target) is not int or target not in (1, 2, 3):
                 raise ValueError('Choose a valid challenge action.')
             proposal = session['proposal']
             if proposal_id is not None and (type(proposal_id) is not int or not proposal or proposal['id'] != proposal_id):
                 raise ValueError('That ready check ended. Wait for the updated screen.')
             if action == 'select' and target == session['challenge'] and not proposal:
                 return 'This challenge is already selected.'
+            if action == 'face_next' and (not face.round_done or face.done):
+                raise ValueError('Match the current face before preparing for the next face.')
             if action == 'next_round' and (not puzzle.active or puzzle.round != 0 or 0 not in puzzle.opened):
                 raise ValueError('Open the current lock before preparing for the next round.')
             if proposal and (proposal['action'], proposal['challenge']) != (action, target):
@@ -643,6 +645,8 @@ async def run(args):
             if not proposal:
                 proposal_serial += 1
                 proposal = {'id':proposal_serial, 'action':action, 'challenge':target, 'ready':{'A':False, 'B':False}}
+                if action == 'face_next':
+                    proposal['roundIndex'] = face.round_index
                 session['proposal'] = proposal
                 game.wait_neutral = True
                 for menu in puzzle.menus.values():
@@ -654,6 +658,10 @@ async def run(args):
             try:
                 if action in ('select', 'restart'):
                     text = await apply_challenge(target, session['version'], action == 'restart')
+                elif action == 'face_next':
+                    face.next_round(proposal['roundIndex'])
+                    session['version'] += 1
+                    text = 'Both players are ready. Match the next face together.'
                 elif action == 'start':
                     game.start(time.monotonic())
                     session['version'] += 1
@@ -728,6 +736,12 @@ async def run(args):
                             text = await ready_action(player, proposal['action'], proposal['challenge'], msg.get('sessionVersion'), msg['proposalId'])
                         await ws.send(json.dumps({'type':'notice', 'message':text, 'ok':True, 'busy':False}))
                         continue
+                    if msg.get('type') == 'face_next':
+                        if not is_camera or type(msg.get('roundIndex')) is not int or msg['roundIndex'] != face.round_index:
+                            raise ValueError('That face round changed. Wait for the updated screen.')
+                        text = await ready_action(player, 'face_next', 1, msg.get('sessionVersion'))
+                        await ws.send(json.dumps({'type':'notice', 'message':text, 'ok':True, 'busy':False}))
+                        continue
                     if msg.get('type') in ('select_challenge', 'restart_challenge', 'face_restart', 'puzzle_restart', 'restart'):
 
                         restart = msg['type'] != 'select_challenge'
@@ -774,7 +788,7 @@ async def run(args):
                             if session['challenge'] is None:
                                 text = await ready_action(player, 'select', 1, msg.get('sessionVersion'))
                             else:
-                                face.active = not face.done
+                                face.active = not face.done and not face.round_done
                                 text = 'Camera challenge connected.'
                         else:
                             face.capture(player, msg.get('step'), time.monotonic())

@@ -38,7 +38,7 @@
       $('game-menu-description').textContent = 'Choose any challenge, then wait for your partner to confirm. Both players must be ready before switching or restarting. Camera and controller calibration are kept.';
       return;
     }
-    const label = proposal.action === 'restart' ? `Restart Challenge ${proposal.challenge}` : proposal.action === 'start' ? 'Start Challenge 2' : proposal.action === 'next_round' ? 'Continue to round 2 · swap roles' : `Enter Challenge ${proposal.challenge}`;
+    const label = proposal.action === 'restart' ? `Restart Challenge ${proposal.challenge}` : proposal.action === 'start' ? 'Start Challenge 2' : proposal.action === 'face_next' ? `Next face · Round ${proposal.roundIndex+2} of 3` : proposal.action === 'next_round' ? 'Continue to round 2 · swap roles' : `Enter Challenge ${proposal.challenge}`;
     const ownReady = proposal.ready[player] === true;
     const partnerReady = proposal.ready[player === 'A' ? 'B' : 'A'] === true;
     $('game-menu-title').textContent = label;
