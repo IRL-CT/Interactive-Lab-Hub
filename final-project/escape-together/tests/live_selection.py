@@ -76,51 +76,76 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                         print(output.decode().strip())
                         return
 
+                    async def agree(a, b, data, expected):
+                        await command(a, {**data, 'sessionVersion':expected})
+                        first = await receive(a, lambda s:s.get('session',{}).get('proposal'))
+                        self.assertEqual(first['session']['version'], expected)
+                        self.assertEqual(first['session']['proposal']['ready'], {'A':True,'B':False})
+                        self.assertTrue(first['paused'])
+                        # Two clicks from A are still only one ready player.
+                        await command(a, {**data, 'sessionVersion':expected})
+                        same = await receive(b, lambda s:(s.get('session',{}).get('proposal') or {}).get('id') == first['session']['proposal']['id'])
+                        self.assertEqual(same['session']['version'], expected)
+                        prop_id = same['session']['proposal']['id']
+                        await command(b, {'type':'session_ready','proposalId':prop_id,'sessionVersion':expected})
+                        for ws in (a,b):
+                            result = await receive(ws, lambda s:s.get('session',{}).get('version')==expected+1 and not s['session']['proposal'])
+                        return result
+
                     async with connect(urls['A']) as a, connect(urls['B']) as b:
                         await receive(a,lambda s:s.get('publicState',{}).get('hardware',{}).get('A',{}).get('online'))
-                        await command(a,{'type':'select_challenge','challenge':2,'sessionVersion':0})
-                        for ws in (a,b): await receive(ws,lambda s:s.get('session',{}).get('version')==1)
-                        await command(a,{'type':'start','sessionVersion':1})
-                        await command(a,{'type':'restart_challenge','sessionVersion':1})
-                        restarted = await receive(b,lambda s:s.get('session',{}).get('version')==2)
+                        await agree(a,b,{'type':'select_challenge','challenge':2},0)
+                        await agree(a,b,{'type':'start'},1)
+                        restarted = await agree(a,b,{'type':'restart_challenge'},2)
                         self.assertTrue(restarted['publicState']['started'])
                         self.assertEqual(restarted['publicState']['navigation']['position'],{'x':65,'y':350})
                         self.assertTrue(restarted['publicState']['hardware']['A']['ready'])
                         await command(b,{'type':'restart_challenge','sessionVersion':1},False)
-                        await command(a,{'type':'select_challenge','challenge':True,'sessionVersion':2},False)
-                        # A can select voice mid-maze; both views receive the same target.
-                        await command(a,{'type':'select_challenge','challenge':3,'sessionVersion':2})
-                        for ws in (a,b):
-                            state=await receive(ws,lambda s:s.get('session',{}).get('version')==3)
-                            self.assertEqual(state['session']['challenge'],3)
-                        await command(b,{'type':'start','sessionVersion':3},False)
+                        await command(a,{'type':'select_challenge','challenge':True,'sessionVersion':3},False)
+                        # Cancelled proposals cannot later be confirmed by a stale click.
+                        await command(a,{'type':'select_challenge','challenge':1,'sessionVersion':3})
+                        waiting = await receive(a,lambda s:s.get('session',{}).get('proposal'))
+                        prop_id = waiting['session']['proposal']['id']
+                        await command(b,{'type':'select_challenge','challenge':3,'sessionVersion':3},False)
+                        await command(b,{'type':'session_cancel','proposalId':prop_id,'sessionVersion':3})
+                        await command(a,{'type':'session_ready','proposalId':prop_id,'sessionVersion':3},False)
+                        await agree(a,b,{'type':'select_challenge','challenge':3},3)
+                        await command(b,{'type':'start','sessionVersion':4},False)
                     async with connect(urls['A']+'&chapter=3') as a, connect(urls['B']+'&chapter=3') as b:
-                        await command(a,{'type':'puzzle_enter','sessionVersion':3})
-                        await command(b,{'type':'puzzle_enter','sessionVersion':3})
+                        await command(a,{'type':'puzzle_enter','sessionVersion':4})
+                        await command(b,{'type':'puzzle_enter','sessionVersion':4})
                         snap=await receive(a,lambda s:s.get('level')==3 and not s['paused'])
                         token=snap['publicState']['puzzle']['roundToken']
-                        await command(b,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':3,'action':{'type':'record'}})
-                        # Restart invalidates recording and the previous round token.
-                        await command(a,{'type':'restart_challenge','sessionVersion':3})
-                        snap=await receive(b,lambda s:s.get('session',{}).get('version')==4)
+                        await command(b,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':4,'action':{'type':'record'}})
+                        snap=await agree(a,b,{'type':'restart_challenge'},4)
                         self.assertNotEqual(snap['publicState']['puzzle']['roundToken'],token)
                         self.assertEqual(snap['publicState']['puzzle']['recordingState'],'IDLE')
-                        await command(a,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':4,'action':{'type':'lock_edit','slot':0,'direction':'up'}},False)
+                        await command(a,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':5,'action':{'type':'lock_edit','slot':0,'direction':'up'}},False)
                         self.assertTrue(any(m.get('type')=='audio_stop' for m in stopped))
-                        # Camera is freely available even while voice is active.
-                        await command(b,{'type':'select_challenge','challenge':1,'sessionVersion':4})
-                        snap=await receive(a,lambda s:s.get('session',{}).get('version')==5)
-                        self.assertEqual(snap['session']['challenge'],1)
+                        await agree(a,b,{'type':'select_challenge','challenge':1},5)
                     async with connect(urls['A']+'&camera=1') as a, connect(urls['B']+'&camera=1') as b:
-                        await command(a,{'type':'face_enter','sessionVersion':5})
-                        await command(b,{'type':'face_enter','sessionVersion':5})
-                        await command(a,{'type':'restart_challenge','sessionVersion':5})
-                        snap=await receive(b,lambda s:s.get('session',{}).get('version')==6)
+                        await command(a,{'type':'face_enter','sessionVersion':6})
+                        await command(b,{'type':'face_enter','sessionVersion':6})
+                        snap=await agree(a,b,{'type':'restart_challenge'},6)
                         self.assertTrue(snap['cameraState']['ready'])
                         self.assertFalse(snap['cameraState']['done'])
-                        await command(a,{'type':'select_challenge','challenge':1,'sessionVersion':6})
-                        snap=await receive(a,lambda s:s.get('session',{}).get('version')==6)
-                        self.assertEqual(snap['session']['version'],6)  # Same selection never resets.
+                        await command(a,{'type':'select_challenge','challenge':1,'sessionVersion':7})
+                        snap=await receive(a,lambda s:s.get('session',{}).get('version')==7)
+                        self.assertIsNone(snap['session']['proposal'])
+                        # A disconnect withdraws A's readiness, even if B confirms later.
+                        await command(a,{'type':'restart_challenge','sessionVersion':7})
+                        wait=await receive(b,lambda s:s.get('session',{}).get('proposal'))
+                        prop_id=wait['session']['proposal']['id']
+                        await a.close()
+                        await receive(b,lambda s:(s.get('session',{}).get('proposal') or {}).get('ready',{}).get('A') is False)
+                        await command(b,{'type':'session_ready','proposalId':prop_id,'sessionVersion':7})
+                        unchanged=await receive(b,lambda s:(s.get('session',{}).get('proposal') or {}).get('ready',{}).get('B'))
+                        self.assertEqual(unchanged['session']['version'],7)
+                        async with connect(urls['A']+'&camera=1') as rejoined:
+                            before=await receive(rejoined,lambda s:s.get('session',{}).get('proposal'))
+                            self.assertFalse(before['session']['proposal']['ready']['A'])
+                            await command(rejoined,{'type':'session_ready','proposalId':prop_id,'sessionVersion':7})
+                            await receive(b,lambda s:s.get('session',{}).get('version')==8)
                 finally:
                     proc.terminate()
                     await proc.communicate()

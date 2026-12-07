@@ -158,6 +158,10 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(camera_done['cameraState']['preview'],'YWJj')
                         self.assertNotIn('ZGVm',json.dumps(camera_done))
                         await receive(b,lambda m:m.get('cameraState',{}).get('done'))
+                        for ws in (a,b):
+                            self.assertTrue((await command(ws, {'type':'select_challenge','challenge':2}))['ok'])
+                    async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}") as a, \
+                            connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}") as b:
                         for step in ("neutral", "right", "down", "empty", "red", "yellow", "blue"):
                             for p in "AB":
                                 self.frames[p]["joystick"] = {"x": 900 if step == "right" else 500,
@@ -186,7 +190,8 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                                    "blue": (10, 10, 80)}.get(step, (50, 50, 50))
                             self.frames["A"]["colorRaw"] = dict(zip(("r", "g", "b", "clear"), (*rgb, sum(rgb))))
                             self.assertIn("Saved", (await command(a, {"type": "calibrate", "step": step}))["message"])
-                        self.assertEqual((await command(a, {"type": "start"}))["message"], "Challenge started.")
+                        self.assertIn('Waiting', (await command(a, {'type':'start'}))['message'])
+                        self.assertIn('Challenge started', (await command(b, {'type':'start'}))['message'])
                         self.assertEqual((await asyncio.to_thread(api, "/api/maintenance/begin", "POST"))[0], 409)
                         self.frames["A"]["colorRaw"] = {"r": 80, "g": 10, "b": 10, "clear": 100}
                         self.frames["B"]["colorRaw"] = {"r": 33, "g": 33, "b": 34, "clear": 100}
@@ -206,11 +211,15 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         await b.close()
                         paused = await receive(a, lambda m: m.get("paused") and not m.get("partnerConnected", True))
                         self.assertEqual(paused["publicState"]["navigation"]["clearedSegments"], [0])
-                        self.assertTrue((await command(a, {'type':'restart'}))['ok'])
+                        self.assertIn('Waiting', (await command(a, {'type':'restart'}))['message'])
+                        wait_state = await receive(a, lambda m:m.get('session',{}).get('proposal'))
+                        self.assertTrue((await command(a, {'type':'session_cancel','proposalId':wait_state['session']['proposal']['id']}))['ok'])
                         await a.close()
                     # Real third-challenge sockets and audio download, using simulated Pi recording.
                     async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}&chapter=3") as a, \
                             connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['B']).query}&chapter=3") as b:
+                        for ws in (a,b):
+                            self.assertTrue((await command(ws, {'type':'select_challenge','challenge':3}))['ok'])
                         self.assertTrue((await command(a,{'type':'puzzle_enter'}))['ok'])
                         self.assertTrue((await command(b,{'type':'puzzle_enter'}))['ok'])
                         state=await receive(a,lambda m:m.get('level')==3 and not m.get('paused'))
@@ -241,7 +250,10 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         for i,picture in enumerate(pics):
                             for n in range(SYMBOLS.index(CHART[picture])+1):self.assertTrue((await action(a,'lock_edit',slot=i,direction='up'))['ok'])
                         self.assertTrue((await action(a,'lock_submit'))['ok'])
-                        self.assertTrue((await action(a,'next_round'))['ok'])
+                        self.assertIn('Waiting', (await action(a,'next_round'))['message'])
+                        waiting_round = await receive(a, lambda m:m.get('session',{}).get('proposal'))
+                        self.assertEqual(waiting_round['publicState']['puzzle']['roundId'], 0)
+                        self.assertTrue((await action(b,'next_round'))['ok'])
                         swapped=await receive(a,lambda m:m.get('publicState',{}).get('puzzle',{}).get('roundId')==1)
                         self.assertEqual(swapped['privateState']['role'],'speaker')
                         self.assertNotIn('chart',swapped['privateState'])

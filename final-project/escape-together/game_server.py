@@ -434,7 +434,8 @@ async def run(args):
     puzzle = Puzzle()
     camera_views = {p:0 for p in "AB"}
     sensor_channels = {}
-    session = {"challenge": None, "version": 0}
+    session = {"challenge": None, "version": 0, "proposal": None}
+    proposal_serial = 0
     session_lock = asyncio.Lock()
     face_path = state_dir / 'camera-calibration.json'
     face = FaceChallenge()
@@ -547,6 +548,10 @@ async def run(args):
             raise ValueError('Installing an update. Please wait.')
         if puzzle.paused(game, time.monotonic()) and not (isinstance(action,dict) and action.get('type') in ('stop','play','preview')):
             raise ValueError('Open both Challenge 3 pages and connect both calibrated joysticks.')
+        if isinstance(action, dict) and action.get('type') == 'next_round':
+            return await ready_action(player, 'next_round', 3)
+        if session['proposal'] and isinstance(action, dict) and action.get('type') not in ('stop','play','preview'):
+            raise ValueError('Waiting for both players to be ready.')
         old_capture,old_round,old_speaker=puzzle.capture_id,puzzle.round,('A' if puzzle.role('A')=='speaker' else 'B')
         intent=puzzle.perform(player,action,round_id)
         if (action.get('type')=='next_round' or (action.get('type')=='lock_submit' and puzzle.round in puzzle.opened and puzzle.recording in ('STARTING','RECORDING'))) and old_capture and old_speaker in sensor_channels:
@@ -570,45 +575,97 @@ async def run(args):
                 except (OSError, WebSocketException):
                     puzzle.accept_playback(player,{'type':'audio_play_status','playId':intent.get('playId'),'clipId':intent.get('clipId'),'roundId':puzzle.round,'status':'ERROR','error':'Pi speaker controller disconnected.'}) if intent['type'] in ('audio_play','audio_stop_playback') else puzzle.accept_audio(player,{'type':'audio_error','captureId':puzzle.capture_id,'roundId':puzzle.round,'error':'Controller disconnected.'})
 
-    async def change_challenge(target, expected_version, restart=False):
+    async def apply_challenge(target, expected_version, restart=False):
+        if game.updating(time.monotonic()):
+            raise ValueError('Installing an update. Please wait.')
+        if type(target) is not int or target not in (1, 2, 3):
+            raise ValueError('Choose Challenge 1, 2 or 3.')
+        if type(expected_version) is not int or expected_version != session['version']:
+            raise ValueError('Your partner changed the game. Wait for the updated screen and try again.')
+        if not restart and target == session['challenge']:
+            return 'This challenge is already selected.'
+        old_capture, old_round = puzzle.capture_id, puzzle.round
+        old_speaker = 'A' if puzzle.role('A') == 'speaker' else 'B'
+        was_started = game.started
+        # Invalidate in-flight captures and puzzle messages before awaiting I/O.
+        game.reset()
+        save_calibration()
+        face.active = False
+        puzzle.active = False
+        puzzle.round = 0
+        puzzle.opened.clear()
+        puzzle.reset_round()
+        if target == 1:
+            face.reset()
+        elif target == 2 and restart and was_started:
+            try:
+                game.start(time.monotonic())
+            except ValueError:
+                pass  # Setup remains available if a controller is disconnected.
+        elif target == 3:
+            puzzle.active = True
+        session.update(challenge=target, version=session['version'] + 1)
+        for owner, output in list(sensor_channels.items()):
+            try:
+                if old_capture and owner == old_speaker:
+                    await output.send(json.dumps({'type':'audio_stop', 'captureId':old_capture, 'roundId':old_round}))
+                await output.send(json.dumps({'type':'audio_stop_playback'}))
+            except (OSError, WebSocketException):
+                pass
+        return ('Restarted' if restart else 'Selected') + f' Challenge {target} for both players. Calibration kept.'
+
+    async def ready_action(player, action, target, expected_version=None, proposal_id=None):
+        nonlocal proposal_serial
         async with session_lock:
             if game.updating(time.monotonic()):
                 raise ValueError('Installing an update. Please wait.')
-            if type(target) is not int or target not in (1, 2, 3):
-                raise ValueError('Choose Challenge 1, 2 or 3.')
-            if type(expected_version) is not int or expected_version != session['version']:
-                raise ValueError('Your partner changed the game. Wait for the updated screen and try again.')
-            if not restart and target == session['challenge']:
+            if expected_version is not None and (type(expected_version) is not int or expected_version != session['version']):
+                raise ValueError('The game changed. Wait for the updated screen and try again.')
+            if action not in ('select', 'restart', 'start', 'next_round') or type(target) is not int or target not in (1, 2, 3):
+                raise ValueError('Choose a valid challenge action.')
+            proposal = session['proposal']
+            if proposal_id is not None and (type(proposal_id) is not int or not proposal or proposal['id'] != proposal_id):
+                raise ValueError('That ready check ended. Wait for the updated screen.')
+            if action == 'select' and target == session['challenge'] and not proposal:
                 return 'This challenge is already selected.'
-            old_capture, old_round = puzzle.capture_id, puzzle.round
-            old_speaker = 'A' if puzzle.role('A') == 'speaker' else 'B'
-            was_started = game.started
-            # Invalidate in-flight captures and puzzle messages before awaiting I/O.
-            game.reset()
-            save_calibration()
-            face.active = False
-            puzzle.active = False
-            puzzle.round = 0
-            puzzle.opened.clear()
-            puzzle.reset_round()
-            if target == 1:
-                face.reset()
-            elif target == 2 and restart and was_started:
-                try:
+            if action == 'next_round' and (not puzzle.active or puzzle.round != 0 or 0 not in puzzle.opened):
+                raise ValueError('Open the current lock before preparing for the next round.')
+            if proposal and (proposal['action'], proposal['challenge']) != (action, target):
+                raise ValueError('A ready check is already open. Join it or cancel it before choosing another action.')
+            if not proposal:
+                proposal_serial += 1
+                proposal = {'id':proposal_serial, 'action':action, 'challenge':target, 'ready':{'A':False, 'B':False}}
+                session['proposal'] = proposal
+                game.wait_neutral = True
+                for menu in puzzle.menus.values():
+                    menu.update(armed=False, held=None, progress=0, fired=False)
+            proposal['ready'][player] = True
+            if not all(proposal['ready'][p] and game.views[p] for p in 'AB'):
+                return 'You are ready. Waiting for the other player.'
+            # Only two distinct connected player roles can complete a ready check.
+            try:
+                if action in ('select', 'restart'):
+                    text = await apply_challenge(target, session['version'], action == 'restart')
+                elif action == 'start':
                     game.start(time.monotonic())
-                except ValueError:
-                    pass  # Setup remains available if a controller is disconnected.
-            elif target == 3:
-                puzzle.active = True
-            session.update(challenge=target, version=session['version'] + 1)
-            for owner, output in list(sensor_channels.items()):
-                try:
-                    if old_capture and owner == old_speaker:
-                        await output.send(json.dumps({'type':'audio_stop', 'captureId':old_capture, 'roundId':old_round}))
-                    await output.send(json.dumps({'type':'audio_stop_playback'}))
-                except (OSError, WebSocketException):
-                    pass
-            return ('Restarted' if restart else 'Selected') + f' Challenge {target} for both players. Calibration kept.'
+                    session['version'] += 1
+                    text = 'Both players are ready. Challenge started.'
+                else:
+                    old_capture, old_round = puzzle.capture_id, puzzle.round
+                    old_speaker = 'A' if puzzle.role('A') == 'speaker' else 'B'
+                    puzzle.perform(player, {'type':'next_round'}, old_round)
+                    session['version'] += 1
+                    for owner, output in list(sensor_channels.items()):
+                        try:
+                            if old_capture and owner == old_speaker:
+                                await output.send(json.dumps({'type':'audio_stop','captureId':old_capture,'roundId':old_round}))
+                            await output.send(json.dumps({'type':'audio_stop_playback'}))
+                        except (OSError, WebSocketException):
+                            pass
+                    text = 'Both players are ready. Roles swapped for round two.'
+            finally:
+                session['proposal'] = None
+            return text
 
     async def browser(ws):
         nonlocal version
@@ -635,6 +692,9 @@ async def run(args):
                 if query.get('camera') == ['1']:
                     snapshot['cameraState'] = face.snapshot(player, now, game.views)
                 snapshot['session'] = dict(session)
+                if session['proposal']:
+                    snapshot['paused'] = True
+                    snapshot['pauseReason'] = 'Waiting for both players to be ready.'
                 await ws.send(json.dumps(snapshot, allow_nan=False))
                 await asyncio.sleep(0.05)
 
@@ -646,18 +706,35 @@ async def run(args):
                     if not isinstance(msg, dict):
                         raise ValueError("Invalid command")
                     requested_challenge = 1 if is_camera else 3 if is_puzzle else 2
-                    if msg.get('type') in ('select_challenge', 'restart_challenge'):
-                        restart = msg['type'] == 'restart_challenge'
+                    if msg.get('type') in ('session_ready', 'session_cancel'):
+                        proposal = session['proposal']
+                        if type(msg.get('proposalId')) is not int or not proposal or msg['proposalId'] != proposal['id']:
+                            raise ValueError('That ready check ended. Wait for the updated screen.')
+                        if msg['type'] == 'session_cancel':
+                            async with session_lock:
+                                if not session['proposal'] or session['proposal']['id'] != msg['proposalId']:
+                                    raise ValueError('That ready check ended. Wait for the updated screen.')
+                                session['proposal'] = None
+                            text = 'Ready check cancelled. Continue the current game.'
+                        else:
+                            text = await ready_action(player, proposal['action'], proposal['challenge'], msg.get('sessionVersion'), msg['proposalId'])
+                        await ws.send(json.dumps({'type':'notice', 'message':text, 'ok':True, 'busy':False}))
+                        continue
+                    if msg.get('type') in ('select_challenge', 'restart_challenge', 'face_restart', 'puzzle_restart', 'restart'):
+
+                        restart = msg['type'] != 'select_challenge'
                         target = requested_challenge if restart else msg.get('challenge')
                         if restart and session['challenge'] not in (None, requested_challenge):
                             raise ValueError('Your partner changed the challenge. Wait for the new screen.')
-                        text = await change_challenge(target, msg.get('sessionVersion'), restart)
+                        text = await ready_action(player, 'restart' if restart else 'select', target, msg.get('sessionVersion'))
                         await ws.send(json.dumps({'type':'notice', 'message':text, 'ok':True, 'busy':False}))
                         continue
                     if session['challenge'] not in (None, requested_challenge):
                         raise ValueError('Challenge changed. Joining your partner’s selected challenge…')
                     if msg.get('sessionVersion') is not None and msg['sessionVersion'] != session['version']:
                         raise ValueError('Game restarted. Wait for the updated screen.')
+                    if session['proposal'] and msg.get('type') == 'manual_confirm_color':
+                        raise ValueError('Waiting for both players to be ready.')
                     if msg.get('type') == 'puzzle_enter':
                         if not is_puzzle:
                             raise ValueError('Use a Challenge 3 player link.')
@@ -669,36 +746,28 @@ async def run(args):
                             raise ValueError('Finish the camera challenge or close its pages before testing Challenge 3.')
                         if not any(camera_views.values()):
                             face.active=False
-                        puzzle.active=True
-                        text='Challenge 3 connected. Release both joysticks to begin.'
+                        if session['challenge'] is None:
+                            text = await ready_action(player, 'select', 3, msg.get('sessionVersion'))
+                        else:
+                            puzzle.active=True
+                            text='Challenge 3 connected. Release both joysticks to begin.'
                     elif msg.get('type') == 'puzzle_action':
                         if not is_puzzle:
                             raise ValueError('Use the Challenge 3 page.')
                         if msg.get('roundToken')!=puzzle.round_token:
                             raise ValueError('Puzzle round changed. Wait for the new screen.')
-                        await puzzle_action(player,msg.get('action'),msg.get('roundId'))
-                        text='Action accepted.'
-                    elif msg.get('type') == 'puzzle_restart':
-                        if not is_puzzle or game.updating(time.monotonic()):
-                            raise ValueError('Open the Challenge 3 page and wait for any update to finish.')
-                        if game.started and game.phase!='COMPLETE':
-                            raise ValueError('Finish or restart Challenge 2 before testing Challenge 3.')
-                        for output in list(sensor_channels.values()):
-                            try:await output.send(json.dumps({'type':'audio_stop_playback'}))
-                            except (OSError,WebSocketException):pass
-                        puzzle.active=True;puzzle.round=0;puzzle.opened.clear();puzzle.reset_round()
-                        text='Both locks reset. Joystick calibration kept.'
+                        text = await puzzle_action(player,msg.get('action'),msg.get('roundId')) or 'Action accepted.'
                     elif msg.get('type') in ('face_enter', 'face_capture', 'face_restart'):
                         if game.updating(time.monotonic()):
                             raise ValueError('Installing an update. Please wait.')
                         if game.started and game.phase != 'COMPLETE':
                             raise ValueError('Challenge 2 is active. Finish it before restarting Challenge 1.')
                         if msg['type'] == 'face_enter':
-                            face.active = not face.done
-                            text = 'Camera challenge connected.'
-                        elif msg['type'] == 'face_restart':
-                            face.reset()
-                            text = 'Camera challenge restarted. Calibration kept.'
+                            if session['challenge'] is None:
+                                text = await ready_action(player, 'select', 1, msg.get('sessionVersion'))
+                            else:
+                                face.active = not face.done
+                                text = 'Camera challenge connected.'
                         else:
                             face.capture(player, msg.get('step'), time.monotonic())
                             save_face()
@@ -754,12 +823,7 @@ async def run(args):
                             raise ValueError('Finish or close Challenge 3 before starting Challenge 2.')
                         if face.active and not face.done:
                             raise ValueError('Finish the shared camera challenge first.')
-                        game.start(time.monotonic())
-                        text = "Challenge started."
-                    elif msg.get("type") == "restart":
-                        game.reset()
-                        save_calibration()
-                        text = "Challenge reset. Calibration kept."
+                        text = await ready_action(player, 'start', 2, msg.get('sessionVersion'))
                     else:
                         raise ValueError("Unknown command")
                     await ws.send(json.dumps({"type": "notice", "message": text, "ok": True, "busy": False}))
@@ -769,6 +833,8 @@ async def run(args):
             pass
         finally:
             game.views[player] -= 1
+            if not game.views[player] and session['proposal']:
+                session['proposal']['ready'][player] = False
             if is_camera:
                 camera_views[player] -= 1
             if is_puzzle:
@@ -867,9 +933,23 @@ async def run(args):
                 last = time.monotonic()
                 while True:
                     now = time.monotonic()
-                    face.tick(now - last, now, camera_views)
-                    game.tick(now - last, now)
-                    for player,action,round_id in puzzle.joystick_actions(game,now):
+                    if not session['proposal']:
+                        face.tick(now - last, now, camera_views)
+                        game.tick(now - last, now)
+                    else:
+                        face.hold = 0
+                        game.holds = {'A':0.0, 'B':0.0}
+                        game.exit_hold = 0
+                        puzzle.auto_match_since = None
+                        puzzle.auto_match_progress = 0
+                    if session['proposal']:
+                        # A held microphone button must still stop on release while waiting.
+                        actions = [entry for entry in puzzle.ptt_actions(game,now)
+                                   if entry[1]['type'] == 'stop' or
+                                   (entry[1]['type'] == 'next_round' and session['proposal']['action'] == 'next_round')]
+                    else:
+                        actions = puzzle.joystick_actions(game,now)
+                    for player,action,round_id in actions:
                         try:
                             await puzzle_action(player,action,round_id)
                         except ValueError as exc:

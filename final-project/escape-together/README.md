@@ -1,7 +1,29 @@
+# Both players must be ready
+
+Selecting a challenge, restarting it, starting the maze after calibration, and swapping
+roles for the second voice round now require A and B to confirm the same ready check.
+The proposer is marked ready; the partner sees **I’m ready**. The proposer sees
+**You’re ready! Waiting for your partner to be ready.** Both player statuses are shown.
+Neither the route nor the current game resets until both distinct players agree.
+
+A pending ready check pauses matching, navigation and puzzle progress. Either player
+can cancel and return to the current game. A disconnect clears that player's ready
+status, so reconnecting requires confirmation again. Repeated clicks from one player
+cannot count as two confirmations, and cancelled/older ready-check IDs are rejected.
+The dedicated Qwiic button can still confirm the next voice round; microphone release
+continues to stop recording while a ready check is open. Calibration is retained.
+No game-progress persistence was added.
+
+Update Pi A's managed `Fall2026` checkout, restart `escape-game.service`, then refresh
+both browser pages. Pi B's sensor code is unchanged and needs no command for this update.
+Validation: all existing Node regressions, 52 Python live tests (including real two-role
+WebSocket readiness/cancellation/disconnect and voice-round transitions), two actual
+browser sessions checking waiting/confirm/cancel flows, and 144 fixed-screen layouts.
+
 # Shared challenge selection and in-game restart
 
 The home page offers all three challenges and both player roles. Every live game has
-**Choose challenge** and **Restart this challenge** buttons. Either player can switch;
+**Choose challenge** and **Restart this challenge** buttons. Either player can propose a switch; after both confirm,
 the server sends the selected challenge to both authenticated player screens. Switching
 to another challenge starts it fresh. Selecting the already-active challenge or refreshing
 a page keeps the current game. Restart resets the current challenge for both players:

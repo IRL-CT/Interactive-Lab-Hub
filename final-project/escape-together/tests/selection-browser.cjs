@@ -1,4 +1,4 @@
-// Full browser navigation against the real game server and simulated hardware.
+// Real browser/WS ready checks: one player can propose; only two players can proceed.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 (async()=>{
@@ -13,40 +13,58 @@ const {chromium}=require('playwright');
    await page.waitForFunction(()=>EscapeTogether.getLatest()?.level===1);
    return page;
   }));
-  async function choose(page,n){await page.locator('#game-choose').click();await page.locator(`[data-challenge="${n}"]`).click();}
-  async function both(n){for(const page of pages)await page.waitForFunction(n=>EscapeTogether.getLatest()?.level===n,n);}
-  await choose(pages[0],3);await both(3);
+  async function settled(n){for(const page of pages)await page.waitForFunction(n=>{const s=EscapeTogether.getLatest();return s?.level===n&&!s.session.proposal&&s.session.challenge===n;},n);}
+  await settled(1);
+  async function confirmOther(page){await page.waitForSelector('#game-ready-confirm:not([disabled])');await page.locator('#game-ready-confirm').click();}
+  async function choose(page,other,n){
+   const oldUrl=page.url();
+   await page.locator('#game-choose').click();await page.locator(`[data-challenge="${n}"]`).click();
+   await page.waitForFunction(()=>EscapeTogether.getLatest()?.session.proposal?.ready[EscapeTogether.getLatest().currentPlayer]);
+   assert.match(await page.locator('#game-ready-message').textContent(),/Waiting for your partner/);
+   assert.equal(page.url(),oldUrl,'One ready player switched alone');
+   await confirmOther(other);await settled(n);
+  }
+  await choose(pages[0],pages[1],3);
   assert.match(await pages[0].locator('#role-title').textContent(),/Decoder/);
   assert.match(await pages[1].locator('#role-title').textContent(),/Speaker/);
-  assert(!new URL(pages[0].url()).searchParams.has('choose'));
   const old=await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.puzzle.roundToken);
   await pages[1].locator('#game-restart').click();
-  for(const page of pages)await page.waitForFunction(old=>EscapeTogether.getLatest()?.publicState.puzzle.roundToken!==old,old);
+  await pages[0].waitForSelector('#game-ready-confirm:not([disabled])');
+  assert.equal(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.puzzle.roundToken),old);
+  await pages[0].screenshot({path:'/tmp/escape-ready-check.png'});
+  await confirmOther(pages[0]);
+  for(const page of pages)await page.waitForFunction(old=>EscapeTogether.getLatest()?.publicState.puzzle.roundToken!==old&&!EscapeTogether.getLatest().session.proposal,old);
   const version=await pages[0].evaluate(()=>EscapeSession.version());
-  await pages[0].reload();await both(3);
-  assert.equal(await pages[0].evaluate(()=>EscapeSession.version()),version,'refresh restarted the game');
-  await choose(pages[1],1);await both(1);
+  await pages[0].reload();await settled(3);
+  assert.equal(await pages[0].evaluate(()=>EscapeSession.version()),version,'Refresh restarted the game');
+  await choose(pages[1],pages[0],1);
   const cameraVersion=await pages[1].evaluate(()=>EscapeSession.version());
   await pages[0].locator('#game-restart').click();
-  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v,cameraVersion);
-  await choose(pages[0],2);await both(2);
+  await confirmOther(pages[1]);
+  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&!EscapeTogether.getLatest().session.proposal,cameraVersion);
+  await choose(pages[0],pages[1],2);
   for(const page of pages)await page.waitForSelector('#live-start:not([disabled])');
   await pages[0].locator('#live-start').click();
-  for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='color');
+  await pages[1].waitForSelector('#game-ready-confirm:not([disabled])');
+  assert.equal(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.started),false,'One player started alone');
+  await confirmOther(pages[1]);
+  for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='color'&&!EscapeTogether.getLatest().session.proposal);
   const mapVersion=await pages[1].evaluate(()=>EscapeSession.version());
   await pages[1].locator('#game-restart').click();
-  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&document.body.dataset.flow==='color',mapVersion);
-  // Move away mid-game, without requiring maze completion.
-  await choose(pages[0],3);await both(3);
+  await pages[0].waitForSelector('#game-ready-cancel:not([disabled])');
+  await pages[0].locator('#game-ready-cancel').click();
+  for(const page of pages)await page.waitForFunction(()=>!EscapeTogether.getLatest().session.proposal);
+  assert.equal(await pages[1].evaluate(()=>EscapeSession.version()),mapVersion,'Cancel restarted the game');
+  await pages[1].locator('#game-restart').click();await confirmOther(pages[0]);
+  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&document.body.dataset.flow==='color'&&!EscapeTogether.getLatest().session.proposal,mapVersion);
+  await choose(pages[0],pages[1],3);
   for(const page of pages){
    assert.equal(await page.evaluate(()=>scrollY),0);
    assert(await page.locator('#game-choose').isVisible());
    assert(await page.locator('#game-restart').isEnabled());
    await page.waitForFunction(()=>{const r=document.querySelector('main').getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1;});
-   const r=await page.locator('main').boundingBox();assert(r.y>=-1&&r.y+r.height<=721,JSON.stringify(r));
   }
-  await pages[0].locator('#game-choose').click();await pages[0].screenshot({path:'/tmp/escape-chooser.png'});
   assert.deepEqual(errors,[]);
-  console.log('PASS: both browsers follow shared selection, all three restarts, mid-game switching, role privacy, refresh without reset, fixed-screen controls.');
+  console.log('PASS: ready/waiting states, no solo transition or restart, both-player confirmation, cancel, role sync, refresh without reset, fixed-screen controls.');
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

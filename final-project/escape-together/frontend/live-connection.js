@@ -81,6 +81,7 @@ const wizard=window.createCalibrationFlow({steps,send,onChange:drawWizard});
 $('live-begin').onclick=()=>{feedback('',null);wizard.start();};$('live-pause').onclick=()=>wizard.pause();$('live-start').onclick=()=>{wizard.stop();const who=latest?.currentPlayer;send({type:who&&latest.publicState.hardware[who].recalibrating?'resume_calibration':'start'});};
 function restart(){wizard.stop();send({type:'restart'});}
 $('live-play-again').onclick=restart;
+$('live-next-puzzle').onclick=event=>{if(window.EscapeSession){event.preventDefault();window.EscapeSession.request({type:'select_challenge',challenge:3});}};
 $('live-restart').onclick=()=>{if(confirm('Restart this challenge for both players? Calibration will be kept.'))restart();};
 function recalibrate(scope){
  if(confirm(`Recalibrate your ${scope==='colors'?'colors':'controller'}? The game pauses and keeps your exact position, checkpoint, revealed roads and completed scans.`)){wizard.stop();send({type:'reset_calibration',scope});}

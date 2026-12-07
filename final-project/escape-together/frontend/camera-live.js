@@ -20,12 +20,13 @@ function send(data){if(window.EscapeSession)data={...data,sessionVersion:window.
 $('camera-closed').onclick=()=>send({type:'face_capture',step:'closed'});
 $('camera-open').onclick=()=>send({type:'face_capture',step:'open'});
 $('camera-again').onclick=()=>send({type:'face_restart'});
+$('camera-next').onclick=event=>{if(window.EscapeSession){event.preventDefault();window.EscapeSession.request({type:'select_challenge',challenge:2});}};
 function render(state){
 const c=state.cameraState;if(!c)return;
 const who=state.currentPlayer,isA=who==='A',f=c.face,readyBoth=c.ready&&c.partnerReady;
 const projected={...state,level:1,phase:c.done?'COMPLETE':readyBoth?'MATCHING':'CALIBRATE',
- paused:!state.partnerConnected||!f.eyeValid||!f.mouthValid,
- pauseReason:!state.partnerConnected?'Waiting for the other player’s camera page.':!f.eyeValid?'Player A: show your hand to the USB camera.':!f.mouthValid?'Player B: face your USB camera.':'',
+ paused:!!state.session?.proposal||!state.partnerConnected||!f.eyeValid||!f.mouthValid,
+ pauseReason:state.session?.proposal?'Waiting for both players to be ready.':!state.partnerConnected?'Waiting for the other player’s camera page.':!f.eyeValid?'Player A: show your hand to the USB camera.':!f.mouthValid?'Player B: face your USB camera.':'',
  publicState:{...state.publicState,face:f},privateState:{objective:isA?'Use your thumb and index finger to control both eyes.':'Open and close your mouth to control the paper mouth.'}};
 window.EscapeTogether.receiveSnapshot(projected);
 $('camera-title').textContent=`Player ${who} · ${isA?'Hand → eyes':'Mouth → mouth'}`;

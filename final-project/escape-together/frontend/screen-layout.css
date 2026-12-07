@@ -157,3 +157,14 @@ body.fixed-game main {
 #game-menu-status {min-height:21px;margin-bottom:0}
 #game-menu button:focus-visible,.game-actions button:focus-visible {outline:3px solid #376eb4;outline-offset:3px}
 @media(max-width:560px){.game-choices{grid-template-columns:1fr;gap:8px;margin-top:12px}.game-choices button{padding:12px}.game-choices b{margin-bottom:4px}.game-menu-heading h2{font-size:20px}#game-menu{padding:18px}}
+
+.ready-players {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 12px}
+#game-menu .ready-players p {padding:16px;margin:0;background:#eee5d2;border:2px solid #d6ccb5;border-radius:10px;font-weight:700}
+#game-menu .ready-players .is-ready {background:#d4e5d7;border-color:#5e9276}
+.ready-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ready-actions button {min-height:44px;padding:12px 18px;border:1px solid #275e50;border-radius:8px;cursor:pointer;background:#fff7e8;color:#203e38;font-weight:700}
+#game-ready-confirm {background:#275e50;color:#fff7e8}
+#game-menu button:disabled {opacity:.65;cursor:default}
+#game-ready-status {background:#f5bd4d}
+.game-actions {flex-wrap:wrap;justify-content:flex-end;max-width:440px}
+@media(max-width:560px){.ready-players{grid-template-columns:1fr;gap:8px}}
