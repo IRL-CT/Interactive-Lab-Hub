@@ -32,10 +32,11 @@ class Puzzle:
         self.ptt={p:{'armed':False,'pressed':False,'candidate':None,'since':0} for p in 'AB'}
         self.record_device=''
         self.record_error=''
+        self.heard={p:False for p in 'AB'}
         self.play_serial=0
         self.play_events={p:None for p in 'AB'}
         self.playback={p:{'state':'IDLE','error':'','device':'','playId':None,'clipId':None} for p in 'AB'}
-        self.feedback = 'Describe the pictures and bird direction. Record on the speaker’s Pi or talk directly.'
+        self.feedback = 'Describe the pictures and which way the bird faces.'
         self.menus = {p: {'focus':0, 'armed':False, 'held':None, 'since':0, 'progress':0, 'fired':False} for p in 'AB'}
         self.last_action = {p: -100 for p in 'AB'}
 
@@ -92,10 +93,11 @@ class Puzzle:
         elif kind in ('record','rerecord') and speaker and self.recording not in ('STARTING','RECORDING','UPLOADING'):
             self.capture_id = secrets.token_urlsafe(16)
             self.clip, self.previewed = None, False
+            self.heard={p:False for p in 'AB'}
             self.play_events={p:None for p in 'AB'}
             self.recording = 'STARTING'
             self.record_error=''
-            self.feedback = 'Microphone starting… keep the Qwiic button held. Release to send automatically.'
+            self.feedback = 'Keep holding the blue button. Speak toward your machine.'
             return {'type':'audio_record','captureId':self.capture_id,'roundId':self.round}
         elif kind == 'stop' and speaker and self.recording in ('STARTING','RECORDING'):
             self.recording = 'UPLOADING'
@@ -108,11 +110,11 @@ class Puzzle:
                 return {'type':'audio_stop_playback','playId':current['playId'],'clipId':current['clipId'],'roundId':self.round}
             play_id=secrets.token_urlsafe(12)
             self.playback[player]={'state':'STARTING','error':'','device':'','playId':play_id,'clipId':self.clip['id']}
-            self.feedback=f'Sending audio to Player {player}’s Pi USB speaker…'
+            self.feedback=f'Playing the message for Player {player}…'
             return {'type':'audio_play','playId':play_id,'clipId':self.clip['id'],'roundId':self.round,
                     'data':base64.b64encode(self.clip['data']).decode()}
         elif kind == 'request_more' and not speaker:
-            self.feedback = 'Decoder requested more information. Speaker: explain again or record a new message.'
+            self.feedback = 'Your partner asked for another clue. Hold the blue button and explain again.'
         else:
             raise ValueError('This action is not available for your role right now.')
         return None
@@ -125,7 +127,7 @@ class Puzzle:
             self.record_device=str(packet.get('device','USB microphone'))[:160]
             if self.recording!='UPLOADING':
                 self.recording='RECORDING'
-                self.feedback='Recording… keep holding the Qwiic button. Release to send.'
+                self.feedback='Recording… keep holding. Let go to send.'
             return True
         if packet.get('type') == 'audio_error':
             self.recording = 'ERROR'
@@ -143,7 +145,7 @@ class Puzzle:
             self.recording = 'SENT'
             self.previewed = False
             self.record_device=str(packet.get('device',self.record_device))[:160]
-            self.feedback = 'Message sent automatically. Partner: press Play to listen.'
+            self.feedback = 'Message sent! Partner: press the blue button to listen.'
             return True
         except (ValueError, wave.Error, EOFError) as exc:
             self.recording = 'ERROR'
@@ -157,6 +159,8 @@ class Puzzle:
                 or packet.get('clipId')!=current['clipId'] or packet.get('status') not in ('PLAYING','STOPPED','ENDED','ERROR')):
             return False
         current['state']=packet['status']
+        if packet['status'] in ('PLAYING','ENDED'):
+            self.heard[player]=True
         current['device']=str(packet.get('device',current['device']))[:180]
         current['error']=str(packet.get('error',''))[:500]
         return True
@@ -167,13 +171,40 @@ class Puzzle:
             return clip['data']
         return None
 
+    def button_cue(self, player, game, now):
+        if not self.active or self.done or self.paused(game,now):
+            return 'off','Waiting for both players.'
+        if self.round in self.opened:
+            return 'pulse','Press the blue button when you are ready for the next round.'
+        if self.role(player)=='speaker':
+            if self.recording in ('STARTING','RECORDING'):
+                return 'solid','Keep holding while you talk. Let go to send.'
+            if self.recording=='UPLOADING':
+                return 'off','Sending your message…'
+            return 'pulse','Hold the blue button and describe your pictures. Let go to send.'
+        output=self.playback[player]['state']
+        if output in ('STARTING','PLAYING'):
+            return 'pulse','Press the blue button to stop listening.'
+        if self.clip and self.clip['sent'] and not self.heard[player]:
+            return 'pulse','Press the blue button to hear your partner.'
+        items=self.items(player)
+        focus=min(self.menus[player]['focus'],max(0,len(items)-1))
+        if items and items[focus]==('command','play'):
+            return 'pulse','Press the blue button to listen again.'
+        if items and items[focus]==('command','request_more'):
+            return 'pulse','Press the blue button to ask for another clue.'
+        if all(self.slots):
+            return 'pulse','Let go to open the lock, or press the blue button to check.'
+        return 'off','Tilt left/right to pick a dial. Up/down changes its symbol.'
+
     def snapshot(self, player, version, game, now):
         role = self.role(player)
         clip = self.clip if self.clip and (role=='speaker' or self.clip['sent']) else None
         shared = {'roundId':self.round,'roundToken':self.round_token,'openedLocks':len(self.opened),'lockOpened':self.round in self.opened,
                   'audioId':clip['id'] if clip else None,'audioRoundId':self.round if clip else None,
                   'recordingState':self.recording,'recordDevice':self.record_device,'recordError':self.record_error,'playing':self.playback[player]['state']=='PLAYING','canSend':self.previewed,'feedback':self.feedback}
-        private = {'role':role,'audioPlay':None,'piPlayback':dict(self.playback[player]),'focus':self.menus[player]['focus'],'holdProgress':self.menus[player]['progress'],'matchProgress':self.auto_match_progress if role=='decoder' else 0,
+        cue,hint=self.button_cue(player,game,now)
+        private = {'buttonCue':cue,'buttonHint':hint,'role':role,'audioPlay':None,'piPlayback':dict(self.playback[player]),'focus':self.menus[player]['focus'],'holdProgress':self.menus[player]['progress'],'matchProgress':self.auto_match_progress if role=='decoder' else 0,
                    'pttAvailable':type((game.inputs[player] or {}).get('pttButton')) is bool,
                    'objective':'Describe your private pictures and bird direction.' if role=='speaker' else 'Listen to your partner and enter the symbols.'}
         if role=='speaker':
@@ -216,6 +247,8 @@ class Puzzle:
                 elif speaker:
                     if self.recording not in ('STARTING','RECORDING','UPLOADING'):
                         actions.append((player,{'type':'record'},self.round))
+                elif self.clip and self.clip['sent'] and (not self.heard[player] or self.playback[player]['state'] in ('STARTING','PLAYING')):
+                    actions.append((player,{'type':'play'},self.round))
                 else:
                     items=self.items(player)
                     focus=min(self.menus[player]['focus'],max(0,len(items)-1))

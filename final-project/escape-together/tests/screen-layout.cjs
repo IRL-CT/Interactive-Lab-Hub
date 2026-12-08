@@ -68,7 +68,7 @@ async function bounds(page,label) {
      const scale=await bounds(page,label);checks++;
      if(mode==='map'&&phase.startsWith('NAVIGATE')) {
       const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
-      assert.match(await page.locator('#map-caption').textContent(),new RegExp(['1.6','2.4','3.2'][segment]+'× movement'));
+      assert.match(await page.locator('#map-caption').textContent(),new RegExp(['Gentle','Quick','Extra quick'][segment]));
       if(width===1366&&player==='A'&&segment===2)await page.screenshot({path:'/tmp/escape-hard-maze.png'});
      }
      if(mode==='map'&&phase==='COMPLETE') {
@@ -115,7 +115,7 @@ async function bounds(page,label) {
    if(mode==='map'){
     const s=snapshot(player);s.stateVersion=++version;await emit(page,s);
     await page.locator('#live-settings summary').click();await bounds(page,'diagnostics overlay');await page.locator('#live-settings summary').click();
-    page.once('dialog',d=>d.accept());await page.locator('#live-manual-color').click();assert.equal((await page.evaluate(()=>sent.at(-1))).type,'manual_confirm_color');
+    await page.locator('#scan-help summary').click();page.once('dialog',d=>d.accept());await page.locator('#live-manual-color').click();assert.equal((await page.evaluate(()=>sent.at(-1))).type,'manual_confirm_color');
    }
    await page.close();
   }

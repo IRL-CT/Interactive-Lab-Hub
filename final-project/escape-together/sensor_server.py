@@ -6,6 +6,25 @@ from camera_feed import CameraFeed
 from pi_audio import PiRecorder, PiPlayback
 
 
+class ButtonLight:
+    """The device generates its own gentle pulse; no repeated I2C brightness writes."""
+    def __init__(self,button):
+        self.button,self.mode=button,None
+    def set(self,mode):
+        if mode not in ('off','pulse','solid'):
+            raise ValueError('Unknown button light mode')
+        if self.button is None or mode==self.mode:
+            return False
+        try:
+            if mode=='pulse':self.button.LED_config(180,1200,300,5)
+            elif mode=='solid':self.button.LED_on(220)
+            else:self.button.LED_off()
+            self.mode=mode
+            return True
+        except (AttributeError,OSError,RuntimeError,ValueError):
+            return False
+
+
 class Reader:
     def __init__(self, joystick, color, clock=time.monotonic, button=None):
         self.joystick, self.color, self.clock = joystick, color, clock
@@ -74,6 +93,8 @@ async def main():
     except (ImportError,OSError,RuntimeError,ValueError):
         pass
     print('Push-to-talk Qwiic button '+('ready at 0x6F' if button else 'unavailable; webpage hold button remains available.'),flush=True)
+    light=ButtonLight(button)
+    light.set('off')
     reader = Reader(joystick, color, button=button)
     latest = None
     camera = CameraFeed()
@@ -93,6 +114,8 @@ async def main():
                         camera.start(msg['role'])
                         if msg['role'] == 'B':
                             await playback.set_volume(100)
+                    elif isinstance(msg, dict) and msg.get('type') == 'button_light':
+                        light.set(msg.get('mode'))
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_record', 'audio_stop'):
                         await recorder.command(msg)
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_play','audio_stop_playback'):
@@ -109,6 +132,7 @@ async def main():
         except ConnectionClosed:
             print("Client disconnected", flush=True)
         finally:
+            light.set('off')
             await recorder.close()
             await playback.close()
             receiver.cancel()

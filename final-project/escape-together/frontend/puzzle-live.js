@@ -5,10 +5,8 @@ const params=new URLSearchParams(location.search);
 if(params.get('chapter')!=='3'||params.get('mock')==='1')return;
 const $=id=>document.getElementById(id),token=params.get('token'),port=params.get('port')||'8766';
 const panel=document.createElement('section');panel.className='calibration';panel.id='puzzle-connection';
-panel.innerHTML=`<h2>Picture & voice · connected</h2><p id="puzzle-status" role="status">Connecting…</p>
-<p>Hold the dedicated Qwiic button to speak into your Pi USB microphone. Release to stop and send automatically. Your partner presses Play to hear the message on their own Pi USB speaker.</p>
-<button id="puzzle-play" disabled>Play on my Pi speaker</button><p id="puzzle-pi-status" role="status">Playback uses your Pi USB speaker.</p><details><summary>Optional: listen on this computer</summary><button id="puzzle-enable-audio">Play on computer</button> <a id="puzzle-download" hidden download="partner-message.wav">Download recording</a><audio id="puzzle-audio" controls preload="metadata" style="display:block;width:100%;margin-top:12px"></audio>
-<p id="puzzle-audio-status" role="status"></p></details><button id="puzzle-restart" class="secondary">Restart both locks</button><a href="/">Home</a>`;
+panel.innerHTML=`<h2>Your machine</h2><p id="puzzle-status" role="status">Connecting…</p>
+<button id="puzzle-play" disabled>Listen</button><p id="puzzle-pi-status" role="status">Waiting for a message.</p><details><summary>Sound options</summary><button id="puzzle-enable-audio">Listen on this computer</button> <a id="puzzle-download" hidden download="partner-message.wav">Save message</a><audio id="puzzle-audio" controls preload="metadata" style="display:block;width:100%;margin-top:12px"></audio><p id="puzzle-audio-status" role="status"></p><p id="puzzle-diagnostic"></p></details><button id="puzzle-restart" class="secondary">Start this game again</button>`;
 document.querySelector('main').prepend(panel);
 const pttPanel=document.createElement('div');pttPanel.id='puzzle-ptt-controls';
 pttPanel.innerHTML='<button id="puzzle-ptt" type="button" style="touch-action:none;user-select:none;min-height:70px;font-size:20px">Hold to talk · release to send</button><p id="puzzle-ptt-device"></p><p id="puzzle-mic-error" role="alert" style="font-weight:bold;color:#fff6e3"></p>';
@@ -33,7 +31,7 @@ function loadClip(id){
  if(!id||id===loadedId)return;
  audioEpoch++;audio.pause();loadedId=id;playingId=null;audio.src=audioUrl(id);audio.preload='metadata';audio.load();
  $('puzzle-play').disabled=false;
- $('puzzle-play').textContent=latest?.privateState.role==='speaker'?'Play my recording on my Pi':'Play partner recording on my Pi';
+ $('puzzle-play').textContent=latest?.privateState.role==='speaker'?'Listen to my message':'Listen to my partner';
  $('puzzle-download').href=audioUrl(id);$('puzzle-download').hidden=false;
  $('puzzle-audio-status').textContent=readyText();
 }
@@ -85,26 +83,27 @@ function connect(){
   ptt.disabled=state.paused||shared.recordingState==='UPLOADING';
   ptt.textContent=shared.recordingState==='STARTING'?'Starting microphone… keep holding':shared.recordingState==='RECORDING'?'● Recording… release to send':shared.recordingState==='UPLOADING'?'Sending automatically…':shared.recordingState==='SENT'?'✓ Sent · hold to record another message':'Hold to talk · release to send';
   ptt.style.background=shared.recordingState==='RECORDING'?'#b64036':'#f5bd4d';
-  $('puzzle-ptt-device').textContent=(state.privateState.pttAvailable?'Qwiic button connected.':'Qwiic button unavailable. Use the hold button on this page or check its 0x6F connection.')+(shared.recordDevice?' Microphone: '+shared.recordDevice:'');
-  $('puzzle-mic-error').textContent=shared.recordError||'';
-  $('puzzle-status').textContent=state.paused?state.pauseReason:`Player ${state.currentPlayer} · ${state.privateState.role} · Round ${shared.roundId+1} · Hardware connected`;
+  $('puzzle-ptt-device').textContent=(state.privateState.pttAvailable?'Use the blue button in the pink square.':'Use the hold button on this screen.');
+  $('puzzle-mic-error').textContent=shared.recordError?'Could not send. Try holding the button again.':'';
+  $('puzzle-diagnostic').textContent=shared.recordError||'';
+  $('puzzle-status').textContent=state.paused?state.pauseReason:`Player ${state.currentPlayer} · Round ${shared.roundId+1}`;
   if(old&&old.roundToken!==shared.roundToken){clearClip('New round. Waiting for the next recording.');request=0;}
-  else if(old?.audioId&&!shared.audioId)clearClip('Recording a new message… release the Qwiic button to send.');
+  else if(old?.audioId&&!shared.audioId)clearClip('Recording a new message… let go of the blue button to send.');
   if(shared.audioId)loadClip(shared.audioId);
-  else if(!old)$('puzzle-audio-status').textContent='Waiting for a recording. The speaker holds the Qwiic button to talk, then releases to send.';
+  else if(!old)$('puzzle-audio-status').textContent='Waiting for a recording. Your partner holds the blue button to talk, then lets go to send.';
   const output=state.privateState.piPlayback||{state:'IDLE'};
-  if(output.state==='ERROR')$('puzzle-pi-status').textContent='Pi speaker error: '+output.error;
-  else if(output.state==='STARTING')$('puzzle-pi-status').textContent='Sending audio to your Pi USB speaker…';
-  else if(output.state==='PLAYING')$('puzzle-pi-status').textContent='Playing from your Pi USB speaker'+(output.device?' · '+output.device:'');
-  else if(output.state==='ENDED')$('puzzle-pi-status').textContent='Pi playback finished. Press Play to listen again.';
-  else if(output.state==='STOPPED')$('puzzle-pi-status').textContent='Pi playback stopped.';
-  else if(output.state==='STOPPING')$('puzzle-pi-status').textContent='Stopping Pi playback…';
-  else $('puzzle-pi-status').textContent=shared.audioId?'Recording ready. Press Play to use your Pi USB speaker.':'Waiting for a recording.';
-  if(shared.audioId)$('puzzle-play').textContent=['STARTING','PLAYING'].includes(output.state)?'Stop Pi playback':state.privateState.role==='speaker'?'Play my recording on my Pi':'Play partner recording on my Pi';
+  if(output.state==='ERROR')$('puzzle-pi-status').textContent='Could not play. Try Listen again.';
+  else if(output.state==='STARTING')$('puzzle-pi-status').textContent='Getting your message ready…';
+  else if(output.state==='PLAYING')$('puzzle-pi-status').textContent='Playing your message…';
+  else if(output.state==='ENDED')$('puzzle-pi-status').textContent='Finished. Press Listen to hear it again.';
+  else if(output.state==='STOPPED')$('puzzle-pi-status').textContent='Stopped.';
+  else if(output.state==='STOPPING')$('puzzle-pi-status').textContent='Stopping…';
+  else $('puzzle-pi-status').textContent=shared.audioId?'Message ready. Press Listen.':'Waiting for a recording.';
+  if(shared.audioId)$('puzzle-play').textContent=['STARTING','PLAYING'].includes(output.state)?'Stop listening':state.privateState.role==='speaker'?'Listen to my message':'Listen to my partner';
   // Physical joystick playback is announced by a per-player event counter.
   const playEvent=state.privateState.audioPlay;
   if(playEvent&&playEvent.serial>request){request=playEvent.serial;playback(playEvent.id);}
-  const radio=$('level-3').querySelector('.l3-radio-heading small');if(radio)radio.textContent='USB MICROPHONE';const radioPanel=$('level-3').querySelector('.l3-radio');if(radioPanel)radioPanel.setAttribute('aria-label','Pi USB microphone recording');
+  const radio=$('level-3').querySelector('.l3-radio-heading small');if(radio)radio.textContent='HOLD TO TALK';const radioPanel=$('level-3').querySelector('.l3-radio');if(radioPanel)radioPanel.setAttribute('aria-label','Your voice message');
   if(state.level==='COMPLETE'){$('puzzle-status').textContent='Both locks opened. Escape complete!';audio.pause();}
  };
  socket.onerror=()=>{$('puzzle-status').textContent='Cannot connect to the game server.';};

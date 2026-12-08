@@ -34,10 +34,10 @@ const tools=document.createElement('details');tools.id='live-settings';tools.cla
 tools.innerHTML=`<summary>Controller settings &amp; diagnostics</summary><p id="live-hardware"></p>
  <label>Joystick X <meter id="live-x" min="0" max="1023" value="512"></meter></label><label>Joystick Y <meter id="live-y" min="0" max="1023" value="512"></meter></label>
  <p id="live-message" role="status"></p><div id="live-steps" class="manual-steps"></div><div class="flow-actions">
- <button id="live-invert-horizontal" type="button" hidden>Reverse left/right</button><a href="/light-test.html" target="_blank" rel="noopener">Test B brightness ↗</a><button id="live-restart" type="button">Restart challenge · keep calibration</button><button id="live-reset-colors" type="button">Recalibrate colors · keep progress</button><button id="live-reset-all" type="button">Recalibrate controller · keep progress</button></div>`;
+ <button id="live-invert-horizontal" type="button" hidden>Reverse left/right</button><a href="/light-test.html" target="_blank" rel="noopener">Test B brightness ↗</a><button id="live-restart" type="button">Restart challenge · keep calibration</button><button id="live-reset-colors" type="button">Set up colors again</button><button id="live-reset-all" type="button">Recalibrate controller · keep progress</button></div>`;
 main.append(tools);
-const scanHelp=document.createElement('div');scanHelp.id='scan-help';scanHelp.className='scan-help';
-scanHelp.innerHTML='<p>Sensor not recognizing your task?</p><div class="flow-actions"><button id="live-color-recalibrate" type="button">Recalibrate colors · keep progress</button><button id="live-manual-color" type="button">Manually confirm my target color</button></div><small>Manual confirmation completes only your task. Your partner still needs to finish theirs.</small>';
+const scanHelp=document.createElement('details');scanHelp.id='scan-help';scanHelp.className='scan-help';
+scanHelp.innerHTML='<summary>Need a hand?</summary><p>Try showing your object closer to the little window.</p><div class="flow-actions"><button id="live-color-recalibrate" type="button">Set up colors again</button><button id="live-manual-color" type="button">My color is here</button></div><small>Manual confirmation completes only your task. Your partner still needs to finish theirs.</small>';
 level.append(scanHelp);
 
 for(const p of ['A','B']){const progress=document.createElement('progress');progress.id='scan-progress-'+p;progress.max=1;progress.value=0;progress.setAttribute('aria-label',`Player ${p} scan progress`);$('color-card-'+p).append(progress);}
@@ -45,7 +45,7 @@ const steps=[
  {id:'neutral',label:'Release the joystick',detail:'Let it return to the center. Keep your hands off the stick.',icon:'○',prepareMs:1800},
  {id:'right',label:'Push and hold RIGHT',detail:'Hold the stick all the way to your right until the checkmark appears.',icon:'→',prepareMs:2800},
  {id:'down',label:'Push and hold DOWN',detail:'Hold the stick toward you until the checkmark appears.',icon:'↓',prepareMs:2800},
- {id:'empty',label:'Clear the sensor',detail:'Release the joystick. Remove colored objects from the sensor’s view.',icon:'◇',prepareMs:3200},
+ {id:'empty',label:'Uncover the little window',detail:'Let go of the stick. Move colored objects away from the little window.',icon:'◇',prepareMs:3200},
  {id:'red',label:'Show something RED',detail:'Place your red object in front of the sensor at your usual scanning distance.',icon:'●',prepareMs:3800},
  {id:'yellow',label:'Show something YELLOW',detail:'Swap in your yellow object. Keep the same distance and lighting.',icon:'●',prepareMs:3800},
  {id:'blue',label:'Show something BLUE',detail:'Swap in your blue object. Keep it steady until the checkmark appears.',icon:'●',prepareMs:3800}
@@ -74,7 +74,7 @@ function drawWizard(state){
  $('wizard-title').textContent=state.status==='done'?'Your controller is ready.':step?.label||'Ready when you are.';
  $('wizard-detail').textContent=state.error||step?.detail||(stepRole==='B'?'Prepare your joystick. Then uncover and cover the light sensor.':'Prepare your joystick and red, yellow and blue objects. Click once to begin automatic calibration.');
  $('wizard-detail').className=state.status==='error'?'is-error':'';
- $('wizard-timer').textContent=state.status==='prepare'?`Capturing in ${Math.max(1,Math.ceil(state.remaining/1000))}…`:state.status==='sampling'?'Reading your sensor… hold steady.':state.status==='done'?'You’re all set.':'';
+ $('wizard-timer').textContent=state.status==='prepare'?`Capturing in ${Math.max(1,Math.ceil(state.remaining/1000))}…`:state.status==='sampling'?'Hold it still…':state.status==='done'?'You’re all set.':'';
  const ratio=state.status==='prepare'&&step?1-state.remaining/step.prepareMs:state.status==='sampling'||state.status==='done'?1:0;$('wizard-progress').style.width=`${Math.max(0,Math.min(1,ratio))*100}%`;
 }
 const wizard=window.createCalibrationFlow({steps,send,onChange:drawWizard});
@@ -101,10 +101,10 @@ function render(state){
  const pub=state.publicState,hardware=pub.hardware,who=state.currentPlayer,own=hardware[who],partner=hardware[who==='A'?'B':'A'],nav=pub.navigation;
  if(who==='B'&&stepRole!=='B'){
   wizard.stop();stepRole='B';steps.splice(3,steps.length-3,
-   {id:'bright',label:'Let the light in',detail:'Uncover the sensor. Use the same room light or phone light you will use while playing. Keep it steady.',icon:'☀',prepareMs:3800},
+   {id:'bright',label:'Let the light in',detail:'Uncover the little window. Use your room light or a phone light and hold it steady.',icon:'☀',prepareMs:3800},
    {id:'dark',label:'Cover your sensor',detail:'Fully cover the small light/color sensor with your hand. Keep it covered until the checkmark appears.',icon:'●',prepareMs:3800});
-  rebuildSteps();$('live-reset-colors').textContent='Recalibrate brightness · keep progress';$('live-color-recalibrate').textContent='Recalibrate brightness · keep progress';
-  $('live-manual-color').textContent='Manually confirm my light task';
+  rebuildSteps();$('live-reset-colors').textContent='Set up light again';$('live-color-recalibrate').textContent='Set up light again';
+  $('live-manual-color').textContent='My light is ready';
  }
  const ownRecal=own.recalibrating===true;
  $('live-invert-horizontal').hidden=false;
@@ -119,8 +119,8 @@ function render(state){
  const joy=own.joystick,color=own.colorRaw;$('live-hardware').textContent=`Joystick: ${joy?`${joy.x}, ${joy.y}`:'unavailable'} · RGB: ${color?`${color.r}, ${color.g}, ${color.b}`:'unavailable'} · Clear: ${color?.clear??'unavailable'} · Detected: ${own.color||'none'} · Direction: ${own.axes.map(v=>v.toFixed(2)).join(', ')}`;
  if(joy){$('live-x').value=joy.x;$('live-y').value=joy.y;}
  $('setup-kicker').textContent=ownRecal?'RECALIBRATE / PROGRESS SAVED':'01 / GET READY';
- $('setup-title').textContent=ownRecal?'Fine-tune. Pick up where you left off.':'Calibrate for this game.';
- $('setup-lead').textContent=ownRecal?'Follow the prompts to recalibrate. Your position and progress are kept.':who==='A'?'Capture fresh colors in your current room lighting. Saved joystick setup is kept.':'Capture fresh bright and dark readings in your current room lighting. Saved joystick setup is kept.';
+ $('setup-title').textContent=ownRecal?'Fine-tune. Pick up where you left off.':who==='A'?'Let’s learn your colors.':'Let’s learn your light.';
+ $('setup-lead').textContent=ownRecal?'Follow the prompts to recalibrate. Your position and progress are kept.':who==='A'?'Show your colors once so the window can learn them. Your stick is already set up.':'Uncover the little window, then cover it. Your stick is already set up.';
  if(ownRecal)$('partner-ready').textContent=`Position saved at checkpoint ${nav.lastReachedCheckpoint}. Your revealed roads and completed scans are kept.`;
  $('live-start').textContent=ownRecal?'Resume saved game →':'Start challenge →';
  $('live-start').disabled=ownRecal?(busy||Boolean(own.capturing)||!own.ready||!own.online):(pub.started||busy||Boolean(hardware.A.capturing)||Boolean(hardware.B.capturing)||!hardware.A.ready||!hardware.B.ready||!hardware.A.online||!hardware.B.online||!state.partnerConnected);
@@ -133,22 +133,23 @@ function render(state){
  $('live-color-recalibrate').disabled=busy||Boolean(own.capturing);
  $('challenge-kicker').textContent=`02 / ${next==='color'?'FIND THE COLORS':next==='reveal'?'PATH UNLOCKED':'MOVE TOGETHER'} · SCAN ROUND ${nav.gateIndex+1} OF ${nav.colorRoundCount||2}`;
  $('challenge-title').textContent=next==='color'?(ownDone?'Your color is locked.':`Find something ${String(nav.targets[who]).toUpperCase()}.`):next==='reveal'?'A new path is open!':'Guide the piece together.';
- $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold the matching color in front of your sensor until it locks.'):next==='reveal'?'Release both joysticks. Get ready to move together.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
+ $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold an object of that color over the little window until it lights up.'):next==='reveal'?'Release both joysticks. Get ready to move together.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
  const segment=Number.isInteger(nav.segmentIndex)?nav.segmentIndex:nav.lastReachedCheckpoint;
  const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1.6,2.4,3.2][segment]||1.6;
  const difficulty=nav.difficulty||['Easy','Medium','Hard'][segment]||'Easy';
- $('map-caption').textContent=next==='color'?'Your route · scan both colors to reveal the next path':`Path ${segment+1} / 3 · ${difficulty} · ${multiplier.toFixed(1)}× movement · ${segment?'Use short, gentle pushes':'Stay on the paper path'}`;
+ $('map-caption').textContent=next==='color'?'Your route · scan both colors to reveal the next path':`Path ${segment+1} / 3 · ${['Gentle','Quick','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
  $('steering-guide').hidden=next==='color';$('steering-own').textContent=who==='A'?'← YOU →':'↑ YOU ↓';$('steering-partner').textContent=who==='A'?'↑ PARTNER ↓':'← PARTNER →';$('nav-phase-message').textContent=pub.notice;
- for(const p of ['A','B']){$('scan-progress-'+p).value=nav.gateCompleted[p]?1:nav.scanProgress?.[p]||0;$('color-card-'+p).classList.toggle('is-locked',nav.gateCompleted[p]);$('color-status-'+p).textContent=nav.gateCompleted[p]?(nav.manualConfirmed?.[p]?'✓ Manually confirmed':'✓ Color locked'):p===who?'Hold your color in front of the sensor':'Partner is searching…';}
+ for(const p of ['A','B']){$('scan-progress-'+p).value=nav.gateCompleted[p]?1:nav.scanProgress?.[p]||0;$('color-card-'+p).classList.toggle('is-locked',nav.gateCompleted[p]);$('color-status-'+p).textContent=nav.gateCompleted[p]?(nav.manualConfirmed?.[p]?'✓ Manually confirmed':'✓ Color locked'):p===who?'Hold your object over the little window':'Partner is searching…';}
  if(nav.targets.B==='bright'||nav.targets.B==='dark'){
   const bright=nav.targets.B==='bright';
+  if(!nav.gateCompleted.B)$('color-status-B').textContent=who==='B'?(bright?'Keep the little window uncovered.':'Keep the little window covered.'):'Your partner is changing the light.';
   $('color-target-B').textContent=bright?'LIGHT / UNCOVER':'DARK / COVER';
   $('swatch-B').setAttribute('class','color-swatch');$('swatch-B').style.background=bright?'#f5bd4d':'#243d37';
   $('color-progress').textContent=`Shared task: ${(nav.gateCompleted.A?50:0)+(nav.gateCompleted.B?50:0)}% · A color · B light`;
   $('nav-objective').textContent=next==='color'?'A finds the color; B changes the light. Both are needed.':$('nav-objective').textContent;
   if(who==='B'){
    $('challenge-title').textContent=next==='color'?(ownDone?'Your light task is locked.':bright?'Let the light in.':'Cover your sensor.'):next==='reveal'?'A new path is open!':'Guide the piece together.';
-   $('challenge-detail').textContent=next==='color'?(ownDone?'Wait for A to finish their color.':bright?'Uncover the sensor or shine your phone light on it. Hold until it locks.':'Cover the small light sensor with your hand. Hold until it locks.'):next==='reveal'?'Release both joysticks to move together.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
+   $('challenge-detail').textContent=next==='color'?(ownDone?'Wait for A to finish their color.':bright?'Uncover the little window or shine a light on it. Hold until the bar fills.':'Cover the little window with your hand. Hold it there until the bar fills.'):next==='reveal'?'Release both joysticks to move together.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
   }
  }
  if(next!==screen){screen=next;if(next==='complete')$('success-title').focus({preventScroll:true});else if(['color','navigate','reveal'].includes(next))$('challenge-title').focus({preventScroll:true});}

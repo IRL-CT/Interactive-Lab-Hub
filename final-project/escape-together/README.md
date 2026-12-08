@@ -1,3 +1,32 @@
+# Illustrated machine tutorial and button guidance
+
+New players meet the physical console in four short animated cards before entering a
+game. Every selected game has a role-specific illustrated control guide, also available
+from **How to play**. The photo-based cartoon retains the real camera, left sensor
+window and blue button, right joystick, and speaker grille. Animated SVG circles,
+arrows and short labels identify only the controls used now. Ready checks include the
+same guide; completing a tutorial never bypasses either player's confirmation.
+
+Challenge 3 mirrors the next physical button action on screen. The Qwiic button pulses
+when a player should record, listen, confirm or request a clue, and stays lit while
+recording. First-message playback works from the physical button even when a dial has
+focus. Re-recording resets the listener cue. Disconnection/pause disables cues. LED
+commands are sent only when the mode changes, with graceful fallback for missing LEDs.
+
+Player-facing copy is shorter; protocol phases and connection internals are removed
+from the main play area, and audio/scan troubleshooting is under expandable help.
+Game validation, role privacy, automatic matching and shared ready checks remain on
+the server. Reduced-motion preferences disable tutorial animation.
+
+Validation: 63 Python live tests; 11 Node regression files and camera/map/puzzle UI
+checks; real-browser shared readiness and onboarding; 238 fitted-screen combinations
+including late font loading. Devices are simulated: physical LED brightness, camera,
+sensor and speaker behavior still need a two-Pi playtest.
+
+This release changes both sensor and game processes. Between games, pull Fall2026 on
+both Pis; restart escape-sensor.service on both and escape-game.service on Pi A, then
+refresh both player pages. Restarting the game process clears the current round.
+
 # Desktop decoder layout repair
 
 Challenge 3's decoder now places the decoding chart and symbol lock side by side,

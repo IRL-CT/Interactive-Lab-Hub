@@ -465,6 +465,7 @@ async def run(args):
     puzzle = Puzzle()
     camera_views = {p:0 for p in "AB"}
     sensor_channels = {}
+    light_modes = {p:None for p in 'AB'}
     session = {"challenge": None, "version": 0, "proposal": None}
     proposal_serial = 0
     session_lock = asyncio.Lock()
@@ -556,6 +557,7 @@ async def run(args):
             try:
                 async with connect(url, open_timeout=5, max_size=1500000) as ws:
                     sensor_channels[player] = ws
+                    light_modes[player] = None
                     await ws.send(json.dumps({"type": "camera_role", "role": player}))
                     game.inputs[player] = None
                     game.history[player].clear()
@@ -736,6 +738,11 @@ async def run(args):
                 snapshot = puzzle.snapshot(player,version,game,now) if is_puzzle else game.snapshot(player, version, now)
                 if query.get('camera') == ['1']:
                     snapshot['cameraState'] = face.snapshot(player, now, game.views)
+                if is_puzzle and session['proposal']:
+                    waiting=session['proposal']
+                    can_confirm=waiting['action']=='next_round' and not waiting['ready'][player]
+                    snapshot['privateState']['buttonCue']='pulse' if can_confirm else 'off'
+                    snapshot['privateState']['buttonHint']='Press the blue button when you are ready.' if can_confirm else 'Waiting for your partner to be ready.'
                 snapshot['session'] = dict(session)
                 if session['proposal']:
                     snapshot['paused'] = True
@@ -1005,6 +1012,17 @@ async def run(args):
                             await puzzle_action(player,action,round_id)
                         except ValueError as exc:
                             puzzle.feedback=str(exc)
+                    for owner,output in list(sensor_channels.items()):
+                        mode,_=puzzle.button_cue(owner,game,now)
+                        if session['proposal']:
+                            waiting=session['proposal']
+                            mode='pulse' if waiting['action']=='next_round' and not waiting['ready'][owner] else 'off'
+                        if mode!=light_modes[owner]:
+                            try:
+                                await output.send(json.dumps({'type':'button_light','mode':mode}))
+                                light_modes[owner]=mode
+                            except (OSError,WebSocketException):
+                                pass
                     last = now
                     await asyncio.sleep(0.02)
             finally:

@@ -33,6 +33,7 @@
     if(puzzle.perform(action)){if(action.type==='next_round')$('mock-round').value='1';mockUpdate();}
   }}):null;
   function render(state) {
+    window.MachineGuide?.update(state);
     if (state.level !== lastLevel) { lastCleared=null; lastCheckpoint=null; lastLevel=state.level; }
     if(state.level!==3 && level3)level3.deactivate();
     calibration.setRole(state.currentPlayer);
@@ -46,7 +47,7 @@
     $('pause-info').hidden=!state.paused;
     $('pause-info').textContent=state.paused ? `Paused${state.pauseReason ? ': '+label(state.pauseReason) : ''}` : '';
     $('task').textContent=label(state.privateState.objective) || 'Waiting for your task.';
-    $('chapter-label').textContent=state.level==='COMPLETE' ? 'Escape Together · Complete' : `A cooperative puzzle · Challenge 0${state.level}`;
+    $('chapter-label').textContent=state.level==='COMPLETE' ? 'Escape Together · Complete' : `Game ${state.level} of 3`;
     for (const level of [1,2,3]) $('level-'+level).hidden=state.level!==level;
     $('level-complete').hidden=state.level!=='COMPLETE';
     if (state.level===1) {

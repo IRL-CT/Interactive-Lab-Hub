@@ -2,7 +2,7 @@
 (function(global){
 'use strict';
 const images=['moon','wave','flame','leaf','sun'],symbols=['circle','diamond','triangle','square','star'];
-const commands={record:'Start recording',stop:'Stop recording',preview:'Preview / stop',rerecord:'Record again',send:'Send',play:'Play / stop',request_more:'Request more',lock_submit:'Submit password',next_round:'Continue · swap roles'};
+const commands={record:'Talk',stop:'Send message',preview:'Listen again',rerecord:'Try again',send:'Send',play:'Listen / stop',request_more:'Ask for a clue',lock_submit:'Check code',next_round:'Next round'};
 function icon(type,id){const valid=type==='art'?images:symbols;if(!valid.includes(id))return '';return `<svg class="l3-icon" role="img" aria-label="${id}"><use href="#${type}-${id}"></use></svg>`;}
 global.createLevel3View=function({mockMode,liveMode=false,onAction}){
  const $=id=>document.getElementById(id);let state=null,items=[],menu=null,lastKey='',lastContent='',previousSlots=null,keys=new Set();
@@ -20,9 +20,9 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
   }
   const key=`${round}:${role}:${snapshot.level}`;if(key!==lastKey){lastKey=key;previousSlots=null;const paper=$('l3-card');paper.classList.remove('round-enter');void paper.offsetWidth;paper.classList.add('round-enter');if(menu){menu.reset();if(keys.size===0)menu.neutral();}}
   if(snapshot.paused&&menu)menu.cancel();
-  $('role-title').textContent=role==='speaker'?'Speaker':role==='decoder'?'Decoder':'Waiting for role';
-  $('role-description').textContent=role==='speaker'?'Describe what you see to your partner.':role==='decoder'?(liveMode?'Use the joystick to choose three symbols. A correct match unlocks automatically.':'Listen, then translate the pictures into the lock.'):'Waiting for a role-specific state.';
-  $('l3-round').textContent=`Round ${round+1} · ${role==='speaker'?'Speaker':role==='decoder'?'Decoder':'Waiting'}`;
+  $('role-title').textContent=role==='speaker'?'You describe':role==='decoder'?'You choose':'Waiting for your partner';
+  $('role-description').textContent=role==='speaker'?'Describe what you see to your partner.':role==='decoder'?(liveMode?'Listen, then choose three matching symbols.':'Listen, then translate the pictures into the lock.'):'Waiting for a role-specific state.';
+  $('l3-round').textContent=`Round ${round+1} of 2 · ${role==='speaker'?'Your secret pictures':role==='decoder'?'Your secret code':'Waiting'}`;
   $('l3-shared').textContent=`Locks opened: ${Number.isInteger(shared.openedLocks)?shared.openedLocks:0} / 2`;
   $('l3-speaker').hidden=role!=='speaker';$('l3-decoder').hidden=role!=='decoder';
   $('l3-pictures').innerHTML='';$('l3-bird').innerHTML='';$('l3-chart').innerHTML='';$('l3-lock').innerHTML='';$('l3-speaker-actions').innerHTML='';$('l3-decoder-actions').innerHTML='';items=[];
@@ -32,12 +32,12 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
     $('l3-pictures').innerHTML=pics.map(p=>`<div>${icon('art',p)}<strong>${p}</strong></div>`).join('');
     const direction=priv.birdDirection==='left'?'left':priv.birdDirection==='right'?'right':null;
     $('l3-bird').innerHTML=direction?`<div class="l3-bird"><svg viewBox="0 0 110 60" role="img" aria-label="Bird facing ${direction}"><g ${direction==='left'?'transform="translate(110 0) scale(-1 1)"':''}><path d="M16 31 Q27 8 55 17 L78 21 91 13 88 24 106 29 88 35 Q73 46 55 44 L34 53 38 42Z" fill="#326fba"/><circle cx="81" cy="26" r="3" fill="#203e38"/><path d="M106 29 L95 25 95 33Z" fill="#f5bd4d"/></g></svg><strong>Bird faces ${direction.toUpperCase()}</strong></div>`:'';
-    $('l3-record-state').textContent=`${mockMode?'Simulated recording':'USB microphone'}: ${shared.recordingState||'IDLE'}${shared.playing?' · preview playing':''}`;
+    $('l3-record-state').textContent=`${mockMode?'Practice message':'Your message'}: ${shared.recordingState||'IDLE'}${shared.playing?' · preview playing':''}`;
     const available={IDLE:['record'],RECORDING:['stop'],PREVIEW:['preview','rerecord',...(shared.canSend?['send']:[])],UPLOADING:[],SENT:['preview','rerecord'],ERROR:['rerecord',...(shared.canSend?['send']:[])]}[shared.recordingState]||[];
     items=liveMode?[]:available.map(id=>({kind:'command',id}));$('l3-speaker-actions').innerHTML=items.map((item,i)=>button(item.id,i,commands[item.id])).join('');
   } else if(role==='decoder'){
     const chart=Array.isArray(priv.chart)?priv.chart.filter(e=>images.includes(e.picture)&&symbols.includes(e.symbol)):[];
-    $('l3-chart').innerHTML=chart.map(e=>`<div>${icon('art',e.picture)}<b>${e.picture}</b><span class="chart-join">maps to</span>${icon('shape',e.symbol)}<b>${e.symbol}</b></div>`).join('');
+    $('l3-chart').innerHTML=chart.map(e=>`<div>${icon('art',e.picture)}<b>${e.picture}</b><span class="chart-join">→</span>${icon('shape',e.symbol)}<b>${e.symbol}</b></div>`).join('');
     const slots=Array.isArray(priv.slots)?priv.slots:[null,null,null];
     items=[0,1,2].map(index=>({kind:'slot',index}));
     $('l3-lock').innerHTML=items.map((item,i)=>{const val=symbols.includes(slots[i])?slots[i]:null,changed=previousSlots!==null && previousSlots[i]!==val;return `<button type="button" class="l3-focusable" data-l3-index="${i}" data-l3-slot="${i}" aria-label="Slot ${i+1}: ${val||'empty'}" ${(mockMode||liveMode)&&!state?.paused?'':'disabled'}>${val?`<span class="dial-symbol ${changed?'dial-changed':''}">${icon('shape',val)}</span>`:'<span class="dial-empty">·</span>'}<small>${val||'empty'}</small></button>`;}).join('');
@@ -59,7 +59,7 @@ global.createLevel3View=function({mockMode,liveMode=false,onAction}){
   $('l3-feedback').classList.toggle('is-error', typeof shared.feedback==='string' && shared.feedback.startsWith('Not quite'));
   $('l3-feedback').classList.toggle('is-success',shared.lockOpened===true);
   if(shared.openedLocks>=2) $('l3-feedback').textContent='Both locks opened! Game complete (snapshot).';
-  $('l3-menu-help').hidden=!(mockMode||liveMode);if(liveMode)$('l3-menu-help').textContent=shared.lockOpened?'Press the dedicated Qwiic button to continue and swap roles.':role==='speaker'?'Hold the dedicated Qwiic button to talk. Release to send automatically.': 'Joystick: LEFT / RIGHT moves focus; UP / DOWN changes a symbol. Return to center between inputs. Correct symbols unlock automatically after 0.5 s at center. Press the separate Qwiic button to confirm, play or submit. Never press down on the joystick.'; if(menu)menu.sync();refreshFocus();
+  $('l3-menu-help').hidden=!(mockMode||liveMode);if(liveMode)$('l3-menu-help').textContent=shared.lockOpened?'Press the glowing button when you are ready to swap jobs.':role==='speaker'?'Hold the glowing button to talk. Let go to send.': 'Left / right: pick a dial. Up / down: change its symbol. Let go to open the lock.'; if(menu)menu.sync();refreshFocus();
  }
  $('level-3').addEventListener('click',event=>{
    if(!(mockMode||liveMode)||!state||state.paused)return;const target=event.target.closest('[data-l3-command],[data-l3-slot]');if(!target)return;

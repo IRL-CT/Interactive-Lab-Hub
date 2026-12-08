@@ -6,11 +6,19 @@ const fs=require('node:fs');
  const base=process.argv[2],browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  const errors=[];
  try {
+  async function finishTutorial(page){
+   for(let i=0;i<6;i++){
+    if(!await page.locator('#machine-tutorial').evaluate(e=>e.open))break;
+    await page.locator('#tutorial-next').click();
+   }
+  }
   const pages=await Promise.all(['A','B'].map(async p=>{
    const page=await browser.newPage({viewport:{width:1280,height:720}});
    page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
    await page.route('https://fonts.googleapis.com/**',r=>r.abort());
    await page.goto(base+'/camera/'+p+'?choose=1');
+   await page.waitForSelector('#machine-tutorial[open]');
+   await finishTutorial(page);
    await page.waitForFunction(()=>EscapeTogether.getLatest()?.level===1);
    return page;
   }));
@@ -20,14 +28,15 @@ const fs=require('node:fs');
   async function choose(page,other,n){
    const oldUrl=page.url();
    await page.locator('#game-choose').click();await page.locator(`[data-challenge="${n}"]`).click();
+   await finishTutorial(page);
    await page.waitForFunction(()=>EscapeTogether.getLatest()?.session.proposal?.ready[EscapeTogether.getLatest().currentPlayer]);
    assert.match(await page.locator('#game-ready-message').textContent(),/Waiting for your partner/);
    assert.equal(page.url(),oldUrl,'One ready player switched alone');
    await confirmOther(other);await settled(n);
   }
   await choose(pages[0],pages[1],3);
-  assert.match(await pages[0].locator('#role-title').textContent(),/Decoder/);
-  assert.match(await pages[1].locator('#role-title').textContent(),/Speaker/);
+  assert.match(await pages[0].locator('#role-title').textContent(),/You choose/);
+  assert.match(await pages[1].locator('#role-title').textContent(),/You describe/);
   const old=await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.puzzle.roundToken);
   await pages[1].locator('#game-restart').click();
   await pages[0].waitForSelector('#game-ready-confirm:not([disabled])');
