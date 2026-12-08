@@ -4,7 +4,7 @@
 const params=new URLSearchParams(location.search);
 if(params.get('camera')!=='1'||params.get('mock')==='1')return;
 const $=id=>document.getElementById(id),level=$('level-1');
-document.body.classList.add('live-mode');
+document.body.classList.add('camera-mode');
 level.querySelector('.calibration').hidden=true;
 const panel=document.createElement('section');panel.className='calibration camera-panel';
 panel.innerHTML=`<h2 id="camera-title">Your camera</h2><p id="camera-role"></p>

@@ -109,7 +109,7 @@ Both Pis run `escape-sensor.service`. Only A runs `escape-game.service`. The upd
 
 Open `http://<PI_A_IP>:8080` on both displays. Choose A on one and B on the other; the same role on two displays does not count as two ready players. Each role then sees exactly two main actions: **Start new game** and **Choose challenge**. Start new game resets the shared run to Game 1 after both players confirm. Choose challenge expands the three games. No Continue/Resume option is offered because game progress is not persisted across server restarts. The role lobby itself sends no game command.
 
-Before the first game starts, four illustrated, animated cards introduce the machine. The homepage itself only selects a player. Choosing a game shows the relevant physical controls and a role-specific instruction card. **How to play** reopens the guide. Reading the guide alone does not bypass the two-player ready check.
+Before the first game starts, four illustrated, animated cards introduce the machine. The homepage itself only selects a player. Start new game always replays the four-card machine introduction. Manually refreshing an active game page also replays it, without resetting the shared game. Automatic navigation between games does not repeat those four cards; each game still has its own control guide. Choosing a game shows the relevant physical controls and a role-specific instruction card. **How to play** reopens the guide. Reading the guide alone does not bypass the two-player ready check.
 
 ### Game 1
 
@@ -178,6 +178,8 @@ Refresh both browser pages. The merge-style pull preserves local committed docum
 | Single map geometry | `map-geometry.json`, `tools/build-map.cjs` | Artwork, generated browser data and server collision share the same path |
 | Stale action rejection | Session version, round token, capture/play IDs | Old clicks/audio cannot alter a newer round |
 | Graceful setup recovery | Calibration capture validation, explicit fallback and reconnect pause | Make errors visible without silently awarding success |
+
+The camera game retains its original dark-green stage (`#124b49`), cream paper cards and colored decorations. Its completion layout shares the success component without applying the maze page's light background.
 
 Visual style: forest green/cream paper surfaces with mustard, coral, mint and lilac accents; cut-paper shapes connect the handmade console to the webpage. The illustrated console is a generated raster based on team photographs; its labels, arrows and highlights are editable SVG/JavaScript overlays. The photo references are in this archive. Original exact box cut dimensions and original print-production artwork were **not supplied**; the build guide distinguishes observed design from suggested reconstruction measurements.
 
@@ -255,6 +257,6 @@ A final physical acceptance test should check: the single shared face match, aut
 
 [Demonstration videos and revised interaction rationale](docs/functional-checkoff/README.md) document the earlier team-reported physical testing. [PLAN.md](PLAN.md) records the earlier concept. [Game README](escape-together/README.md) retains dated implementation notes; [LIVE_SETUP.md](escape-together/LIVE_SETUP.md) contains earlier Challenge-2-only instructions and is historical. This archive supersedes conflicting old instructions.
 
-Entry regression coverage includes an existing maze session while a player reads the Game 1 tutorial: the old session cannot redirect the player before the new-game request is sent. Cancelling that entry returns home and does not change the shared game. Starting a new run from an already completed Game 1 resets the face rather than merely rejoining the completed screen.
+Entry regression coverage includes an existing maze session while a player reads the Game 1 tutorial: the old session cannot redirect the player before the new-game request is sent. Cancelling that entry returns home and does not change the shared game. Starting a new run from an already completed Game 1 resets the face rather than merely rejoining the completed screen. A new-game request also replaces any unfinished ready request from the old run, creates a new proposal ID, and clears the old votes; stale confirmations cannot enter Game 2. Unrelated old ready dialogs are suppressed while the new-game tutorial is open.
 
 The Git history records the implementation and fixes. To preserve a fixed submission, use the commit-specific archive link supplied with this release rather than relying only on the moving `Fall2026` branch.

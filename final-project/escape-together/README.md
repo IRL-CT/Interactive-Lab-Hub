@@ -1,3 +1,15 @@
+# Fresh onboarding, stale-request recovery and original camera palette
+
+Start new game always shows the complete machine introduction and starts Game 1
+only after two fresh ready votes. It replaces unfinished requests from the previous
+run; old proposal IDs/votes cannot redirect the player to Game 2. Manual browser
+refresh also replays the introduction while retaining the running game. Automatic
+in-game navigation still avoids repeating the basic introduction at every redirect.
+
+The first game's original dark-green stage, cream cards and colorful paper decoration
+are preserved. Sharing the success component no longer applies the maze background
+to the camera page. Palette checks are included in browser layout regression tests.
+
 # Player-first entry and new-game selection
 
 The homepage now contains only Player A and Player B. Each opens a private role lobby

@@ -703,7 +703,12 @@ async def run(args):
             if action == 'next_round' and (not puzzle.active or puzzle.round != 0 or 0 not in puzzle.opened):
                 raise ValueError('Open the current lock before preparing for the next round.')
             if proposal and (proposal['action'], proposal['challenge']) != (action, target):
-                raise ValueError('A ready check is already open. Join it or cancel it before choosing another action.')
+                if action=='new_game':
+                    # A new run supersedes an unfinished request from the old run.
+                    # Old readiness votes/IDs must never authorize the new run.
+                    session['proposal']=proposal=None
+                else:
+                    raise ValueError('A ready check is already open. Join it or cancel it before choosing another action.')
             if not proposal:
                 proposal_serial += 1
                 proposal = {'id':proposal_serial, 'action':action, 'challenge':target, 'ready':{'A':False, 'B':False}}

@@ -5,6 +5,9 @@
   if (params.get('mock') === '1') return;
   const challenge = params.get('camera') === '1' ? 1 : params.get('chapter') === '3' ? 3 : 2;
   let version = 0, send, choosing = params.get('choose') === '1', pending = false, entryTutorial = false;
+  let entryIntent=choosing;
+  const entryAction=params.get('new')==='1'?'new_game':'select';
+  const matchesEntry=p=>p&&p.challenge===challenge&&p.action===entryAction;
   let connected = false, proposal = null, player = null, shownProposal = null, needsIntro = !!window.MachineGuide, role = null, guideKey = null;
   const actions = document.createElement('div');
   actions.className = 'game-actions';
@@ -22,7 +25,7 @@
   const restart = $('game-restart'), status = $('game-menu-status');
   const choices = dialog.querySelector('.game-choices');
   const buttons = [...dialog.querySelectorAll('[data-challenge]')];
-  function open() { if (document.getElementById('machine-tutorial')?.open) return; if (!dialog.open) dialog.showModal(); }
+  function open() { if(entryIntent&&proposal&&!matchesEntry(proposal))return; if (document.getElementById('machine-tutorial')?.open) return; if (!dialog.open) dialog.showModal(); }
   for (const button of buttons) {
     button.setAttribute('aria-current', Number(button.dataset.challenge) === challenge ? 'true' : 'false');
     button.onclick = () => {
@@ -31,6 +34,7 @@
     };
   }
   function draw() {
+    if(entryIntent&&proposal&&!matchesEntry(proposal)){dialog.close();$('game-ready-status').hidden=true;return;}
     $('game-ready-panel').hidden = !proposal;
     const lesson=$('game-proposal-guide');
     lesson.hidden=!proposal||!window.MachineGuide;
@@ -104,6 +108,7 @@
       window.MachineGuide?.update(state);
       const previous = proposal;
       proposal = state.session.proposal || null;
+      if(entryIntent&&(matchesEntry(proposal)||(!choosing&&!pending&&state.session.challenge===challenge&&!proposal)))entryIntent=false;
       if (proposal && proposal.id !== shownProposal) { shownProposal = proposal.id; open(); }
       if (previous && !proposal) { pending = false; status.textContent = ''; dialog.close(); }
       draw();
@@ -125,7 +130,7 @@
             history.replaceState(null,'',url);
             request(params.get('new')==='1'?{type:'new_game'}:{type:'select_challenge',challenge});
           };
-          if(window.MachineGuide)window.MachineGuide.chapter(challenge,go);else go();
+          if(window.MachineGuide)window.MachineGuide.chapter(challenge,go,{forceBasics:entryAction==='new_game'});else go();
         }
         return true;
       }
@@ -139,7 +144,7 @@
         });
         return true;
       }
-      if ([1, 2, 3].includes(target) && target !== challenge && !proposal && !pending) {
+      if ([1, 2, 3].includes(target) && target !== challenge && !proposal && !pending && !entryIntent) {
         const url = new URL('/', location.href);
         url.searchParams.set('token', params.get('token'));
         url.searchParams.set('port', params.get('port') || '8766');

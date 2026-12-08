@@ -80,6 +80,7 @@ async function bounds(page,label) {
       assert(a.x+a.width<b.x||a.y+a.height<b.y,label+' completion buttons overlap');
       if(width===1366&&player==='A')await page.screenshot({path:'/tmp/escape-success-fixed.png'});
      }
+     if(mode==='camera')assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(18, 75, 73)',label+' changed original green palette');
      if(mode==='camera'&&phase==='COMPLETE'){
       assert(await page.locator('#camera-success').isVisible(),label+' success page missing');
       assert.equal(await page.locator('#level-1').isVisible(),false);
