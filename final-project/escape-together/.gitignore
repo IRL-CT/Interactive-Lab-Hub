@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+calibration.json
+calibration.tmp
+player-links.json
+*.wav
+*.log
