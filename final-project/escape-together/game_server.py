@@ -689,7 +689,7 @@ async def run(args):
                 raise ValueError('Installing an update. Please wait.')
             if expected_version is not None and (type(expected_version) is not int or expected_version != session['version']):
                 raise ValueError('The game changed. Wait for the updated screen and try again.')
-            if action not in ('select', 'restart', 'start', 'next_round', 'face_next') or type(target) is not int or target not in (1, 2, 3):
+            if action not in ('select', 'restart', 'new_game', 'start', 'next_round', 'face_next') or type(target) is not int or target not in (1, 2, 3):
                 raise ValueError('Choose a valid challenge action.')
             proposal = session['proposal']
             if proposal_id is not None and (type(proposal_id) is not int or not proposal or proposal['id'] != proposal_id):
@@ -718,8 +718,8 @@ async def run(args):
                 return 'You are ready. Waiting for the other player.'
             # Only two distinct connected player roles can complete a ready check.
             try:
-                if action in ('select', 'restart'):
-                    text = await apply_challenge(target, session['version'], action == 'restart')
+                if action in ('select', 'restart', 'new_game'):
+                    text = await apply_challenge(target, session['version'], action in ('restart','new_game'))
                 elif action == 'face_next':
                     face.next_round(proposal['roundIndex'])
                     session['version'] += 1
@@ -808,6 +808,10 @@ async def run(args):
                             raise ValueError('That face round changed. Wait for the updated screen.')
                         text = await ready_action(player, 'face_next', 1, msg.get('sessionVersion'))
                         await ws.send(json.dumps({'type':'notice', 'message':text, 'ok':True, 'busy':False}))
+                        continue
+                    if msg.get('type') == 'new_game':
+                        text = await ready_action(player,'new_game',1,msg.get('sessionVersion'))
+                        await ws.send(json.dumps({'type':'notice','message':text,'ok':True,'busy':False}))
                         continue
                     if msg.get('type') in ('select_challenge', 'restart_challenge', 'face_restart', 'puzzle_restart', 'restart'):
 
@@ -980,6 +984,13 @@ async def run(args):
                 self.json_response({"ok": True, "revision": revision, "started": game.started,
                                     "phase": game.phase, "safeToUpdate": game.safe_to_update() and not (face.active and any(game.views.values())) and not (puzzle.active and not puzzle.done and any(puzzle.viewers.values())),
                                     "updating": game.updating(time.monotonic())})
+                return
+            if request.path in ('/lobby/A','/lobby/B'):
+                player=request.path[-1]
+                self.send_response(303)
+                self.send_header('Location','/lobby.html?'+urlencode({'player':player,'token':tokens[player],'port':args.ws_port}))
+                self.send_header('Content-Length','0')
+                self.end_headers()
                 return
             if request.path in ("/join/A", "/join/B", "/camera/A", "/camera/B", "/puzzle/A", "/puzzle/B"):
                 player = request.path[-1]

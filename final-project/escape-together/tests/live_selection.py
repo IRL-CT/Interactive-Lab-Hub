@@ -164,6 +164,11 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                             self.assertFalse(before['session']['proposal']['ready']['A'])
                             await command(rejoined,{'type':'session_ready','proposalId':prop_id,'sessionVersion':6})
                             await receive(b,lambda s:s.get('session',{}).get('version')==7)
+                            await receive(b,lambda s:s.get('cameraState',{}).get('done'))
+                            fresh=await agree(rejoined,b,{'type':'new_game'},7)
+                            self.assertEqual(fresh['session']['challenge'],1)
+                            self.assertFalse(fresh['cameraState']['done'])
+                            self.assertEqual(fresh['cameraState']['roundIndex'],0)
                 finally:
                     proc.terminate()
                     await proc.communicate()

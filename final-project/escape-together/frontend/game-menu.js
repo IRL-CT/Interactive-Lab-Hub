@@ -4,7 +4,7 @@
   const params = new URLSearchParams(location.search);
   if (params.get('mock') === '1') return;
   const challenge = params.get('camera') === '1' ? 1 : params.get('chapter') === '3' ? 3 : 2;
-  let version = 0, send, choosing = params.get('choose') === '1', pending = false;
+  let version = 0, send, choosing = params.get('choose') === '1', pending = false, entryTutorial = false;
   let connected = false, proposal = null, player = null, shownProposal = null, needsIntro = !!window.MachineGuide, role = null, guideKey = null;
   const actions = document.createElement('div');
   actions.className = 'game-actions';
@@ -47,7 +47,7 @@
       $('game-menu-description').textContent = 'Choose a game. It starts when both of you are ready. You can change games or start again together.';
       return;
     }
-    const label = proposal.action === 'restart' ? `Restart Challenge ${proposal.challenge}` : proposal.action === 'start' ? 'Start Challenge 2' : proposal.action === 'face_next' ? `Next face · Round ${proposal.roundIndex+2} of 3` : proposal.action === 'next_round' ? 'Continue to round 2 · swap roles' : `Enter Challenge ${proposal.challenge}`;
+    const label = proposal.action === 'new_game' ? 'Start a new game · Face to face' : proposal.action === 'restart' ? `Restart Challenge ${proposal.challenge}` : proposal.action === 'start' ? 'Start Challenge 2' : proposal.action === 'face_next' ? `Next face · Round ${proposal.roundIndex+2} of 3` : proposal.action === 'next_round' ? 'Continue to round 2 · swap roles' : `Enter Challenge ${proposal.challenge}`;
     const ownReady = proposal.ready[player] === true;
     const partnerReady = proposal.ready[player === 'A' ? 'B' : 'A'] === true;
     $('game-menu-title').textContent = label;
@@ -108,13 +108,25 @@
       if (previous && !proposal) { pending = false; status.textContent = ''; dialog.close(); }
       draw();
       if (choosing) {
-        choosing = false;
-        const url = new URL(location.href);
-        url.searchParams.delete('choose');
-        history.replaceState(null, '', url);
-        needsIntro=false;
-        const go=()=>request({type:'select_challenge',challenge});
-        if(window.MachineGuide)window.MachineGuide.chapter(challenge,go);else go();
+        // Keep the entry intent until the tutorial finishes. Otherwise the next
+        // snapshot redirects to the previous game before this selection is sent.
+        if (!entryTutorial) {
+          entryTutorial=true;
+          needsIntro=false;
+          const guide=document.getElementById('machine-tutorial');
+          const cancelEntry=()=>{if(choosing&&!guide.open)location.assign('/');};
+          guide?.addEventListener('close',cancelEntry);
+          const go=()=>{
+            guide?.removeEventListener('close',cancelEntry);
+            choosing=false;
+            const url=new URL(location.href);
+            url.searchParams.delete('choose');
+            url.searchParams.delete('new');
+            history.replaceState(null,'',url);
+            request(params.get('new')==='1'?{type:'new_game'}:{type:'select_challenge',challenge});
+          };
+          if(window.MachineGuide)window.MachineGuide.chapter(challenge,go);else go();
+        }
         return true;
       }
       const target = state.session.challenge;

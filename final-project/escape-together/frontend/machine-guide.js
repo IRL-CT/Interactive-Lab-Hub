@@ -64,7 +64,7 @@ $('tutorial-next').onclick=()=>{
  const callback=finish;finish=null;dialog.close();callback?.();
 };
 function proposalView(proposal,player,role){
- if(!['select','restart','next_round'].includes(proposal.action))return '';
+ if(!['select','restart','new_game','next_round'].includes(proposal.action))return '';
  const nextRole=proposal.action==='next_round'?(role==='speaker'?'decoder':'speaker'):proposal.challenge===3?(player==='B'?'speaker':'decoder'):role;
  const data=info(proposal.challenge,player,nextRole);
  return `<div class="proposal-lesson"><div>${diagram(data.part,data.labels)}</div><div><h3>${data.title}</h3><ol>${data.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>`;

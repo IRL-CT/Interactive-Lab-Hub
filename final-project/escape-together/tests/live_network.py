@@ -103,7 +103,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                     def fetch_page(path="/"):
                         with urlopen(f"http://127.0.0.1:{http_port}{path}", timeout=3) as response:
                             return response.read().decode()
-                    self.assertIn('href="/join/A?choose=1"', await asyncio.to_thread(fetch_page))
+                    self.assertIn('href="/lobby/A"', await asyncio.to_thread(fetch_page))
                     self.assertIn('src="live-connection.js?v=6"', await asyncio.to_thread(fetch_page, "/?mock=1"))
 
                     def api(path, method="GET"):

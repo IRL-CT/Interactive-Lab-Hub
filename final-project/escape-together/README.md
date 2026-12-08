@@ -1,3 +1,15 @@
+# Player-first entry and new-game selection
+
+The homepage now contains only Player A and Player B. Each opens a private role lobby
+with Start new game and Choose challenge. New game uses a shared confirmation to reset
+the run to Game 1, including when Game 1 was already completed. Choose challenge lists
+all three games; the in-game navigation menu remains available. No progress-history
+resume option is shown. The machine tutorial appears before entering a game.
+
+Explicit entry stays on its requested game while the tutorial is open. Older shared
+state can no longer redirect a Game 1 entrant to the previous maze before the selection
+is submitted. Closing the entry tutorial returns home without changing the shared run.
+
 # Final sequence and matching success screens
 
 Game 1 ends on a celebration screen with Continue to Challenge 2 and Play again,

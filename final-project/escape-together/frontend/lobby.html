@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape Together · Ready to play</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f3ecd9;color:#243d37;font-family:Arial,sans-serif}main{max-width:920px;margin:auto;padding:32px 24px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bac6ac;padding-bottom:20px;gap:16px;font-weight:800;letter-spacing:.12em;font-size:13px}a{color:inherit}header a{font-size:12px;letter-spacing:0;font-weight:600}.eyebrow{letter-spacing:.14em;font-size:12px;font-weight:800;color:#52735d;margin-top:42px}h1{font:400 clamp(38px,6vw,62px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:18px 0}p{line-height:1.65;color:#5e715d;max-width:660px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:30px 0}.actions>a,.actions>button{display:block;text-align:left;text-decoration:none;border:1px solid #bdc7ab;background:#fff8e7;border-radius:18px;box-shadow:4px 5px 0 #cbdac0;padding:26px;color:inherit;font:inherit;cursor:pointer}.actions h2{font-size:21px;margin:0 0 12px}.actions span{display:block;font-size:14px;line-height:1.6;color:#5e715d}.actions a:hover,.actions button:hover{border-color:#275e50}.actions a:focus-visible,button:focus-visible,.challenges a:focus-visible{outline:3px solid #bf743f;outline-offset:5px}.challenges{display:grid;gap:12px;margin:20px 0}.challenges a{display:block;border:1px solid #bdc7ab;border-radius:12px;padding:18px;text-decoration:none;background:#fff8e7}.challenges b{display:block;margin-bottom:6px}.challenges span{font-size:14px;color:#5e715d}footer{border-top:1px solid #bac6ac;padding-top:20px;font-size:12px;color:#73816c}@media(max-width:560px){.actions{grid-template-columns:1fr;gap:16px}.actions>a,.actions>button{padding:22px}.eyebrow{margin-top:28px}main{padding:24px 20px}}
+</style></head>
+<body><main>
+<header><span>ESCAPE TOGETHER</span><a href="/">Change player</a></header>
+<div id="player-label" class="eyebrow"></div><h1>Your next adventure.</h1>
+<p>Start from the beginning, or pick a challenge. The game begins when both players are ready.</p>
+<div class="actions"><a id="start-new-game"><h2>Start new game →</h2><span>Begin together with Face to face.</span></a><button id="choose-challenge" type="button" aria-expanded="false" aria-controls="challenge-options"><h2>Choose challenge →</h2><span>Pick any of the three games.</span></button></div>
+<section id="challenge-options" class="challenges" aria-label="Choose your challenge" hidden>
+<a data-game="1"><b>01 · Face to face</b><span>Match the expression together.</span></a>
+<a data-game="2"><b>02 · Guide together</b><span>Steer, find red and light, then clear the fog.</span></a>
+<a data-game="3"><b>03 · Picture &amp; voice</b><span>Share clues and open the symbol lock.</span></a>
+</section>
+<p id="entry-error" role="alert" hidden>Choose Player A or B from the home page first.</p>
+<footer>Your partner chooses a different player. During play, Choose challenge stays in the navigation bar.</footer>
+</main><script src="lobby.js?v=1"></script></body></html>

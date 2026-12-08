@@ -107,9 +107,9 @@ Both Pis run `escape-sensor.service`. Only A runs `escape-game.service`. The upd
 
 ## 5. First play and calibration
 
-Open `http://<PI_A_IP>:8080` on both displays. Choose A on one and B on the other; the same role on two displays does not count as two ready players.
+Open `http://<PI_A_IP>:8080` on both displays. Choose A on one and B on the other; the same role on two displays does not count as two ready players. Each role then sees exactly two main actions: **Start new game** and **Choose challenge**. Start new game resets the shared run to Game 1 after both players confirm. Choose challenge expands the three games. No Continue/Resume option is offered because game progress is not persisted across server restarts. The role lobby itself sends no game command.
 
-The first visit shows four illustrated, animated control cards. Choosing a game shows the relevant physical controls and a role-specific instruction card. **How to play** reopens the guide. Reading the guide alone does not bypass the two-player ready check.
+Before the first game starts, four illustrated, animated cards introduce the machine. The homepage itself only selects a player. Choosing a game shows the relevant physical controls and a role-specific instruction card. **How to play** reopens the guide. Reading the guide alone does not bypass the two-player ready check.
 
 ### Game 1
 
@@ -201,6 +201,7 @@ Asset locations:
 | `puzzle_game.py` | Private picture clues, two voice/code rounds, physical button/stick actions |
 | `pi_audio.py`, `audio_wav.py` | ALSA recording/playback and WAV handling |
 | `camera_feed.py`, `camera_worker.py` | Supervised local camera inference |
+| `frontend/welcome.html`, `lobby.html`, `lobby.js` | Player selection, then Start new game or Choose challenge; no saved-history resume |
 | `frontend/app.js`, `state-adapter.js` | Render role-filtered server snapshots |
 | `frontend/camera-live.js`, `live-connection.js`, `puzzle-live.js` | Live camera, maze and voice clients |
 | `frontend/level3-view.js` | Picture key, secret pictures, code dials and role-specific actions |
@@ -253,5 +254,7 @@ A final physical acceptance test should check: the single shared face match, aut
 ## 10. Development history and evidence
 
 [Demonstration videos and revised interaction rationale](docs/functional-checkoff/README.md) document the earlier team-reported physical testing. [PLAN.md](PLAN.md) records the earlier concept. [Game README](escape-together/README.md) retains dated implementation notes; [LIVE_SETUP.md](escape-together/LIVE_SETUP.md) contains earlier Challenge-2-only instructions and is historical. This archive supersedes conflicting old instructions.
+
+Entry regression coverage includes an existing maze session while a player reads the Game 1 tutorial: the old session cannot redirect the player before the new-game request is sent. Cancelling that entry returns home and does not change the shared game. Starting a new run from an already completed Game 1 resets the face rather than merely rejoining the completed screen.
 
 The Git history records the implementation and fixes. To preserve a fixed submission, use the commit-specific archive link supplied with this release rather than relying only on the moving `Fall2026` branch.
