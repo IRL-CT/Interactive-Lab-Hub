@@ -1,5 +1,7 @@
 # Escape Together — Final Project
 
+**Submission code ZIP:** [EscapeTogether-Final.zip](EscapeTogether-Final.zip?raw=true) · [SHA-256 checksum](EscapeTogether-Final.zip.sha256)
+
 **Final submission archive:** [All code, design assets and from-scratch reconstruction guide](ARCHIVE.md). Start here for the current three-game build, photographs, setup, operation and troubleshooting.
 
 **December 5 update:** Our team tested all three revised challenges on the physical setup on December 4 and confirmed that their interaction functions were working.

@@ -4,11 +4,13 @@
 
 This is the entry point for assignment item 4: **“Archive of all code, design patterns, etc. used in the final design.”** It describes the final three-game implementation and how to rebuild it. Earlier lab prototypes and dated development notes are retained as history; use this guide for current setup.
 
-[Download the repository ZIP](https://github.com/SinaL0123/Interactive-Lab-Hub/archive/refs/heads/Fall2026.zip) · [All final game source](escape-together/) · [Physical build guide and photographs](docs/final-design/BUILD_GUIDE.md) · [Demonstration videos](docs/functional-checkoff/README.md#demonstration-videos)
+[Download the final-project submission ZIP](EscapeTogether-Final.zip?raw=true) · [All final game source](escape-together/) · [Physical build guide and photographs](docs/final-design/BUILD_GUIDE.md) · [Demonstration videos](docs/functional-checkoff/README.md#demonstration-videos)
 
-The ZIP includes the wider course repository. Inside it, open `final-project/ARCHIVE.md`; the runnable game is `final-project/escape-together/`. No Render account or paid hosting is required to read or download this archive. Live play uses two physical Pi stations on a mutually reachable network, with Pi A hosting the website. A public cloud copy of the webpage alone cannot access the private Pi controllers.
+The ZIP contains this final-project archive, code, physical design references and historical project files. It excludes other labs, runtime calibration, recordings, dependency environments and the ZIP itself. After extraction, open `final-project/ARCHIVE.md`; the runnable game is `final-project/escape-together/`. All packaged text and code are English-only. No Render account or paid hosting is required to read or download this archive. Live play uses two physical Pi stations on a mutually reachable network, with Pi A hosting the website. A public cloud copy of the webpage alone cannot access the private Pi controllers.
 
 ![Front view of the physical console](docs/final-design/images/console-front.webp)
+
+The ZIP is committed directly in `final-project/EscapeTogether-Final.zip`. Verify it with [the SHA-256 checksum](EscapeTogether-Final.zip.sha256). An internal `MANIFEST.sha256` records every packaged source file. Rebuild the archive with `python3 final-project/tools/build_submission_archive.py` after staging source changes in Git.
 
 ## 1. What you are rebuilding
 

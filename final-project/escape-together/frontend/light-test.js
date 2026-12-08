@@ -16,13 +16,13 @@ function assess(c){
 window.assessBrightness=assess;
 function update(){
  const a=assess(captures);if(!a)return;
- $('result').textContent=a.pass?'PASS · Bright/dark separation looks usable. 把结果发给 Sina，再启用 B 亮度任务。':'NOT READY · Contrast is too small, noisy, saturated or not repeatable. 调整遮挡/灯光后再测。';
+ $('result').textContent=a.pass?'PASS · Bright/dark separation looks usable. Share the results with Sina before enabling the B brightness task.':'NOT READY · Contrast is too small, noisy, saturated or not repeatable. Adjust the covering or lighting, then test again.';
  report=JSON.stringify({device:$('host').value,units:'raw Clear channel (not lux)',...a,captures},null,2);$('report').textContent=report;$('copy').disabled=false;
 }
 function enabled(){for(const k of buttons)$(k).disabled=Boolean(busy)||!socket||socket.readyState!==WebSocket.OPEN||Date.now()-lastAt>500;}
 function abort(message){clearTimeout(timer);timer=null;busy=null;samples=[];$('sampling').textContent=message;enabled();}
 for(const k of buttons)$(k).onclick=()=>{
- if(busy||Date.now()-lastAt>500)return;busy=k;samples=[];$('sampling').textContent='Recording 2 seconds… keep it steady. 保持不动…';enabled();
+ if(busy||Date.now()-lastAt>500)return;busy=k;samples=[];$('sampling').textContent='Recording 2 seconds… keep it steady.';enabled();
  timer=setTimeout(()=>{const values=samples;busy=null;samples=[];if(values.length<8){abort('Not enough fresh readings. Check the sensor connection and retry.');return;}
  captures[k]={median:median(values),range:Math.max(...values)-Math.min(...values),min:Math.min(...values),max:Math.max(...values),samples:values.length};
  $('sampling').textContent=`Saved ${k}: ${captures[k].median}.`;$(k).textContent=$(k).textContent.replace(/^✓ /,'');$(k).textContent='✓ '+$(k).textContent;update();enabled();},2000);
