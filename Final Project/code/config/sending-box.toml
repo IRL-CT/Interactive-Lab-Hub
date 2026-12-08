@@ -1,0 +1,46 @@
+# Sending box (the camera Pi). Copy to mailbox.toml in the project folder on that Pi:
+#   cp config/sending-box.toml mailbox.toml
+# Every setting and its default is in mailbox/config.py. Values here come from the
+# final build as described in README.md; lines marked CHANGE must be set for your Pis.
+
+[box]
+name = "Sending box"
+role = "sender"
+token = "CHANGE-ME-long-random-string"      # CHANGE: the same string on both boxes
+peer_url = "http://receiving-pi.local:8765"  # CHANGE: the receiving box's address
+trigger = "camera"                           # the letter detector starts each letter
+
+[camera]
+device = "/dev/video0"          # the USB webcam at the top of the arch
+size = "1280x720"               # the detector and the exposure lock were tuned at 1280x720, 30 fps
+fps = 30
+exposure_ms = 24
+gain = 0
+brightness = 5
+still = 2.0                     # seconds between a letter being seen and its photo
+
+[detector]                      # page at http://<this pi>:8080/ (calibrate the empty box here)
+port = 8080
+cooldown = 5.0                  # seconds after the trapdoor closes before a new letter is taken
+
+[letter]
+orientation = "auto"
+
+# Servos on the SparkFun Pi Servo pHAT (PCA9685, I2C address 0x40).
+# Degrees: 0 = 1.0 ms pulse, 90 = 2.0 ms pulse.
+
+[trapdoor]
+driver = "pca9685"
+channel = 12
+closed_angle = 0
+open_angle = 40
+speed = 200                     # degrees a second (one degree every 5 ms)
+
+[flag]                          # the flag belongs to the receiving box but is wired here
+driver = "pca9685"
+channel = 0                     # port 0 on the servo pHAT
+down_angle = 0
+up_angle = 90
+
+# No [led] section: the LED strip is powered from the Pi and is always on.
+# If a later build switches the strip, add [led] with driver = "pca9685" + channel, or "gpio" + pin.

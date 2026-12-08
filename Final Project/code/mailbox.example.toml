@@ -1,0 +1,60 @@
+# Copy to mailbox.toml on each Pi and fill in. Anything left out keeps its default
+# (every setting and its default is listed in mailbox/config.py).
+
+[box]
+role = "sender"                 # "sender" | "receiver" | "both"
+token = "pick-a-long-random-string"        # must be the same on both boxes
+peer_url = "http://other-pi.local:8765"    # the other box
+trigger = "camera"              # sending box: "camera" = the letter detector | "door" uses a sensor
+
+[camera]                        # sending box
+device = "/dev/video0"          # the webcam the box keeps streaming: detector, photos, live view
+# size = "1280x720"             # the detector and the exposure lock were tuned at 1280x720, 30 fps
+# fps = 30
+# exposure_ms = 24              # locked so the empty-box photo stays valid; lock_exposure = false to leave it on auto
+# gain = 0
+# brightness = 5
+# still = 2.0                   # seconds between a letter being seen and its photo
+
+[detector]                      # sending box: page at http://<this pi>:8080/
+# port = 8080
+# diff_threshold = 18
+# min_area = 0.004
+# stable_frames = 3
+# cooldown = 5.0
+
+[letter]                        # sending box (with the detector, flip on its page instead of mirror)
+orientation = "auto"            # works out which way the writing reads. If it guesses upside down
+                                # for your box, use "keep" and set rotate = 90, 180 or 270 instead
+
+[printer]                       # receiving box
+transport = "rfcomm"            # "rfcomm" for YHK-xxxx printers, "ble" for BLE ones, "dryrun" for no printer
+address = "AA:BB:CC:DD:EE:FF"   # from: python3 -m mailbox.printer scan
+density = 25                    # 5 (light) .. 30 (dark)
+
+# --- Hardware. Every part is simulated (and operated from the dashboard) until
+# --- it is given a real driver here. Fill these in once the prototype is wired.
+
+# [door]
+# sensor = "proximity"          # "gpio" switch | "proximity" or "light" from a VCNL4040 sensor
+# threshold = 0                 # watch "Sensor on the bus" on the dashboard to choose it
+# invert = false
+
+# [led]
+# driver = "pca9685"            # or "gpio" with pin = <BCM pin>
+# channel = 0
+
+# Servo degrees: 0 = 1.0 ms pulse, 90 = 2.0 ms (the SparkFun servo HAT library's scale).
+
+# [trapdoor]                    # sending box
+# driver = "pca9685"            # or "gpio" with pin = <BCM pin>
+# channel = 12
+# closed_angle = 0              # find both angles with "Move to angle" on the dashboard
+# open_angle = 40
+# speed = 200                   # degrees a second
+
+# [flag]                        # wired to the sending box; on the receiving box: driver = "remote"
+# driver = "pca9685"
+# channel = 11
+# down_angle = 0
+# up_angle = 90

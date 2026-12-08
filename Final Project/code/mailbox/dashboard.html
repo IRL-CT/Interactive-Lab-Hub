@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mailbox tracker</title>
+<style>
+  :root {
+    --ink: #14213d;        /* postal navy: text */
+    --blue: #2456a6;       /* mailbox blue: what is happening now */
+    --red: #d62839;        /* the flag: faults, and the letter in flight */
+    --green: #1e8e5a;      /* done */
+    --amber: #b97a00;      /* waiting */
+    --paper: #eef1f6;      /* page */
+    --card: #ffffff;
+    --line: #d3d9e4;
+    --quiet: #66728a;      /* secondary text */
+    --face: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+    --tight: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 var(--face); font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { margin: 0; font-family: var(--tight); font-weight: 700; letter-spacing: .01em; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 30px; line-height: 1.05; }
+  h3 { font-size: 15px; font-family: var(--face); font-weight: 600; color: var(--quiet); }
+  button, input { font: inherit; color: inherit; }
+  button { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+  button:hover { border-color: var(--blue); color: var(--blue); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.main:hover { background: #1c4688; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 40px; }
+
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  header p { margin: 0; color: var(--quiet); }
+  #toast { margin-left: auto; padding: 4px 10px; border-radius: 6px; min-height: 30px; }
+  #toast.bad { background: #fde8ea; color: #9d1524; }
+  #toast.good { background: #e3f4eb; color: #14653f; }
+
+  /* The route: one letter's journey across both boxes. The airmail edge is the
+     page's one decoration; everything else stays plain. */
+  #route { background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  #route::before { content: ""; display: block; height: 9px;
+    background: repeating-linear-gradient(-45deg, var(--red) 0 14px, var(--card) 14px 28px, var(--blue) 28px 42px, var(--card) 42px 56px); }
+  #route .inner { padding: 16px 20px 18px; }
+  #route .ends { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  #route .ends div:last-child { text-align: right; }
+  #route .ends small { display: block; color: var(--quiet); font-size: 13px; }
+  .track { display: flex; align-items: flex-start; }
+  .stop { flex: 1 1 0; min-width: 0; position: relative; padding-top: 30px; font-size: 13px; line-height: 1.3; }
+  .stop::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 3px; background: var(--line); }
+  .stop:first-child::before { left: 11px; }
+  .stop.before-hop::before, .stop:last-child::before { right: calc(100% - 22px); }
+  .stop i { position: absolute; top: 0; left: 0; width: 23px; height: 23px; border-radius: 50%; background: var(--card);
+    border: 3px solid var(--line); font-style: normal; font-size: 12px; font-weight: 700; display: grid; place-items: center; color: var(--quiet); }
+  .stop b { display: block; font-weight: 600; padding-right: 10px; }
+  .stop span { display: block; color: var(--quiet); padding-right: 10px; overflow-wrap: anywhere; }
+  .stop.done::before { background: var(--green); }
+  .stop.done i { border-color: var(--green); background: var(--green); color: #fff; }
+  .stop.active i { border-color: var(--blue); background: var(--blue); color: #fff; animation: pulse 1.1s ease-in-out infinite; }
+  .stop.active b { color: var(--blue); }
+  .stop.failed i { border-color: var(--red); background: var(--red); color: #fff; }
+  .stop.failed b, .stop.failed span { color: var(--red); }
+  .stop.skipped i { border-style: dashed; }
+  .stop.skipped b { color: var(--quiet); font-weight: 400; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(36, 86, 166, .18); } }
+
+  /* the hop between the two boxes */
+  .hop { flex: 1.25 1 0; min-width: 96px; position: relative; padding-top: 30px; text-align: center; font-size: 13px; color: var(--quiet); }
+  .hop::before { content: ""; position: absolute; top: 10px; left: 0; right: 8px; border-top: 3px dashed var(--line); }
+  .hop.up::before { border-color: var(--green); }
+  .hop.down::before { border-color: var(--red); }
+  .hop.down b { color: var(--red); }
+  .hop b { display: block; color: var(--ink); font-weight: 600; }
+  .hop .env { position: absolute; top: 1px; left: 0; width: 28px; height: 20px; border-radius: 3px; background: var(--card);
+    border: 2px solid var(--red); opacity: 0; }
+  .hop .env::after { content: ""; position: absolute; inset: 0; border-bottom: 2px solid var(--red); transform-origin: top;
+    clip-path: polygon(0 0, 50% 55%, 100% 0); background: var(--red); opacity: .25; }
+  .hop.fly .env { animation: fly 1.4s ease-in-out 1; }
+  @keyframes fly { 0% { left: 0; opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 36px); opacity: 0; } }
+
+  #boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; min-width: 0; }
+  .box > .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .box > .head small { display: block; color: var(--quiet); font-size: 13px; margin-top: 2px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: #e3f4eb; color: #14653f; }
+  .pill.bad { background: #fde8ea; color: #9d1524; }
+  .pill.wait { background: #fbf1d9; color: #7a5200; }
+  .pill.idle { background: var(--paper); color: var(--quiet); }
+  .gone { margin-top: 14px; padding: 14px; border: 1px dashed var(--line); border-radius: 8px; color: var(--quiet); }
+  .gone b { color: var(--ink); }
+
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 14px; }
+  .part { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+  .part .v { font: 700 21px/1.15 var(--tight); margin: 1px 0 2px; }
+  .part .d { font-size: 12.5px; color: var(--quiet); overflow-wrap: anywhere; }
+  .part.on { border-color: var(--blue); background: #f2f6fd; }
+  .part.on .v { color: var(--blue); }
+  .part.flagged { border-color: var(--red); background: #fff5f6; }
+  .part.flagged .v { color: var(--red); }
+  .part .sim { font-size: 11.5px; color: var(--amber); font-weight: 600; }
+  .part .fault { font-size: 12px; color: var(--red); }
+
+  section { margin-top: 16px; }
+  section > h3 { margin-bottom: 7px; }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pics.one { grid-template-columns: 1fr; }
+  figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f7f9fc; }
+  figure .frame { height: 210px; display: grid; place-items: center; overflow: hidden; }
+  figure img { max-width: 100%; max-height: 210px; display: block; }
+  figure img.flip { transform: scaleX(-1); }
+  figure .none { color: var(--quiet); font-size: 13px; padding: 0 14px; text-align: center; }
+  figcaption { padding: 6px 10px; font-size: 13px; border-top: 1px solid var(--line); background: var(--card);
+    display: flex; justify-content: space-between; gap: 8px; }
+  figcaption span { color: var(--quiet); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .controls .gap { flex-basis: 100%; height: 0; }
+  .controls label { color: var(--quiet); font-size: 13px; }
+  .calib { margin-top: 14px; border: 2px solid var(--amber); border-radius: 10px; padding: 12px 14px; background: #fffaf0; }
+  .calib.done { border-width: 1px; border-color: var(--line); background: var(--card); padding: 8px 14px; }
+  .calib-head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .calib-head h3 { color: var(--ink); font-size: 16px; }
+  .calib.done .calib-head h3 { color: var(--green); font-size: 15px; }
+  .calib-steps { margin: 8px 0 0; padding-left: 22px; }
+  .calib.done .calib-steps { display: none; }
+  .calib-steps > li { padding: 8px 0; border-top: 1px solid #f0e4c8; }
+  .calib-steps > li:first-child { border-top: 0; }
+  .calib-steps p { margin: 3px 0 0; font-size: 13.5px; color: var(--quiet); max-width: 70ch; }
+  .step-head { display: flex; gap: 10px; align-items: baseline; }
+  .tick { font-size: 13px; font-weight: 600; color: var(--amber); }
+  .calib-steps > li.done .tick { color: var(--green); }
+  .calib .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  .view { position: relative; display: inline-block; max-width: 100%; margin-top: 8px; background: #000; border-radius: 6px; overflow: hidden; line-height: 0; }
+  .view img { display: block; max-width: 100%; max-height: 360px; min-height: 120px; min-width: 200px; }
+  .view svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .view polygon { fill: rgba(30, 142, 90, .14); stroke: var(--green); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .view rect[data-c=crop] { fill: none; stroke: #6ea8ff; stroke-width: 2.5; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
+  .view rect[data-c=drag] { fill: rgba(110, 168, 255, .18); stroke: #6ea8ff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13.5px; }
+  .checks li.bad { color: #9d1524; }
+  .checks li.ok { color: #14653f; }
+  .thumb { height: 64px; border-radius: 4px; border: 1px solid var(--line); }
+  .servos { display: grid; gap: 10px; }
+  .servo { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .servo-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .servo-angle { font: 700 24px/1 var(--tight); color: var(--blue); min-width: 3ch; }
+  .servo-at { color: var(--quiet); font-size: 13px; }
+  .servo .sim { font-size: 11.5px; color: var(--amber); font-weight: 600; }
+  .servo-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; }
+  .servo-row input[type=range] { flex: 1 1 150px; min-width: 120px; accent-color: var(--blue); }
+  .servo-row .spacer { flex: 1 1 0; }
+  .servo-note { margin: 7px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .servo-fault { color: var(--red); font-size: 13px; }
+  .servo-fault:empty { display: none; }
+  .switch { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink) !important; cursor: pointer; }
+  .switch input { width: 17px; height: 17px; accent-color: var(--blue); }
+
+  .log { margin: 0; padding: 0; list-style: none; max-height: 250px; overflow: auto; border: 1px solid var(--line); border-radius: 8px;
+    font-size: 13px; }
+  .log li { display: grid; grid-template-columns: 62px 74px 1fr; gap: 8px; padding: 4px 10px; border-bottom: 1px solid #edf0f5; }
+  .log li:last-child { border-bottom: 0; }
+  .log time { color: var(--quiet); }
+  .log em { font-style: normal; font-weight: 600; color: var(--blue); }
+  .log li.error { background: #fff5f6; }
+  .log li.error em, .log li.error span { color: #9d1524; }
+  .log span { overflow-wrap: anywhere; }
+
+  #letters table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #letters th { text-align: left; font-weight: 600; color: var(--quiet); font-size: 13px; padding: 4px 10px 6px 0; }
+  #letters td { padding: 6px 10px 6px 0; border-top: 1px solid var(--line); }
+  #letters .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-top: 16px; }
+  #letters .empty { color: var(--quiet); margin: 0; }
+
+  #gate { max-width: 460px; margin: 12vh auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  #gate input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; }
+
+  @media (max-width: 900px) {
+    #boxes { grid-template-columns: 1fr; }
+    h2 { font-size: 23px; }
+    .pics { grid-template-columns: 1fr; }
+    .track { flex-direction: column; gap: 0; }
+    .stop, .hop { padding: 2px 0 14px 36px; text-align: left; flex: none; width: 100%; }
+    .stop::before, .hop::before { top: 0; bottom: 0; left: 10px !important; right: auto !important; width: 3px; height: auto; border: 0; background: var(--line); }
+    .hop .env { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stop.active i, .hop.fly .env { animation: none; } }
+</style>
+
+<main id="app" hidden>
+  <header>
+    <h1>Mailbox tracker</h1>
+    <p id="clock"></p>
+    <div id="toast" role="status"></div>
+  </header>
+  <div id="route"><div class="inner">
+    <div class="ends" id="ends"></div>
+    <div class="track" id="track"></div>
+  </div></div>
+  <div id="boxes">
+    <div class="box" id="box-me"></div>
+    <div class="box" id="box-peer"></div>
+  </div>
+  <div id="letters"><div class="wrap"><h3>Recent letters</h3><div id="letters-body"></div></div></div>
+</main>
+
+<form id="gate" hidden>
+  <h1>Mailbox tracker</h1>
+  <p>Enter the token from <code>mailbox.toml</code> (the <code>token</code> line under <code>[box]</code>). It is the same on both boxes.</p>
+  <input id="token" autocomplete="off" placeholder="token" aria-label="token">
+  <button class="main">Open the tracker</button>
+  <p id="gate-msg" style="color:var(--red)"></p>
+</form>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clock = t => new Date(t * 1000).toLocaleTimeString([], { hour12: false });
+const ago = t => { const s = Math.max(0, Date.now() / 1000 - t); return s < 90 ? Math.round(s) + " s ago" : s < 5400 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago"; };
+const took = s => s == null ? "" : s < 1 ? Math.round(s * 1000) + " ms" : s.toFixed(1) + " s";
+function put(el, html) { if (el && el._html !== html) { el.innerHTML = html; el._html = html; } }
+
+// The token arrives once in the address (?token=...), then lives in this browser.
+const fromUrl = new URLSearchParams(location.search).get("token");
+if (fromUrl) { localStorage.setItem("mailbox-token", fromUrl); history.replaceState(null, "", location.pathname); }
+let token = localStorage.getItem("mailbox-token") || "";
+
+const boxes = { me: { url: location.origin, data: null, error: null }, peer: { url: null, data: null, error: null } };
+let liveOn = {}, lastDelivered = null;
+
+async function read(box) {
+  if (!box.url) { box.data = null; box.error = "none"; return; }
+  try {
+    const r = await fetch(box.url + "/api/status", { headers: { "X-Mailbox-Token": token }, signal: AbortSignal.timeout(2500) });
+    if (r.status === 403) throw new Error("token");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    box.data = await r.json(); box.error = null;
+  } catch (e) { box.error = e.message === "token" ? "token" : "offline"; }
+}
+
+async function act(which, payload) {
+  const box = boxes[which], toast = $("toast");
+  try {
+    const r = await fetch(box.url + "/api/action", { method: "POST", headers: { "X-Mailbox-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const reply = await r.json();
+    toast.className = r.ok ? "good" : "bad";
+    toast.textContent = r.ok ? reply.ok : "Not done: " + reply.error;
+  } catch (e) { toast.className = "bad"; toast.textContent = "Not done: that box did not answer"; }
+  clearTimeout(toast._t); toast._t = setTimeout(() => { toast.textContent = ""; toast.className = ""; }, 5000);
+  tick(true);
+}
+
+// ---------------------------------------------------------------- the route
+
+function stops(run, flow, from, labels) {
+  const blank = labels || { sender: ["Door opened", "Door closed", "Photo taken", "Letter cleaned up", "Sent to the other box", "Card dropped"],
+                            receiver: ["Letter received", "Printed", "Flag raised", "Collected"] }[flow];
+  const steps = run ? run.steps : blank.map(label => ({ label, state: "pending", note: "" }));
+  return steps.map((s, i) => {
+    const mark = s.state === "done" ? "&#10003;" : s.state === "failed" ? "!" : from + i;
+    const detail = s.note || (s.state === "done" && s.took != null ? took(s.took) : s.state === "active" ? "now" : "");
+    const last = flow === "sender" && i === steps.length - 1 ? " before-hop" : "";
+    return `<div class="stop ${s.state}${last}"><i>${mark}</i><b>${esc(s.label)}</b><span>${esc(detail)}</span></div>`;
+  }).join("");
+}
+
+function drawRoute() {
+  // The box that sends goes on the left, whichever one this page came from.
+  const me = boxes.me.data, peer = boxes.peer.data;
+  const left = me && me.sends ? "me" : peer && peer.sends ? "peer" : "me";
+  const right = left === "me" ? "peer" : "me";
+  const L = boxes[left].data, R = boxes[right].data;
+  const name = (b, role) => b.data ? esc(b.data.name) : b.error === "none" ? "No other box set" : "Not reachable";
+  put($("ends"), `<div><h2>${name(boxes[left])}</h2><small>sending box${L && L.runs.sender ? ", last letter started " + ago(L.runs.sender.started) : ""}</small></div>
+                  <div><h2>${name(boxes[right])}</h2><small>receiving box${R && R.runs.receiver ? ", last letter arrived " + ago(R.runs.receiver.started) : ""}</small></div>`);
+  const link = L ? L.link : null;
+  const hopClass = !link || link.ok == null ? "" : link.ok ? "up" : "down";
+  const hop = `<div class="hop ${hopClass}" id="hop"><div class="env"></div><b>${!link ? "link unknown" : link.ok == null ? "link not checked" : link.ok ? "link up" : "link down"}</b>${esc(link ? link.detail : "")}</div>`;
+  put($("track"), stops(L && L.runs.sender, "sender", 1, L && L.step_labels.sender) + hop + stops(R && R.runs.receiver, "receiver", 7, R && R.step_labels.receiver));
+  // one moment of motion: the envelope crosses when a letter has just been delivered
+  const delivered = L && L.letters.filter(l => l.delivered_at).map(l => l.id).pop();
+  if (delivered && lastDelivered !== null && delivered !== lastDelivered) {
+    const el = $("hop"); el.classList.remove("fly"); void el.offsetWidth; el.classList.add("fly");
+  }
+  if (L) lastDelivered = delivered || "";
+}
+
+// ---------------------------------------------------------------- one box
+
+function part(title, value, detail, p, cls = "") {
+  return `<div class="part ${cls}"><div class="d">${title}</div><div class="v">${value}</div>
+    <div class="d">${esc(detail)}</div>${p && p.kind === "sim" && !p.fault ? '<div class="sim">simulated</div>' : ""}
+    ${p && p.fault ? `<div class="fault">${esc(p.fault)}</div>` : ""}</div>`;
+}
+
+function pic(which, kind, caption, note, flip) {
+  const d = boxes[which].data, stamp = d.images[kind], live = kind === "raw" && liveOn[which];
+  const src = live ? `${boxes[which].url}/api/live?token=${encodeURIComponent(token)}`
+                   : stamp ? `${boxes[which].url}/api/image/${kind}?token=${encodeURIComponent(token)}&v=${stamp}` : null;
+  const body = src ? `<img src="${src}" alt="${esc(caption)}" class="${flip ? "flip" : ""}">` : `<div class="none">${note}</div>`;
+  return `<figure><div class="frame">${body}</div><figcaption><b>${live ? "Live camera" : caption}</b><span>${live ? "stops when a photo is taken" : stamp ? "at " + clock(stamp) : ""}</span></figcaption></figure>`;
+}
+
+function drawBox(which) {
+  const el = $("box-" + which), box = boxes[which], d = box.data;
+  if (!d) {
+    const why = box.error === "none" ? `<b>No other box is set.</b> Add <code>peer_url</code> under <code>[box]</code> in mailbox.toml on this box, then restart it.`
+      : box.error === "token" ? `<b>The other box refused the token.</b> Both boxes need the same <code>token</code> in mailbox.toml.`
+      : `<b>Not reachable at ${esc(box.url)}.</b> Check that the Pi is on, on this network, and running <code>python3 -m mailbox.box</code>. Its address may have changed.`;
+    return put(el, `<div class="head"><div><h2>${which === "me" ? "This box" : "The other box"}</h2></div><span class="pill bad">${box.error === "none" ? "not set" : "offline"}</span></div><div class="gone">${why}</div>`);
+  }
+  const role = d.sends && d.receives ? "sends and receives" : d.sends ? "sends letters" : "receives letters";
+  const cal = d.calibration, uncalibrated = cal.needed.length && !cal.calibrated;
+  const state = uncalibrated ? ["wait", d.sends ? "calibrate before use" : "calibrate the paper camera"] : d.busy ? ["wait", "working on a letter"]
+    : !d.armed ? ["idle", "auto mode off"] : ["ok", !d.sends ? "ready to print" : d.trigger === "camera" ? "watching with the camera" : "watching the door"];
+  let parts = "";
+  if (d.camera.present) {
+    const w = d.watching || d.paper, live = d.camera.streaming;
+    const detail = [!live ? d.camera.error || "" : w ? w.detail : "streaming", d.camera.locked ? "settings: " + d.camera.locked : ""].filter(Boolean).join("; ");
+    parts += part("Camera", !live ? "No picture" : w ? w.state[0].toUpperCase() + w.state.slice(1) : "On", detail, null,
+      !live || /NOT locked|could not/.test(d.camera.locked || "") ? "flagged" : w && /letter seen|busy|at the printer/.test(w.state) ? "on" : "");
+  }
+  if (d.trigger !== "camera" || d.door.kind !== "sim") parts += part("Door", d.door.open ? "Open" : "Closed", d.door.value != null ? `reading ${d.door.value} (threshold ${d.door.threshold})` : "", d.door, d.door.open ? "on" : "");
+  parts += part("Light", d.light.on ? "On" : "Off", "", d.light, d.light.on ? "on" : "");
+  const where = s => s.kind === "remote" ? "servo on the other box" : s.angle == null ? "" : s.angle + " deg";
+  if (hasTrapdoor(d)) parts += part("Trapdoor", d.trapdoor.at ? d.trapdoor.at[0].toUpperCase() + d.trapdoor.at.slice(1) : d.trapdoor.angle == null ? "Not moved" : "Between", where(d.trapdoor), d.trapdoor, d.trapdoor.at === "open" ? "on" : "");
+  if (hasFlag(d)) parts += part("Flag", d.flag.up ? "Up" : "Down", where(d.flag) + (d.receives || d.flag.kind === "sim" ? "" : ", moved for the receiving box"), d.flag, d.flag.up ? "flagged" : "");
+  if (d.receives) parts += part("Printer", d.printer.ok == null ? "Idle" : d.printer.ok ? "Working" : "Unreachable", d.printer.detail + (d.printer.transport === "dryrun" ? " (dry run: saves a file, prints nothing)" : ""), null, d.printer.ok === false ? "flagged" : "");
+  if (d.sends) parts += part("Outbox", d.outbox, d.outbox ? "waiting for the other box" : "nothing waiting", null, d.outbox ? "flagged" : "");
+  if (d.receives) parts += part("Inbox", d.inbox, d.inbox ? "waiting for the printer" : "nothing waiting", null, d.inbox ? "flagged" : "");
+  if (d.found.proximity != null) parts += part("Sensor on the bus", d.found.proximity, `proximity (bigger = closer), light ${d.found.light} lx`);
+
+  const sim = d.door.kind === "sim";
+  let controls = `<label class="switch"><input type="checkbox" data-act='{"action":"arm"}' ${d.armed ? "checked" : ""}> Auto mode: start letters by itself</label><span class="gap"></span>`;
+  if (d.trigger !== "camera") controls += `<button data-act='{"action":"door_open"}' ${sim ? "" : "disabled"}>Open door</button><button data-act='{"action":"door_close"}' ${sim ? "" : "disabled"}>Close door</button>`;
+  controls += `<button data-act='{"action":"light","on":${!d.light.on}}'>Light ${d.light.on ? "off" : "on"}</button><span class="gap"></span>`;
+  if (d.sends) {
+    controls += `<button class="main" data-act='{"action":"photo"}'>Take a photo only</button><button data-act='{"action":"send_now"}'>Photo and send${d.trapdoor.auto ? ", then drop" : ""}</button>`;
+    if (d.camera.live_available) controls += `<button data-live>${liveOn[which] ? "Stop live camera" : "Live camera"}</button>`;
+    controls += `<button data-act='{"action":"retry_outbox"}' ${d.outbox ? "" : "disabled"}>Send waiting letters</button><span class="gap"></span>`;
+  }
+  if (d.receives) {
+    controls += `<button class="main" data-act='{"action":"collected"}' ${d.waiting ? "" : "disabled"}>Letter collected: flag down</button>`;
+    controls += `<button data-act='{"action":"test_print"}'>Print a test page</button><button data-act='{"action":"reprint"}'>Print the last letter again</button><span class="gap"></span>`;
+  }
+
+  const pics = d.sends
+    ? `<div class="pics">${pic(which, "raw", "Camera photo", d.trigger === "camera" ? "No photo yet. Leave a card in the box, or take a photo only." : "No photo yet. Close the door with a card inside, or take a photo only.", d.camera.mirror)}${pic(which, "preview", "Cleaned letter, as it reads", "Appears after the first photo.")}</div>`
+    : `<div class="pics one">${pic(which, "strip", "Last print, as it leaves the printer", "Appears when the first letter arrives.")}</div>`;
+  const log = d.events.slice().reverse().map(e => `<li class="${e.level}"><time>${clock(e.t)}</time><em>${esc(e.src)}</em><span>${esc(e.msg)}</span></li>`).join("");
+
+  // Skeleton once per box; after that only the pieces that changed are replaced,
+  // so pictures do not flicker and the log keeps its scroll position.
+  if (el.dataset.for !== d.name + role) {
+    el.dataset.for = d.name + role; el._html = null;
+    el.innerHTML = `<div class="head"><div><h2>${esc(d.name)}</h2><small>${role}, at ${esc(box.url)}</small></div><span class="pill" data-k="state"></span></div>
+      <section class="calib" data-k="calib" hidden></section>
+      <div class="parts" data-k="parts"></div>
+      <section><h3>${d.sends ? "What the camera saw" : "What was printed"}</h3><div data-k="pics"></div></section>
+      <section><h3>Try it by hand</h3><div class="controls" data-k="controls"></div></section>
+      <section data-k="servo-wrap"><h3>Servos: set each position degree by degree</h3><div class="servos" data-k="servos"></div></section>
+      <section><h3>What this box has done</h3><ul class="log" data-k="log"></ul></section>`;
+  }
+  const k = name => el.querySelector(`[data-k=${name}]`);
+  k("state").className = "pill " + state[0]; k("state").textContent = state[1];
+  drawCalib(k("calib"), which, d);
+  put(k("parts"), parts);
+  put(k("pics"), pics);
+  if (!k("controls").matches(":focus-within") || k("controls")._html == null) put(k("controls"), controls);
+  const servos = [];
+  if (hasTrapdoor(d)) servos.push(["trapdoor", d.trapdoor, ["closed", "open"]]);
+  if (hasFlag(d)) servos.push(["flag", d.flag, ["down", "up"]]);
+  drawServos(k("servos"), k("servo-wrap"), servos);
+  put(k("log"), log || `<li><time></time><em></em><span>Nothing yet.</span></li>`);
+}
+
+// A box shows a servo when its job needs it, or when the servo is wired to it.
+const hasTrapdoor = d => d.sends || d.trapdoor.kind !== "sim";
+const hasFlag = d => d.receives || d.flag.kind !== "sim";
+
+const TITLES = { trapdoor: "Trapdoor (the flap)", flag: "Flag" };
+
+// Built once per servo; after that only its numbers change, so the slider keeps
+// focus and the arrow keys keep stepping while the page refreshes.
+function servoPanel(name, s, ends) {
+  const title = TITLES[name];
+  if (s.kind === "remote") return `<div class="servo" data-servo="${name}">
+      <div class="servo-head"><b>${title}</b><span class="servo-angle"></span><span class="servo-at"></span></div>
+      <p class="servo-note">This servo is wired to the other box. Set its angles on that box's dashboard.</p>
+      <div class="servo-row">${ends.map(e => `<button data-servo-go="${e}">Move to ${e}</button>`).join("")}</div>
+      <div class="servo-fault"></div></div>`;
+  return `<div class="servo" data-servo="${name}">
+    <div class="servo-head"><b>${title}</b><span class="servo-angle"></span><span class="servo-at"></span>${s.kind === "sim" ? '<span class="sim">simulated</span>' : ""}</div>
+    <div class="servo-row">
+      <button data-step="-10" aria-label="${title}: 10 degrees less">&minus;10&deg;</button>
+      <button data-step="-1" aria-label="${title}: 1 degree less">&minus;1&deg;</button>
+      <input type="range" min="0" max="${s.max_angle ?? 135}" step="1" value="${Math.round(s.angle ?? 0)}" data-slide aria-label="${title} angle in degrees">
+      <button data-step="1" aria-label="${title}: 1 degree more">+1&deg;</button>
+      <button data-step="10" aria-label="${title}: 10 degrees more">+10&deg;</button>
+    </div>
+    <div class="servo-row">
+      ${ends.map(e => `<button data-servo-go="${e}">Go to ${e} (${s.positions[e]}&deg;)</button>`).join("")}
+      <span class="spacer"></span>
+      ${ends.map(e => `<button data-save="${e}">Save this angle as ${e}</button>`).join("")}
+    </div>
+    <div class="servo-row">
+      <label>Port on the servo board <input type="number" min="0" max="15" step="1" value="${s.channel ?? 0}" data-port style="width:4.5em"></label>
+      <button data-port-set>Use this port</button>
+      <span class="servo-note">Nothing moves when you change it; press a Go button after, and watch which servo moves.</span>
+    </div>
+    <p class="servo-note">${s.auto ? "Also moves by itself during a letter." : "Only moves when you press these controls: automatic use is off in mailbox.toml."}
+      It goes to its ${ends[0]} position when the box starts. Degrees are on the servo HAT library's scale (0&deg; = 1.0 ms, 90&deg; = 2.0 ms).
+      Click the slider, then use the arrow keys for 1&deg; steps. Saving writes the angle into mailbox.toml, so it is kept after a restart.</p>
+    <div class="servo-fault"></div></div>`;
+}
+
+const STEP_TEXT = {
+  camera_view: `<b>Camera angle</b><span class="tick" data-c="tick"></span></div>
+    <p>Aim the camera at where the card sits. Turn the picture until writing reads the right way up. Then drag across the picture
+      to mark where the card sits, or leave it unmarked to find the card automatically each time.</p>
+    <div class="view"><img data-c="view" alt="What the camera sees, turned the way letters are read">
+      <svg data-c="overlay" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon data-c="card" points=""></polygon>
+      <rect data-c="crop" style="display:none"></rect><rect data-c="drag" style="display:none"></rect></svg></div>
+    <ul class="checks" data-c="checks"></ul>
+    <div class="row"><button data-act='{"action":"view","rotate_by":-90}'>Turn left</button><button data-act='{"action":"view","rotate_by":90}'>Turn right</button>
+      <label class="switch"><input type="checkbox" data-mirror> Mirror</label>
+      <button data-act='{"action":"view","crop":"auto"}'>Clear the marked area</button>
+      <button data-act='{"action":"photo"}'>Take a test photo</button>
+      <button class="main" data-act='{"action":"confirm","part":"camera_view"}'>The view is right</button></div>`,
+  empty_box: `<b>Empty box</b><span class="tick" data-c="tick"></span></div>
+    <p>On the <a data-c="detlink" target="_blank">letter detector page</a>: take everything out of the box, press "select area" and drag over
+      the slot, then press "calibrate empty scene". Flip the picture there if writing reads backwards; the print is turned the same way.
+      It is saved, so the next start uses it too. Do it again if the camera or the box moves.</p>
+    <ul class="checks" data-c="checks"></ul>
+    <div class="row"><button data-act='{"action":"learn_empty"}'>Learn the empty box again (keeps the selected area)</button><img data-c="empty" class="thumb" alt="The empty box as learned" hidden></div>`,
+  empty_printer: `<b>Printer paper exit</b><span class="tick" data-c="tick"></span></div>
+    <p>Tear off any paper, keep hands out of the camera's view, then press the button below. The flag goes up as soon as the print
+      comes out, and down a couple of seconds after it is taken. Do it again if the camera or the printer moves, or the light changes.
+      Optional: on the <a data-c="detlink" target="_blank">paper camera page</a>, "select area" over just where the print comes out
+      makes it ignore hands and people moving elsewhere in view.</p>
+    <ul class="checks" data-c="checks"></ul>
+    <div class="row"><button class="main" data-act='{"action":"learn_paper"}'>Learn the printer with no paper</button><img data-c="paperimg" class="thumb" alt="The printer exit as learned" hidden></div>`,
+};
+
+function drawCalib(holder, which, d) {
+  const cal = d.calibration;
+  holder.hidden = !cal.needed.length;
+  if (!cal.needed.length) return;
+  if (holder.dataset.shape !== cal.needed.join()) {
+    holder.dataset.shape = cal.needed.join();
+    holder.innerHTML = `<div class="calib-head"><h3 data-c="title"></h3><button data-act='{"action":"recalibrate"}' data-c="again">Calibrate again</button></div>
+      <ol class="calib-steps">${cal.needed.map(p => `<li data-part="${p}"><div class="step-head">${STEP_TEXT[p]}</li>`).join("")}</ol>`;
+    wireView(holder, which);
+  }
+  const doneCount = cal.needed.filter(p => cal.done[p]).length;
+  holder.classList.toggle("done", cal.calibrated);
+  holder.querySelector("[data-c=title]").textContent = cal.calibrated
+    ? `\u2713 Calibrated at ${clock(cal.at)}` + (d.detector ? ": the camera is watching for letters" : d.paper ? ": the camera is watching the printer" : "")
+    : d.sends ? `Calibrate before use: ${doneCount} of ${cal.needed.length} done. Nothing happens by itself until all are.`
+    : `Calibrate the paper camera. Until then the flag goes up after printing, and comes down with the "Letter collected" button.`;
+  for (const [part, det, page, what] of [["empty_box", d.detector, "letter detector page", "empty box"], ["empty_printer", d.paper, "paper camera page", "printer with no paper"]]) {
+    const li = holder.querySelector(`[data-part=${part}]`);
+    if (!li || !det) continue;
+    const u = new URL(boxes[which].url); u.port = det.port; u.pathname = "/"; u.search = "";
+    const link = li.querySelector("[data-c=detlink]");
+    link.href = u.href; link.textContent = page + " (" + u.host + ")";
+    const roi = det.roi;
+    put(li.querySelector("[data-c=checks]"), [
+      d.camera.streaming ? ["ok", "\u2713 The camera is streaming"] : ["bad", "No picture from the camera: " + (d.camera.error || "starting")],
+      det.calibrated ? ["ok", `\u2713 Picture of the ${what} saved`] : ["bad", `No picture of the ${what} saved yet`],
+      roi ? ["ok", `\u2713 Watching the selected area (${roi[2]} x ${roi[3]} px)`]
+          : ["", part === "empty_box" ? "Watching the whole picture: select the slot for fewer false alarms"
+                                      : "Watching the whole picture (fine; a hand in view keeps the flag up a moment longer)"],
+      det.flips ? ["", "Picture flipped: " + ([det.flips.h && "left-right", det.flips.v && "upside down"].filter(Boolean).join(" and ") || "no")]
+                : ["", "Right now: " + det.state + (det.detail ? " (" + det.detail + ")" : "")],
+    ].map(([c, text]) => `<li class="${c}">${esc(text)}</li>`).join(""));
+  }
+  holder.querySelector("[data-c=again]").hidden = !cal.calibrated;
+  for (const p of cal.needed) {
+    const li = holder.querySelector(`[data-part=${p}]`);
+    li.classList.toggle("done", !!cal.done[p]);
+    li.querySelector("[data-c=tick]").textContent = cal.done[p] ? "\u2713 done" : "to do";
+  }
+  const empty = holder.querySelector("[data-c=empty]");
+  if (empty && d.images.empty) { empty.hidden = false; const src = `${boxes[which].url}/api/image/empty?token=${encodeURIComponent(token)}&v=${d.images.empty}`; if (empty.getAttribute("src") !== src) empty.src = src; }
+  const paperimg = holder.querySelector("[data-c=paperimg]");
+  if (paperimg && d.images.paper) { paperimg.hidden = false; const src = `${boxes[which].url}/api/image/paper?token=${encodeURIComponent(token)}&v=${d.images.paper}`; if (paperimg.getAttribute("src") !== src) paperimg.src = src; }
+  const mirror = holder.querySelector("[data-mirror]");
+  if (mirror && document.activeElement !== mirror) mirror.checked = d.camera.mirror;
+  const overlay = holder.querySelector("[data-c=overlay]");
+  if (overlay && !d.detector) {
+    const v = d.camera.view || {}, crop = d.camera.crop;
+    overlay.querySelector("[data-c=card]").setAttribute("points", v.corners ? v.corners.map(c => c.join(",")).join(" ") : "");
+    const rect = overlay.querySelector("[data-c=crop]");
+    if (Array.isArray(crop)) setRect(rect, crop); else rect.style.display = "none";
+    const checks = [
+      !d.camera.streaming ? ["bad", "No picture from the camera: " + (d.camera.error || "starting")] : null,
+      v.problem ? ["bad", v.problem[0].toUpperCase() + v.problem.slice(1)] : v.t ? ["ok", "\u2713 Exposure looks usable"] : null,
+      v.t ? (v.corners ? ["ok", "\u2713 Card outline found (green): all four corners are in view"]
+                       : ["bad", "No card outline found: show all four corners with darker background around them, or mark the card area"]) : null,
+      Array.isArray(crop) ? ["ok", "\u2713 Card area marked (blue dashes): only this part of the picture is used"]
+                          : ["", "No card area marked: the card is found automatically in each photo"],
+    ].filter(Boolean);
+    put(holder.querySelector("[data-c=checks]"), checks.map(([c, text]) => `<li class="${c}">${esc(text)}</li>`).join(""));
+  }
+}
+
+function setRect(rect, [l, t, r, b]) {
+  rect.setAttribute("x", l); rect.setAttribute("y", t); rect.setAttribute("width", Math.max(0, r - l)); rect.setAttribute("height", Math.max(0, b - t));
+  rect.style.display = "";
+}
+
+// The camera-angle picture refreshes about twice a second while calibrating, and
+// a drag across it marks where the card sits.
+function wireView(holder, which) {
+  const img = holder.querySelector("[data-c=view]"), overlay = holder.querySelector("[data-c=overlay]");
+  if (!img) return;
+  const later = ms => setTimeout(load, ms);
+  function load() {
+    if (!document.body.contains(img)) return;          // this panel was rebuilt; stop
+    const d = boxes[which].data;
+    if (!d || d.calibration.calibrated) return later(1000);
+    img.src = `${boxes[which].url}/api/view?token=${encodeURIComponent(token)}&n=${Date.now()}`;
+  }
+  img.onload = () => later(400);
+  img.onerror = () => later(1500);
+  load();
+  let start = null;
+  const drag = overlay.querySelector("[data-c=drag]");
+  const at = e => { const r = overlay.getBoundingClientRect(); return [Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1), Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1)]; };
+  const span = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  overlay.addEventListener("pointerdown", e => { start = at(e); overlay.setPointerCapture(e.pointerId); setRect(drag, span(start, start)); });
+  overlay.addEventListener("pointermove", e => { if (start) setRect(drag, span(start, at(e))); });
+  overlay.addEventListener("pointerup", e => {
+    if (!start) return;
+    const box = span(start, at(e)); start = null; drag.style.display = "none";
+    if (box[2] - box[0] > 0.05 && box[3] - box[1] > 0.05) act(which, { action: "view", crop: box.map(v => +v.toFixed(3)) });
+  });
+}
+
+function drawServos(holder, wrap, list) {
+  wrap.hidden = !list.length;
+  const shape = list.map(([n, s]) => n + s.kind + s.auto + s.channel + JSON.stringify(s.positions)).join("|");
+  if (holder.dataset.shape !== shape) {
+    holder.dataset.shape = shape;
+    holder.innerHTML = list.map(([n, s, ends]) => servoPanel(n, s, ends)).join("");
+  }
+  for (const [n, s] of list) {
+    const el = holder.querySelector(`[data-servo=${n}]`), slide = el.querySelector("[data-slide]");
+    el.querySelector(".servo-angle").textContent = s.kind === "remote" ? "" : s.angle == null ? "Not moved yet" : Math.round(s.angle) + "\u00b0";
+    el.querySelector(".servo-at").textContent = s.angle == null && s.kind !== "remote"
+      ? "after a restart the first move jumps straight to the angle; use the slider or a Go button"
+      : s.at ? "at its " + s.at + " position" : "";
+    el.querySelectorAll("[data-step]").forEach(b => b.disabled = s.angle == null);
+    if (slide && document.activeElement !== slide && s.angle != null) slide.value = Math.round(s.angle);
+    el.querySelector(".servo-fault").textContent = s.fault || "";
+  }
+}
+
+function drawLetters() {
+  const all = new Map();
+  for (const b of [boxes.me.data, boxes.peer.data]) if (b) for (const l of b.letters) all.set(l.id, { ...(all.get(l.id) || {}), ...l });
+  const rows = [...all.values()].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 8);
+  if (!rows.length) return put($("letters-body"), `<p class="empty">No letters yet. Put a card in the sending box, or use "Photo and send".</p>`);
+  const at = t => t ? clock(t) : "";
+  const pill = l => { const s = l.status; return `<span class="pill ${s === "queued" ? "wait" : s === "collected" ? "idle" : "ok"}">${esc(s === "queued" ? "waiting to send" : s)}</span>`; };
+  put($("letters-body"), `<table><tr><th>Letter</th><th>Now</th><th>Sent</th><th>Network</th><th>Received</th><th>Printed</th><th>Collected</th></tr>` +
+    rows.map(l => `<tr><td>${esc(l.id)}</td><td>${pill(l)}</td><td>${at(l.sent_at)}</td><td>${l.ms != null ? Math.round(l.ms) + " ms" : ""}</td><td>${at(l.received_at)}</td><td>${at(l.printed_at)}</td><td>${at(l.collected_at)}</td></tr>`).join("") + `</table>`);
+}
+
+// ---------------------------------------------------------------- the loop
+
+// Each box is polled on its own, so one that is switched off cannot slow the other's updates.
+const timers = {};
+function draw() {
+  drawRoute(); drawBox("me"); drawBox("peer"); drawLetters();
+  $("clock").textContent = boxes.me.error ? "this box stopped answering" : "updated " + clock(boxes.me.data.time);
+}
+async function poll(which) {
+  clearTimeout(timers[which]);
+  const box = boxes[which], first = which === "me" && !box.data;
+  await read(box);
+  if (which === "me") {
+    if (box.error === "token") { $("app").hidden = true; $("gate").hidden = false; $("gate-msg").textContent = token ? "That token was not accepted." : ""; return; }
+    $("gate").hidden = true; $("app").hidden = false;
+    if (box.data) boxes.peer.url = box.data.peer_url || null;
+    if (first) poll("peer");
+  }
+  draw();
+  timers[which] = setTimeout(() => poll(which), box.error === "offline" ? 3000 : 800);
+}
+function tick() { poll("me"); if (boxes.me.data) poll("peer"); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, input[type=checkbox]"); if (!b) return;
+  const holder = b.closest(".box"); if (!holder) return;
+  const which = holder.id === "box-me" ? "me" : "peer";
+  if (b.dataset.act) { const p = JSON.parse(b.dataset.act); if (b.type === "checkbox") p.on = b.checked; act(which, p); }
+  else if ("mirror" in b.dataset) act(which, { action: "view", mirror: b.checked });
+  else if (b.dataset.step) act(which, { action: "servo", name: b.closest("[data-servo]").dataset.servo, step: Number(b.dataset.step) });
+  else if (b.dataset.servoGo) act(which, { action: "servo", name: b.closest("[data-servo]").dataset.servo, to: b.dataset.servoGo });
+  else if ("portSet" in b.dataset) act(which, { action: "servo_port", name: b.closest("[data-servo]").dataset.servo, channel: Number(b.closest("[data-servo]").querySelector("[data-port]").value) });
+  else if (b.dataset.save) act(which, { action: "save_position", name: b.closest("[data-servo]").dataset.servo, position: b.dataset.save });
+  else if ("live" in b.dataset) { liveOn[which] = !liveOn[which]; tick(true); }
+});
+// The slider moves the servo when it is let go of, and on every arrow-key step.
+document.addEventListener("change", e => {
+  if (!e.target.matches("[data-slide]")) return;
+  const which = e.target.closest(".box").id === "box-me" ? "me" : "peer";
+  act(which, { action: "servo", name: e.target.closest("[data-servo]").dataset.servo, angle: Number(e.target.value) });
+});
+$("gate").addEventListener("submit", e => { e.preventDefault(); token = $("token").value.trim(); localStorage.setItem("mailbox-token", token); tick(true); });
+tick(true);
+</script>
+</html>

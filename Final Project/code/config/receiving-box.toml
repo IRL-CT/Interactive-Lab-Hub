@@ -1,0 +1,17 @@
+# Receiving box (the printer Pi). Copy to mailbox.toml in the project folder on that Pi:
+#   cp config/receiving-box.toml mailbox.toml
+# Every setting and its default is in mailbox/config.py. Lines marked CHANGE must be set.
+
+[box]
+name = "Receiving box"
+role = "receiver"
+token = "CHANGE-ME-long-random-string"      # CHANGE: the same string as on the sending box
+peer_url = "http://sending-pi.local:8765"    # CHANGE: the sending box's address
+
+[printer]
+transport = "rfcomm"            # the YHK-2822 pocket thermal printer, Classic Bluetooth
+address = "AA:BB:CC:DD:EE:FF"   # CHANGE: from  python3 -m mailbox.printer scan
+density = 25                    # 5 (light) .. 30 (dark)
+
+[flag]
+driver = "remote"               # the flag servo is wired to the sending box; this box moves it

@@ -1,0 +1,21 @@
+# A sending box with no hardware, for trying the whole flow on a laptop.
+# From the project folder:  python3 -m mailbox.box --config demo/sender.toml
+# Needs OpenCV for the letter detector (pip install opencv-python-headless).
+[box]
+name = "Sending box (demo)"
+role = "sender"
+port = 8870
+token = "demo"
+peer_url = "http://127.0.0.1:8871"
+state_dir = "demo/state-sender"
+trigger = "camera"
+
+[camera]
+device = "file:demo/view.jpg"   # stands in for the webcam: copy box-letter.jpg over it to "drop a card in"
+fps = 10
+
+[detector]
+port = 8872                     # the letter detector page: http://127.0.0.1:8872/
+
+# The trapdoor and the flag are simulated here. As on the real boxes, the
+# flag sits on this box and the receiving box moves it.

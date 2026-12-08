@@ -1,0 +1,1310 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Interactive Mailbox Project Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column (max 1120px). A 3D stage opens the page; the six numbered
+   sections keep the course's own question numbers. Red is the mailbox flag, blue the airmail stripe. */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e8ecf2; --ink:#17212f; --muted:#566275; --line:#d2d9e3;
+  --accent:#c4301c; --accent-ink:#ffffff; --blue:#1d4f91; --blue-soft:#e0e9f6;
+  --violet:#5b3fb0; --violet-soft:#ece7f8;
+  --ok:#1b7445; --ok-soft:#dff1e6; --warn:#855600; --warn-soft:#f8ebcd; --need:#b3261e; --need-soft:#fbe5e2;
+  --stage-top:#e9eff6; --stage-bot:#d3dce8; --stage-ground:#bcc8d7; --stage-wall:#dbe3ed;
+  --mb-body:#2a4a70; --mb-post:#8b6b4a; --mb-inner:#6f9ad6;
+  --font-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e151e; --surface:#16202c; --surface-2:#1e2a38; --ink:#e7ecf2; --muted:#9ba8b9; --line:#2c3949;
+    --accent:#ff6b57; --accent-ink:#1d0d0a; --blue:#86b4f2; --blue-soft:#1b2c44;
+    --violet:#b9a4f5; --violet-soft:#2a2445;
+    --ok:#6fd09a; --ok-soft:#15301f; --warn:#f0c060; --warn-soft:#3a2c0c; --need:#ff8a7d; --need-soft:#3d1a16;
+    --stage-top:#172230; --stage-bot:#0f1821; --stage-ground:#1c2939; --stage-wall:#25344a;
+    --mb-body:#b4c2d2; --mb-post:#9a7a58; --mb-inner:#8fb8ef;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e151e; --surface:#16202c; --surface-2:#1e2a38; --ink:#e7ecf2; --muted:#9ba8b9; --line:#2c3949;
+  --accent:#ff6b57; --accent-ink:#1d0d0a; --blue:#86b4f2; --blue-soft:#1b2c44;
+  --violet:#b9a4f5; --violet-soft:#2a2445;
+  --ok:#6fd09a; --ok-soft:#15301f; --warn:#f0c060; --warn-soft:#3a2c0c; --need:#ff8a7d; --need-soft:#3d1a16;
+  --stage-top:#172230; --stage-bot:#0f1821; --stage-ground:#1c2939; --stage-wall:#25344a;
+  --mb-body:#b4c2d2; --mb-post:#9a7a58; --mb-inner:#8fb8ef;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.15}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- header ---------- */
+.top{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end;justify-content:space-between;padding-block:36px 24px}
+.top-text{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.eyebrow{font:500 .78rem/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(2.3rem,6vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:58ch}
+.stamps{display:flex;flex-wrap:wrap;gap:14px}
+.stamp{display:grid;gap:2px;padding:10px 14px;border:2px solid var(--accent);color:var(--accent);border-radius:6px;transform:rotate(-1.5deg);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.05em;min-width:150px}
+.stamp-final{transform:rotate(1.2deg)}
+.stamp-date{font:800 1.5rem/1 var(--font-display);letter-spacing:.01em}
+.stamp-what{font-size:.72rem;font-weight:500}
+.stamp-left{font-size:.7rem;color:var(--muted)}
+.airmail{height:8px;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,transparent 12px 24px,var(--blue) 24px 36px,transparent 36px 48px)}
+
+/* ---------- section nav ---------- */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc-inner{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.toc-inner::-webkit-scrollbar{display:none}
+.toc a{flex:none;display:inline-flex;gap:.45em;align-items:baseline;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;white-space:nowrap}
+.toc a .n{font:500 .75rem var(--font-mono);color:var(--accent)}
+.toc a:hover{background:var(--surface-2);color:var(--ink)}
+.toc a[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.toc a[aria-current="true"] .n{color:inherit}
+
+/* ---------- sections ---------- */
+main{display:flex;flex-direction:column;gap:56px;padding-block:32px 56px}
+.sec{display:flex;flex-direction:column;gap:20px;scroll-margin-top:64px;min-width:0}
+.sec-head{display:flex;gap:14px;align-items:baseline}
+.sec-num{flex:none;font:500 .95rem/1 var(--font-mono);color:var(--accent);border:1.5px solid var(--accent);border-radius:4px;padding:5px 8px}
+.sec h2{font-size:clamp(1.35rem,3vw,1.75rem);font-weight:700}
+.sec h3{font-size:1.1rem;font-weight:700}
+.sub{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sub-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.prose{max-width:68ch}
+.prose + .prose{margin-top:-8px}
+.hint{color:var(--muted);font-size:.9rem}
+
+/* ---------- shared bits ---------- */
+.pill{display:inline-flex;align-items:center;gap:.35em;font:500 .75rem/1 var(--font-body);padding:.36em .65em;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.tier-must{background:var(--ink);color:var(--bg)}
+.tier-nice{background:var(--blue-soft);color:var(--blue)}
+.tier-lux{background:var(--violet-soft);color:var(--violet)}
+.tier-backup{color:var(--muted);border:1px dashed var(--muted)}
+.st-have{background:var(--ok-soft);color:var(--ok)}
+.st-need{background:var(--need-soft);color:var(--need)}
+.st-check{background:var(--warn-soft);color:var(--warn)}
+.task{font:500 .78rem/1.2 var(--font-mono);padding:.2em .5em;border:1px solid var(--line);border-radius:5px;background:var(--surface);cursor:pointer}
+.task:hover,.task[aria-expanded="true"]{border-color:var(--blue);color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.btn{display:inline-flex;align-items:center;gap:.5em;padding:.55em .95em;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;font-size:.92rem;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[disabled],.seg button[disabled],.tog[disabled],.steps button[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:1em;height:1em;fill:currentColor}
+.link{background:none;border:0;padding:0;color:var(--blue);cursor:pointer;font-size:.88rem;font-weight:500;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:.35em .7em;border-radius:5px;font-size:.85rem;font-weight:500;cursor:pointer;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg .c{font:500 .72rem var(--font-mono);opacity:.75;margin-left:.3em}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+.t-features{min-width:560px}
+.t-bom{min-width:800px}
+th{font:500 .72rem/1.2 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td strong{font-weight:600}
+
+/* ---------- 3D model ---------- */
+.model-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);min-width:0}
+.canvas-wrap{position:relative;aspect-ratio:16/11.5;max-width:100%;background:linear-gradient(var(--stage-top),var(--stage-bot));overflow:hidden}
+.canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.canvas-wrap canvas:active{cursor:grabbing}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font:500 .72rem/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--surface);color:var(--ink);border:1px solid var(--line);will-change:transform}
+.tag.part{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.8rem;font-weight:600}
+.stage-ctl{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.stage-ctl > *{pointer-events:auto}
+.zoom{display:flex;flex-direction:column;gap:4px}
+.zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 1.1rem/1 var(--font-mono);display:grid;place-items:center}
+.zoom button:hover{border-color:var(--ink)}
+.zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stage-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.story{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:500 .82rem/1 var(--font-mono)}
+.steps button:hover{border-color:var(--ink)}
+.steps button.done{background:var(--surface-2);color:var(--muted)}
+.steps button[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.caption{grid-column:1 / -1;min-height:3.1em;font-size:.98rem}
+.caption b{font-family:var(--font-mono);font-weight:500;color:var(--accent);margin-right:.5em}
+.panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel h3{font:500 .72rem/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel-block{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.panel-pair{display:flex;flex-wrap:wrap;gap:14px 24px}
+.togs{display:flex;flex-wrap:wrap;gap:6px}
+.tog{padding:.4em .75em;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.85rem;font-weight:500}
+.tog:hover{border-color:var(--ink)}
+.tog[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{display:inline-flex;align-items:center;gap:.45em;padding:.35em .65em;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.85rem}
+.legend button:hover{border-color:var(--ink)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted)}
+.dot.tier-must{background:var(--ink)}
+.dot.tier-nice{background:var(--blue)}
+.dot.tier-lux{background:var(--violet)}
+.dot.tier-backup{background:none;border:1.5px dashed var(--muted)}
+.detail{border-left:3px solid var(--accent);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:8px;min-height:6.5em;align-self:stretch}
+.detail-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.detail h4{font-size:1.05rem}
+.detail .where{font:500 .72rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.detail p{font-size:.93rem}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:.4em}
+
+/* ---------- 1 team name ---------- */
+.names{font:700 clamp(1.3rem,3.4vw,1.9rem)/1.25 var(--font-display)}
+
+/* ---------- 2 roles ---------- */
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.person{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.person header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.person h3{font-size:1.2rem}
+.person .count{font:500 .75rem var(--font-mono);color:var(--muted);white-space:nowrap}
+.person p{font-size:.93rem;flex:1}
+
+/* ---------- 3 breakdown ---------- */
+.groups{columns:2;column-gap:32px}
+.tg{break-inside:avoid;padding-block:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tg-head{display:flex;gap:10px;align-items:center}
+.tg-num{font:500 .9rem var(--font-mono);color:var(--accent);min-width:1.6em}
+.tg-head h4{font-size:1rem;flex:1;min-width:0}
+.tg-list{display:flex;flex-direction:column;gap:4px}
+.tg-list li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:.92rem;padding:3px 6px;margin-inline:-6px;border-radius:5px}
+.tg-list .n{font:400 .8rem var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.tg-list .who{font:500 .72rem var(--font-mono);color:var(--muted);white-space:nowrap}
+.tg-list li.flash{background:var(--blue-soft)}
+
+/* ---------- 4 timeline ---------- */
+.tl{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tl-row{display:grid;grid-template-columns:repeat(27,minmax(0,1fr))}
+.tl-pins{align-items:end;min-height:26px}
+.pin{justify-self:center;display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:11px;border:1.5px solid var(--ink);font:500 .72rem/1 var(--font-mono);background:var(--surface);white-space:nowrap;position:relative}
+.pin::after{content:"";position:absolute;top:100%;left:50%;width:1.5px;height:5px;background:var(--ink)}
+.pin.major{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pin.major::after{background:var(--accent)}
+.tl-bar{gap:0;margin-top:4px}
+.tl-seg{min-width:0;height:38px;border:0;border-right:2px solid var(--surface);background:var(--surface-2);color:var(--ink);cursor:pointer;font:500 .72rem/1 var(--font-mono);white-space:nowrap;overflow:hidden;padding:0 2px}
+.tl-seg:first-child{border-radius:6px 0 0 6px}
+.tl-seg:last-child{border-radius:0 6px 6px 0;border-right:0}
+.tl-seg:hover{background:var(--blue-soft)}
+.tl-seg[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tl-under{min-height:22px;align-items:start}
+.tl-hol{height:6px;border-radius:3px;background:repeating-linear-gradient(-45deg,var(--muted) 0 3px,transparent 3px 6px)}
+.tl-today{font:500 .68rem/1 var(--font-mono);color:var(--accent);white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;padding-top:8px;position:relative;grid-row:1}
+.tl-today::before{content:"";position:absolute;top:0;left:50%;border:4px solid transparent;border-bottom-color:var(--accent);border-top:0;transform:translateX(-50%)}
+.tl-today.start{justify-self:start}.tl-today.start::before{left:6px}
+.tl-today.mid{justify-self:center}
+.tl-today.end{justify-self:end}.tl-today.end::before{left:auto;right:2px}
+.keydates{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.88rem;padding-top:10px;border-top:1px solid var(--line);margin-top:6px}
+.keydates li{display:flex;gap:.5em;align-items:baseline}
+.keydates b{font:500 .8rem var(--font-mono);white-space:nowrap}
+.weeks{display:flex;flex-direction:column}
+.week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.35fr);gap:14px 24px;padding:16px 12px;border-top:1px solid var(--line);border-left:3px solid transparent;scroll-margin-top:72px}
+.week.sel{border-left-color:var(--accent);background:var(--surface)}
+.week-when{display:flex;flex-direction:column;gap:4px;min-width:0}
+.week-dates{font:500 .85rem var(--font-mono);display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.week-phase{font:700 1.05rem/1.2 var(--font-display)}
+.week-note{font-size:.8rem;color:var(--muted)}
+.now{font:500 .68rem/1 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;background:var(--accent);color:var(--accent-ink);padding:3px 6px;border-radius:3px}
+.week-tasks{display:flex;flex-direction:column;gap:6px;min-width:0}
+.week-tasks .extra,.week-mile{font-size:.92rem}
+.lbl{font:500 .68rem/1.2 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+
+/* ---------- 5 parts ---------- */
+.view3d{background:none;border:1px solid var(--line);border-radius:5px;padding:.2em .5em;font-size:.78rem;cursor:pointer;white-space:nowrap;color:var(--blue)}
+.view3d:hover{border-color:var(--blue)}
+.stnote{display:block;font-size:.78rem;color:var(--muted);margin-top:3px}
+
+/* ---------- 6 fall-back ---------- */
+.levels{display:flex;flex-direction:column;counter-reset:lv;max-width:76ch}
+.levels li{counter-increment:lv;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;padding-block:12px;border-top:1px solid var(--line)}
+.levels li::before{content:counter(lv);font:500 .9rem var(--font-mono);color:var(--accent);padding-top:.1em}
+.levels strong{font-weight:600}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.loop li{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500}
+.loop li span{padding:.45em .8em;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.loop li + li::before{content:"";width:14px;height:8px;background:var(--accent);clip-path:polygon(0 35%,60% 35%,60% 0,100% 50%,60% 100%,60% 65%,0 65%)}
+
+/* ---------- popover + footer ---------- */
+.pop{position:absolute;z-index:20;width:min(320px,calc(100vw - 24px));padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.pop .pop-id{font:500 .8rem var(--font-mono);color:var(--accent)}
+.pop .pop-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--muted);font-size:.85rem}
+
+/* ---------- narrow ---------- */
+@media (max-width:900px){
+  .model-grid{grid-template-columns:minmax(0,1fr)}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .week{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .groups{columns:1}
+  .canvas-wrap{aspect-ratio:1/1.08}
+  .story{grid-template-columns:minmax(0,1fr)}
+  main{gap:44px}
+}
+@media (max-width:460px){
+  .people{grid-template-columns:minmax(0,1fr)}
+  .stamp{min-width:0;flex:1 1 130px}
+  .tl{padding:12px 10px}
+  .tl-seg{font-size:.6rem;letter-spacing:-.02em}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+
+<header class="top wrap">
+  <div class="top-text">
+    <p class="eyebrow">IDD Fall 2026 · Project plan</p>
+    <h1>Interactive Mailbox</h1>
+    <p class="lede">Two identical, linked mailboxes that let people exchange handwritten messages remotely. Each one can send and receive: a letter goes in at one, and a red flag goes up at the other.</p>
+  </div>
+  <ul class="stamps" aria-label="Deadlines">
+    <li class="stamp"><span class="stamp-date">Nov 30</span><span class="stamp-what">Functional prototype</span><span class="stamp-left" data-due="2026-11-30"></span></li>
+    <li class="stamp stamp-final"><span class="stamp-date">Dec 7</span><span class="stamp-what">Final submission</span><span class="stamp-left" data-due="2026-12-07"></span></li>
+  </ul>
+</header>
+<div class="airmail" aria-hidden="true"></div>
+
+<nav class="toc" aria-label="Sections">
+  <div class="toc-inner wrap">
+    <a href="#model">3D model</a>
+    <a href="#team"><span class="n">1</span>Team</a>
+    <a href="#roles"><span class="n">2</span>Roles</a>
+    <a href="#idea"><span class="n">3</span>Big idea</a>
+    <a href="#timeline"><span class="n">4</span>Timeline</a>
+    <a href="#parts"><span class="n">5</span>Parts</a>
+    <a href="#fallback"><span class="n">6</span>Fall-back</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ 3D MODEL ============ -->
+  <section class="sec" id="model">
+    <div class="sec-head"><h2>The mailbox we are building</h2></div>
+    <p class="prose hint">Both mailboxes are the same, and each one can send and receive. Drag to rotate. Play the story to follow one letter, switch the output variant or the direction, or select a part to see what it does.</p>
+    <div class="model-grid">
+      <div class="stage">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="scene" tabindex="0" role="img" aria-label="3D model of the two identical mailboxes. Drag, or use the arrow keys, to rotate. Plus and minus zoom."></canvas>
+          <div class="tags" aria-hidden="true">
+            <div class="tag" id="tagA" hidden>Mailbox A</div>
+            <div class="tag" id="tagB" hidden>Mailbox B</div>
+            <div class="tag part" id="tagP" hidden></div>
+          </div>
+          <div class="stage-ctl">
+            <div class="seg" id="viewSeg" role="group" aria-label="Camera view">
+              <button type="button" data-view="both" data-3d aria-pressed="true">Both</button>
+              <button type="button" data-view="a" data-3d aria-pressed="false">Mailbox A</button>
+              <button type="button" data-view="b" data-3d aria-pressed="false">Mailbox B</button>
+            </div>
+            <div class="zoom">
+              <button type="button" id="zoomIn" data-3d aria-label="Zoom in">+</button>
+              <button type="button" id="zoomOut" data-3d aria-label="Zoom out">−</button>
+              <button type="button" id="resetBtn" data-3d aria-label="Reset the model and the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>
+            </div>
+          </div>
+          <div class="stage-fallback" id="stageFallback" hidden><p>The 3D view could not start in this browser. The parts list and the rest of the plan still work.</p></div>
+        </div>
+        <div class="story">
+          <button type="button" class="btn primary" id="playBtn" data-3d><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M4 2.5v11l9-5.5z"/></svg><span id="playLabel">Play the story</span></button>
+          <ol class="steps" id="steps" aria-label="Story steps"></ol>
+          <p class="caption" id="caption" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Model controls">
+        <div class="panel-pair">
+          <div class="panel-block">
+            <h3>Letter output variant</h3>
+            <div class="seg" id="variantSeg" role="group" aria-label="Letter output variant">
+              <button type="button" data-variant="projector" data-3d aria-pressed="true">Projector</button>
+              <button type="button" data-variant="printer" data-3d aria-pressed="false">Printer</button>
+            </div>
+          </div>
+          <div class="panel-block">
+            <h3>Direction</h3>
+            <div class="seg" id="dirSeg" role="group" aria-label="Direction of the letter">
+              <button type="button" data-dir="0" data-3d aria-pressed="true">A sends to B</button>
+              <button type="button" data-dir="1" data-3d aria-pressed="false">B sends to A</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-block">
+          <h3>Try it</h3>
+          <div class="togs" id="togs">
+            <button type="button" class="tog" data-tog="xray" data-3d aria-pressed="true">See inside</button>
+            <button type="button" class="tog" data-tog="lid" data-3d aria-pressed="false">Open lids</button>
+            <button type="button" class="tog" data-tog="flag" data-3d aria-pressed="false">Raise flags</button>
+            <button type="button" class="tog" data-tog="out" data-3d aria-pressed="false">Show letter output</button>
+          </div>
+        </div>
+        <div class="panel-block">
+          <h3>Parts, the same in both mailboxes</h3>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="key" aria-label="Tier key">
+          <span><i class="dot tier-must"></i>Must have</span>
+          <span><i class="dot tier-nice"></i>Nice to have</span>
+          <span><i class="dot tier-lux"></i>Luxury</span>
+        </div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </aside>
+    </div>
+    <p class="hint">A concept model drawn from the written plan. Sizes and part positions are approximate. The inner back wall is drawn see-through so the parts behind it stay visible.</p>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="sec" id="team">
+    <div class="sec-head"><span class="sec-num">1</span><h2>Name of team / project</h2></div>
+    <p class="names">Jessica, Arnav, Shifeng, and Cynthia</p>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="sec" id="roles">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Who is on the team, and what each person will work on</h2></div>
+    <p class="prose hint">Select a task number to read the task. Tasks 10.1 and 10.2 (integration, testing and documentation) are shared by everyone.</p>
+    <div class="people" id="people"></div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="sec" id="idea">
+    <div class="sec-head"><span class="sec-num">3</span><h2>What is the big idea?</h2></div>
+    <p class="prose">Our team (Jessica, Arnav, Shifeng, and Cynthia) plans to build an interactive mailbox that lets people exchange handwritten messages remotely. The system uses two identical, linked mailboxes. Each mailbox is duplex: it can send and receive letters in the same structure. To send, the user opens the mailbox and drops in a handwritten letter. When the user closes the lid, a light turns on, a camera takes a snapshot of the letter, and the Raspberry Pi sends it to the other mailbox, which raises its flag.</p>
+    <p class="prose">To receive, the user sees the raised flag and opens the mailbox, and the mailbox shows the snapshot of the letter. We will build two variants of this output: a projector that projects the snapshot onto the wall behind the mailbox, or a small printer that prints the snapshot (like a Polaroid or a receipt printer). The Pi board, the sender camera and the projector or printer sit at the back of the mailbox, hidden behind an inner wall. If time permits, the sender camera, which sits next to the Pi board and looks outward from inside the mailbox, will also record a short clip of the sender posting the letter, so the receiver can watch it along with the message.</p>
+
+    <div class="sub">
+      <h3>Feature list</h3>
+      <div class="table-scroll">
+        <table class="t-features">
+          <thead><tr><th>Tier</th><th>Feature</th><th>Notes</th></tr></thead>
+          <tbody id="featureRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sub" id="breakdown" style="scroll-margin-top:72px">
+      <div class="sub-head">
+        <h3>Subtask breakdown</h3>
+        <div class="seg" id="ownerFilter" role="group" aria-label="Show tasks for"></div>
+      </div>
+      <p class="hint" id="breakdownCount"></p>
+      <div class="groups" id="groups"></div>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="sec" id="timeline">
+    <div class="sec-head"><span class="sec-num">4</span><h2>What is the project timeline?</h2></div>
+    <p class="prose">Functional prototype (all Must-have tasks working end to end) by Nov 30; final project due Dec 7. Task numbers refer to the subtask breakdown above.</p>
+    <div class="tl">
+      <div class="tl-row tl-pins" id="tlPins" aria-hidden="true"></div>
+      <div class="tl-row tl-bar" id="tlBar" role="group" aria-label="Weeks, Nov 11 to Dec 7"></div>
+      <div class="tl-row tl-under" id="tlUnder" aria-hidden="true"></div>
+      <ul class="keydates">
+        <li><b>Nov 25</b>Go / no-go: switch to the fall-back plan if not on track</li>
+        <li><b>Nov 26–27</b>Thanksgiving</li>
+        <li><b>Nov 30</b>Functional prototype</li>
+        <li><b>Dec 5</b>Feature freeze</li>
+        <li><b>Dec 7</b>Final submission</li>
+      </ul>
+    </div>
+    <div class="weeks" id="weeks"></div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="sec" id="parts">
+    <div class="sec-head"><span class="sec-num">5</span><h2>What are the parts you need to acquire?</h2></div>
+    <div class="sub-head">
+      <p class="prose"><strong>Bill of materials</strong> for two identical duplex mailboxes. Have = already have, Need = to get, Check = confirm with the team.</p>
+      <div class="seg" id="bomFilter" role="group" aria-label="Filter by status"></div>
+    </div>
+    <div class="table-scroll">
+      <table class="t-bom">
+        <thead><tr><th>Item</th><th>Qty</th><th>Used for (task)</th><th>Tier</th><th>Status</th><th><span aria-hidden="true">Model</span></th></tr></thead>
+        <tbody id="bomRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="sec" id="fallback">
+    <div class="sec-head"><span class="sec-num">6</span><h2>What is your fall-back plan?</h2></div>
+    <p class="prose">Our core idea is simple: a handwritten letter put in one mailbox reaches another person, and a physical signal tells them they have mail. Each fallback level keeps that loop and drops the parts most likely to slip.</p>
+    <ol class="levels">
+      <li><p><strong>Cut the luxury features.</strong> Drop the sender recording (task 8) and facial recognition with the servo lid (task 9). The core loop stays the same.</p></li>
+      <li><p><strong>No printer or projector.</strong> The receiver sees the letter on a simple webpage on a laptop or phone (task 7.1).</p></li>
+      <li><p><strong>Simpler receiving end.</strong> Build one full sending mailbox. The receiving end is only a Pi with the servo flag and a screen, with no full enclosure.</p></li>
+      <li><p><strong>Fabrication or parts delays.</strong> Use a bought or cardboard mailbox instead of 3D-printed and laser-cut parts. If the lid sensor fails, the user presses a button after closing the lid.</p></li>
+      <li><p><strong>Network problems.</strong> Run both ends on one local network (or one Pi) for the demo, with the flag and the letter display triggered locally.</p></li>
+    </ol>
+    <p class="prose">Even at the lowest level, the demo still shows the full story:</p>
+    <ol class="loop" aria-label="Core loop">
+      <li><span>Letter in</span></li>
+      <li><span>Photo taken</span></li>
+      <li><span>Message sent</span></li>
+      <li><span>Flag goes up at the other end</span></li>
+      <li><span>Letter shown</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer><div class="wrap">Built from the IDD Fall 2026 project plan document, as it stood on Nov 11, 2026.</div></footer>
+
+<div class="pop" id="taskPop" role="dialog" aria-label="Task details" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===================== content ===================== */
+var App = (function(){
+'use strict';
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+
+var TIERS = {must:'Must have', nice:'Nice to have', lux:'Luxury', backup:'Backup'};
+
+var GROUPS = [
+  {n:'1', title:'Mailbox structure', tier:'must', tasks:[
+    ['1.1','Measure all parts (Pi, cameras, servo, light, projector or printer) and sketch the layout'],
+    ['1.2','Model the enclosure in CAD with mounts for each part and an inner back wall that hides the Pi board, the sender camera and the projector or printer'],
+    ['1.3','3D print / laser cut the parts and assemble'],
+    ['1.4','Plan cable routes and an access panel for the Pi and power']]},
+  {n:'2', title:'Lid open/close sensor', tier:'must', tasks:[
+    ['2.1','Choose a sensor (reed switch + magnet, or limit switch)'],
+    ['2.2','Mount it on the lid and wire it to the Pi GPIO'],
+    ['2.3','Write lid-open / lid-close event handlers with debounce']]},
+  {n:'3', title:'Letter camera', tier:'must', tasks:[
+    ['3.1','Mount the camera and light above the letter; fix the focus distance'],
+    ['3.2','On lid close: turn on the light and take the photo'],
+    ['3.3','Crop and enhance the image (optional: OCR the text)']]},
+  {n:'4', title:'Pi-to-Pi communication', tier:'must', tasks:[
+    ['4.1','Choose a protocol (e.g. MQTT or HTTP)'],
+    ['4.2','Define the message format: sender ID, image, timestamp'],
+    ['4.3','Send from the sending Pi; receive and store on the receiving Pi'],
+    ['4.4','Test with several Pis; handle network drops and retries']]},
+  {n:'5', title:'Servo-powered red flag', tier:'must', tasks:[
+    ['5.1','Build the flag pole and attach it to the servo'],
+    ['5.2','Raise the flag when new mail arrives'],
+    ['5.3','Lower the flag when the receiver opens the lid']]},
+  {n:'6', title:'Letter output at receiver', tier:'nice', tasks:[
+    ['6.1','Build two variants: projector and small printer'],
+    ['6.2','When the lid opens: project the letter snapshot onto the wall behind the mailbox (projector variant) or print it (printer variant)']]},
+  {n:'7', title:'Fallback letter output', tier:'backup', tasks:[
+    ['7.1','Simple webpage on the Pi that shows the latest letter']]},
+  {n:'8', title:'Sender recording camera', tier:'lux', tasks:[
+    ['8.1','Mount a second camera inside the mailbox, next to the Pi board, looking outward at the sender'],
+    ['8.2','Start recording on lid open (or voice / button); stop on lid close'],
+    ['8.3','Send the clip with the letter; play it at the receiver']]},
+  {n:'9', title:'Facial recognition + servo-powered lid', tier:'lux', tasks:[
+    ['9.1','Enroll the faces of allowed users'],
+    ['9.2','Run face recognition when someone comes to the mailbox'],
+    ['9.3','Servo unlocks / opens the lid only for an allowed user']]},
+  {n:'10', title:'Integration, testing and documentation', tier:'must', tasks:[
+    ['10.1','Join all parts into one send → receive flow; run end-to-end tests'],
+    ['10.2','Write the documentation and record the demo video']]}
+];
+
+var PEOPLE = [
+  {name:'Jessica', summary:'Will 3D print and laser cut the parts for the mailbox, and build the flag pole and the servo lid mechanism.',
+   tasks:['1.1','1.2','1.3','1.4','5.1','8.1','9.3','10.1','10.2']},
+  {name:'Arnav', summary:'Will build the Pi-to-Pi messaging system, the flag logic, and the backup webpage that shows the letter.',
+   tasks:['4.1','4.2','4.3','4.4','5.2','5.3','7.1','10.1','10.2']},
+  {name:'Shifeng', summary:'Will build the camera and vision parts: letter capture, sender recording, and facial recognition.',
+   tasks:['3.1','3.2','3.3','8.2','9.1','9.2','10.1','10.2']},
+  {name:'Cynthia', summary:'Will build the lid sensor and the receiver experience: projector and printer output (two variants) and clip playback.',
+   tasks:['2.1','2.2','2.3','6.1','6.2','8.3','10.1','10.2']}
+];
+
+var FEATURES = [
+  ['must','Mailbox structure','Looks like a mailbox; holds all other components. Both mailboxes are identical and duplex (each can send and receive). An inner wall hides the parts at the back'],
+  ['must','Lid open/close sensor','Triggers the matching event'],
+  ['must','Letter camera','Photographs the inserted letter when the lid closes'],
+  ['must','Pi-to-Pi communication','Sends the letter between several Pis'],
+  ['must','Servo-powered red flag','Up for unread mail, down for no new mail'],
+  ['nice','Letter output at receiver','Two variants: a projector hidden at the back of the mailbox that projects the letter snapshot onto the wall behind it, or a small printer that prints the snapshot (like a Polaroid or a receipt printer)'],
+  ['lux','Sender recording camera','Inside the mailbox, next to the Pi board, looking outward. Records the sender placing the letter; started by lid open, voice command or button'],
+  ['lux','Facial recognition, servo powered lid','Use facial recognition so only certain user has access to mailbox'],
+  ['backup','Fallback letter output','Show the letter file on a computer webpage.']
+];
+
+/* start = days after Nov 11 */
+var WEEKS = [
+  {dates:'Nov 11–16', start:0, len:6, phase:'Design and order parts',
+   tasks:'{1.1} {1.2} {2.1} {4.1} {4.2} {6.1}', extra:'Order the projector and the printer now.',
+   mile:'CAD done, sensor and protocol chosen, all parts ordered'},
+  {dates:'Nov 17–23', start:6, len:7, phase:'Build each module alone',
+   tasks:'{1.3} {2.2} {2.3} {3.1} {3.2} {4.3} {5.1} {5.2} {5.3} {7.1}',
+   mile:'Each part works on its own: lid events, photo on close, message sent, flag moves'},
+  {dates:'Nov 24–30', start:13, len:7, note:'Thanksgiving Nov 26–27', phase:'Integrate and test',
+   tasks:'{1.4} {3.3} {4.4} {6.2} {10.1}',
+   mile:'<strong>Nov 30: functional prototype.</strong> If not on track by Nov 25, switch to the fall-back plan'},
+  {dates:'Dec 1–7', start:20, len:7, phase:'Polish, stretch goals, document',
+   tasks:'{8.x} {9.x} {10.2}', extra:'8.x and 9.x only if the prototype is stable.',
+   mile:'Feature freeze Dec 5; <strong>Dec 7: final submission</strong>'}
+];
+
+var BOM = [
+  {item:'Raspberry Pi board (+ microSD card, power supply)', qty:'2', use:'Controller in each mailbox {4}', tier:'must', st:'have', stNote:'Check SD cards and power', part:'pi'},
+  {item:'Camera module, letter', qty:'2', use:'Photo of the letter {3}', tier:'must', st:'have', part:'camera'},
+  {item:'LED light', qty:'2', use:'Lights the letter for the photo {3.2}', tier:'must', st:'need', part:'led'},
+  {item:'Proximity sensor', qty:'2', use:'Lid open/close sensor {2}', tier:'must', st:'have', part:'lidsensor'},
+  {item:'Servo motor, flag', qty:'2', use:'Raises and lowers the flag {5}', tier:'must', st:'have', part:'flag'},
+  {item:'Flag pole + red flag (dowel or printed)', qty:'2', use:'Flag {5.1}', tier:'must', st:'need', part:'flag'},
+  {item:'Enclosure material (PLA filament, plywood or acrylic)', qty:'2 mailboxes', use:'Mailbox structure, including container, lid and inner back wall {1}', tier:'must', st:'need', part:'structure'},
+  {item:'Jumper wires, breadboard, screws, hinges', qty:'1 set', use:'Wiring and assembly {1.4} {2.2}', tier:'must', st:'check'},
+  {item:'Mini projector', qty:'2', use:'Letter output, projector variant: projects the snapshot onto the wall behind the mailbox {6}', tier:'nice', st:'need', part:'projector'},
+  {item:'Small printer (Polaroid or receipt type)', qty:'2', use:'Letter output, printer variant: prints the snapshot {6}', tier:'nice', st:'need', part:'printer'},
+  {item:'MiniPiTFT display', qty:'1', use:'Status or letter preview', tier:'backup', st:'have'},
+  {item:'Push button', qty:'1', use:'Recording trigger {8.2} or fall-back lid signal', tier:'lux', tierLabel:'Luxury / fall-back', st:'have'},
+  {item:'Camera module, sender', qty:'2', use:'Sender recording, from inside the mailbox next to the Pi board {8}', tier:'lux', st:'have', part:'reccam'},
+  {item:'Servo motor, lid', qty:'2', use:'Servo-powered lid with face unlock {9.3}', tier:'lux', st:'have', part:'lidservo'}
+];
+var STATUS = {have:'Have', need:'Need', check:'Check'};
+
+var PARTS = {
+  'structure':{name:'Mailbox structure', tier:'must', tasks:['1'], where:'Both mailboxes', desc:'Looks like a mailbox and holds all other components. Both mailboxes are identical and duplex: each one can send and receive.'},
+  'flag':{name:'Servo-powered red flag', tier:'must', tasks:['5'], where:'On the side', desc:'Up for unread mail, down for no new mail. A servo raises it when mail arrives and lowers it when the receiver opens the lid.'},
+  'lidsensor':{name:'Lid sensor', tier:'must', tasks:['2'], inside:true, where:'Inside, at the lid', desc:'A proximity sensor at the lid. It detects open and close, and triggers the matching event.'},
+  'camera':{name:'Letter camera', tier:'must', tasks:['3'], inside:true, where:'Inside, above the letter', desc:'Takes a snapshot of the inserted letter when the lid closes.'},
+  'led':{name:'LED light', tier:'must', tasks:['3.2'], inside:true, where:'Inside, above the letter', desc:'Lights the letter for the photo.'},
+  'innerwall':{name:'Inner back wall', tier:'must', tasks:['1.2'], inside:true, where:'Inside, near the back', desc:'Hides the Pi board, the sender camera and the projector or printer at the back of the mailbox. Drawn see-through in this model.'},
+  'pi':{name:'Raspberry Pi', tier:'must', tasks:['4'], inside:true, where:'Behind the inner wall', desc:'The controller in each mailbox. Sends and receives the letter snapshots.'},
+  'reccam':{name:'Sender camera', tier:'lux', tasks:['8'], inside:true, where:'Behind the inner wall, next to the Pi', desc:'Looks outward from inside the mailbox and records the sender placing the letter; started by lid open, voice command or button.'},
+  'projector':{name:'Projector', tier:'nice', tasks:['6'], inside:true, where:'Behind the inner wall · variant 1', desc:'Projects the snapshot of the letter onto the wall behind the mailbox when the lid opens.'},
+  'printer':{name:'Printer', tier:'nice', tasks:['6'], inside:true, where:'Behind the inner wall · variant 2', desc:'Prints the snapshot of the letter when the lid opens, like a Polaroid or a receipt printer.'},
+  'lidservo':{name:'Lid servo', tier:'lux', tasks:['9'], inside:true, where:'Inside, at the lid', desc:'With facial recognition, the servo unlocks / opens the lid only for an allowed user.'}
+};
+
+/* ---------- index ---------- */
+var taskIndex = {};
+GROUPS.forEach(function(g){
+  taskIndex[g.n] = {group:g}; taskIndex[g.n+'.x'] = {group:g};
+  g.tasks.forEach(function(t){ taskIndex[t[0]] = {group:g, text:t[1], owners:[]}; });
+});
+PEOPLE.forEach(function(p){ p.tasks.forEach(function(id){ taskIndex[id].owners.push(p.name); }); });
+var whoText = function(o){ return o.length===PEOPLE.length ? 'Everyone' : o.join(', '); };
+var chip = function(id){ return '<button type="button" class="task" data-task="'+esc(id)+'" aria-expanded="false">'+esc(id)+'</button>'; };
+var withChips = function(s){ return esc(s).replace(/\{([\d.x]+)\}/g,function(m,id){ return chip(id); }); };
+var pill = function(tier,label){ return '<span class="pill tier-'+tier+'">'+esc(label||TIERS[tier])+'</span>'; };
+
+/* ---------- deadlines ---------- */
+var DAY = 86400000;
+var today0 = new Date(); today0.setHours(0,0,0,0);
+$$('.stamp-left').forEach(function(el){
+  var p = el.dataset.due.split('-'); var d = new Date(+p[0], +p[1]-1, +p[2]);
+  var n = Math.round((d - today0)/DAY);
+  el.textContent = n>1 ? 'in '+n+' days' : n===1 ? 'tomorrow' : n===0 ? 'today' : 'date passed';
+});
+
+/* ---------- 2 roles ---------- */
+$('#people').innerHTML = PEOPLE.map(function(p){
+  return '<article class="person"><header><h3>'+p.name+'</h3><span class="count">'+p.tasks.length+' subtasks</span></header>'+
+    '<p>'+esc(p.summary)+'</p><div class="chips">'+p.tasks.map(chip).join('')+'</div>'+
+    '<button type="button" class="link" data-owner-go="'+p.name+'">Show '+p.name+'’s tasks in the breakdown</button></article>';
+}).join('');
+
+/* ---------- 3 features + breakdown ---------- */
+$('#featureRows').innerHTML = FEATURES.map(function(f){
+  return '<tr><td>'+pill(f[0])+'</td><td><strong>'+esc(f[1])+'</strong></td><td>'+esc(f[2])+'</td></tr>';
+}).join('');
+
+$('#groups').innerHTML = GROUPS.map(function(g){
+  return '<section class="tg"><header class="tg-head"><span class="tg-num">'+g.n+'</span><h4>'+esc(g.title)+'</h4>'+pill(g.tier)+'</header><ul class="tg-list">'+
+    g.tasks.map(function(t){ var o = taskIndex[t[0]].owners;
+      return '<li id="row-'+t[0].replace('.','-')+'" data-owners="'+o.join(' ')+'"><span class="n">'+t[0]+'</span><span>'+esc(t[1])+'</span><span class="who">'+whoText(o)+'</span></li>';
+    }).join('')+'</ul></section>';
+}).join('');
+
+$('#ownerFilter').innerHTML = '<button type="button" data-owner="" aria-pressed="true">Everyone</button>'+
+  PEOPLE.map(function(p){ return '<button type="button" data-owner="'+p.name+'" aria-pressed="false">'+p.name+'</button>'; }).join('');
+
+function setOwner(name){
+  $$('#ownerFilter button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.owner===name)); });
+  var shown = 0, total = 0;
+  $$('#groups .tg').forEach(function(tg){
+    var any = false;
+    $$('li',tg).forEach(function(li){
+      total++;
+      var ok = !name || li.dataset.owners.split(' ').indexOf(name)>=0;
+      li.hidden = !ok; if(ok){ any = true; shown++; }
+    });
+    tg.hidden = !any;
+  });
+  $('#breakdownCount').textContent = name ? shown+' of '+total+' subtasks are '+name+'’s.' : total+' subtasks in '+GROUPS.length+' groups. Pick a name to see one person’s share.';
+}
+$('#ownerFilter').addEventListener('click',function(e){ var b = e.target.closest('button'); if(b) setOwner(b.dataset.owner); });
+$('#people').addEventListener('click',function(e){
+  var b = e.target.closest('[data-owner-go]'); if(!b) return;
+  setOwner(b.dataset.ownerGo); $('#breakdown').scrollIntoView({block:'start'});
+});
+setOwner('');
+
+/* ---------- 4 timeline ---------- */
+var START = new Date(2026,10,11);
+var dayIdx = Math.round((today0 - START)/DAY);      /* 0 = Nov 11 … 26 = Dec 7 */
+$('#tlPins').innerHTML =
+  '<span class="pin" style="grid-column:15" title="Nov 25: go / no-go">25</span>'+
+  '<span class="pin major" style="grid-column:20" title="Nov 30: functional prototype">30</span>'+
+  '<span class="pin" style="grid-column:25" title="Dec 5: feature freeze">5</span>'+
+  '<span class="pin major" style="grid-column:27" title="Dec 7: final submission">7</span>';
+$('#tlBar').innerHTML = WEEKS.map(function(w,i){
+  return '<button type="button" class="tl-seg" data-week="'+i+'" aria-pressed="false" style="grid-column:span '+w.len+'" aria-label="'+esc(w.dates+': '+w.phase)+'">'+w.dates+'</button>';
+}).join('');
+var under = '<span class="tl-hol" style="grid-column:16 / span 2;grid-row:1" title="Thanksgiving, Nov 26–27"></span>';
+if(dayIdx>=0 && dayIdx<=26){
+  var pos = dayIdx<=1 ? 'start' : dayIdx>=25 ? 'end' : 'mid';
+  under += '<span class="tl-today '+pos+'" style="grid-column:'+(dayIdx+1)+'">Today</span>';
+}
+$('#tlUnder').innerHTML = under;
+
+var curWeek = -1;
+WEEKS.forEach(function(w,i){ if(dayIdx>=w.start && dayIdx<w.start+w.len) curWeek = i; });
+$('#weeks').innerHTML = WEEKS.map(function(w,i){
+  return '<article class="week" id="week-'+i+'">'+
+    '<div class="week-when"><span class="week-dates">'+w.dates+(i===curWeek?' <span class="now">This week</span>':'')+'</span>'+
+      '<span class="week-phase">'+esc(w.phase)+'</span>'+(w.note?'<span class="week-note">'+esc(w.note)+'</span>':'')+'</div>'+
+    '<div class="week-tasks"><span class="lbl">Tasks</span><div class="chips">'+withChips(w.tasks)+'</div>'+(w.extra?'<span class="extra">'+esc(w.extra)+'</span>':'')+'</div>'+
+    '<div class="week-mile"><span class="lbl">Milestone, end of week</span>'+w.mile+'</div></article>';
+}).join('');
+function setWeek(i, scroll){
+  $$('#tlBar .tl-seg').forEach(function(b,k){ b.setAttribute('aria-pressed', String(k===i)); });
+  $$('#weeks .week').forEach(function(a,k){ a.classList.toggle('sel', k===i); });
+  if(scroll){ var el = $('#week-'+i), r = el.getBoundingClientRect(); if(r.bottom>window.innerHeight || r.top<60) el.scrollIntoView({block:'nearest'}); }
+}
+$('#tlBar').addEventListener('click',function(e){ var b = e.target.closest('.tl-seg'); if(b) setWeek(+b.dataset.week, true); });
+setWeek(curWeek>=0 ? curWeek : 0, false);
+
+/* ---------- 5 parts ---------- */
+$('#bomRows').innerHTML = BOM.map(function(b){
+  return '<tr data-st="'+b.st+'"><td><strong>'+esc(b.item)+'</strong></td><td class="num">'+esc(b.qty)+'</td><td>'+withChips(b.use)+'</td>'+
+    '<td>'+pill(b.tier,b.tierLabel)+'</td><td><span class="pill st-'+b.st+'">'+STATUS[b.st]+'</span>'+(b.stNote?'<span class="stnote">'+esc(b.stNote)+'</span>':'')+'</td>'+
+    '<td>'+(b.part?'<button type="button" class="view3d" data-part-go="'+b.part+'" aria-label="Show '+esc(b.item)+' in the 3D model">Show in 3D</button>':'')+'</td></tr>';
+}).join('');
+var counts = {have:0, need:0, check:0};
+BOM.forEach(function(b){ counts[b.st]++; });
+$('#bomFilter').innerHTML = '<button type="button" data-st="" aria-pressed="true">All<span class="c">'+BOM.length+'</span></button>'+
+  Object.keys(STATUS).map(function(k){ return '<button type="button" data-st="'+k+'" aria-pressed="false">'+STATUS[k]+'<span class="c">'+counts[k]+'</span></button>'; }).join('');
+$('#bomFilter').addEventListener('click',function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  $$('#bomFilter button').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+  $$('#bomRows tr').forEach(function(tr){ tr.hidden = !!b.dataset.st && tr.dataset.st!==b.dataset.st; });
+});
+$('#bomRows').addEventListener('click',function(e){
+  var b = e.target.closest('[data-part-go]'); if(!b) return;
+  api.selectPart(b.dataset.partGo); $('#model').scrollIntoView({block:'start'});
+});
+
+/* ---------- task popover ---------- */
+var pop = $('#taskPop'), popFor = null;
+function closePop(){ if(popFor){ popFor.setAttribute('aria-expanded','false'); } popFor = null; pop.hidden = true; }
+function openPop(btn){
+  var id = btn.dataset.task, t = taskIndex[id]; if(!t) return;
+  closePop();
+  var g = t.group, html;
+  if(t.text){
+    html = '<span class="pop-id">Task '+esc(id)+'</span><p>'+esc(t.text)+'</p>'+
+      '<div class="pop-meta">'+pill(g.tier)+'<span>'+esc(g.n+' · '+g.title)+'</span><span>Owner: '+esc(whoText(t.owners))+'</span></div>'+
+      '<button type="button" class="link" data-row-go="'+esc(id)+'">Find it in the breakdown</button>';
+  } else {
+    html = '<span class="pop-id">Task group '+esc(g.n)+'</span><p><strong>'+esc(g.title)+'</strong></p>'+
+      '<ul>'+g.tasks.map(function(x){ return '<li><span class="mono" style="font-size:.8rem;color:var(--muted)">'+x[0]+'</span> '+esc(x[1])+'</li>'; }).join('')+'</ul>'+
+      '<div class="pop-meta">'+pill(g.tier)+'</div>';
+  }
+  pop.innerHTML = html; pop.hidden = false;
+  var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+  var left = Math.max(12, Math.min(r.left, vw - pop.offsetWidth - 12));
+  pop.style.left = (left + window.scrollX)+'px';
+  pop.style.top = (r.bottom + window.scrollY + 6)+'px';
+  popFor = btn; btn.setAttribute('aria-expanded','true');
+}
+document.addEventListener('click',function(e){
+  var b = e.target.closest('.task');
+  if(b){ if(popFor===b) closePop(); else openPop(b); return; }
+  var go = e.target.closest('[data-row-go]');
+  if(go){
+    var id = go.dataset.rowGo; closePop(); setOwner('');
+    var row = document.getElementById('row-'+id.replace('.','-'));
+    if(row){ row.scrollIntoView({block:'center'}); row.classList.add('flash'); setTimeout(function(){ row.classList.remove('flash'); }, 2200); }
+    return;
+  }
+  if(!e.target.closest('#taskPop')) closePop();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closePop(); });
+window.addEventListener('resize',closePop);
+
+/* ---------- model legend + detail ---------- */
+$('#legend').innerHTML = Object.keys(PARTS).map(function(id){
+  var p = PARTS[id];
+  return '<button type="button" data-part="'+id+'" aria-pressed="false"><i class="dot tier-'+p.tier+'"></i>'+esc(p.name)+'</button>';
+}).join('');
+var api = { PARTS:PARTS, sel:null, three:null,
+  selectPart:function(id){
+    api.sel = (id && PARTS[id]) ? id : null;
+    $$('.legend button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.part===api.sel)); });
+    var d = $('#detail');
+    if(!api.sel){
+      d.innerHTML = '<p class="hint">Select a part in the list above, or click it in the model, to see what it does.</p>';
+    } else {
+      var p = PARTS[api.sel];
+      d.innerHTML = '<span class="where">'+esc(p.where)+'</span>'+
+        '<div class="detail-head"><h4>'+esc(p.name)+'</h4>'+pill(p.tier)+'</div><p>'+esc(p.desc)+'</p>'+
+        (p.tasks.length?'<div class="chips">'+p.tasks.map(chip).join('')+'</div>':'');
+    }
+    if(api.three) api.three.select(api.sel);
+  }
+};
+$('#legend').addEventListener('click',function(e){
+  var b = e.target.closest('button'); if(b) api.selectPart(api.sel===b.dataset.part ? null : b.dataset.part);
+});
+api.selectPart(null);
+
+/* ---------- nav highlight ---------- */
+if('IntersectionObserver' in window){
+  var links = {}; $$('.toc a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ $$('.toc a').forEach(function(a){ a.removeAttribute('aria-current'); }); var a = links[en.target.id]; if(a) a.setAttribute('aria-current','true'); } });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  $$('main > .sec').forEach(function(s){ io.observe(s); });
+}
+return api;
+})();
+</script>
+
+<script>
+/* ===================== 3D model ===================== */
+(function(){
+'use strict';
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var wrap = $('#canvasWrap'), canvas = $('#scene');
+
+var N_STEPS = 6, NAMES = ['A','B'];
+var IDLE = 'Press play, or pick a step from 1 to 6.';
+var stepHtml = '';
+for(var sn=1; sn<=N_STEPS; sn++) stepHtml += '<li><button type="button" data-step="'+sn+'" data-3d aria-label="Step '+sn+'">'+sn+'</button></li>';
+$('#steps').innerHTML = stepHtml;
+$('#caption').textContent = IDLE;
+
+function fail(){
+  $('#stageFallback').hidden = false; canvas.hidden = true;
+  $$('[data-3d]').forEach(function(b){ b.disabled = true; });
+  $('#caption').textContent = 'The 3D view is not available here.';
+}
+var THREE = window.THREE;
+if(!THREE){ fail(); return; }
+var renderer;
+try{ renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true}); }
+catch(err){ fail(); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8f9db0, 0.92));
+var sun = new THREE.DirectionalLight(0xffffff, 0.72);
+sun.position.set(7, 15, 11); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024); sun.shadow.bias = -0.0008;
+var sc = sun.shadow.camera; sc.left = -13; sc.right = 13; sc.top = 13; sc.bottom = -13; sc.near = 1; sc.far = 48;
+scene.add(sun);
+
+/* dimensions (arbitrary units). ZP = inner back wall, ZC = centre of the letter bay */
+var W = 2.2, WH = 1.3, R = W/2, H = WH + R, L = 4.4, T = 0.08, POST = 3.0, X0 = 3.6;
+var ZP = 1.25, ZC = 2.85, WALLZ = -2.0, WALLH = 9.2, WALLW = 5.8, IMGY = 7.25, IMGW = 1.9, IMGH = 2.6;
+
+function M(color, o){ var p = {color:color, roughness:0.6, metalness:0.1}; if(o){ for(var k in o) p[k] = o[k]; } return new THREE.MeshStandardMaterial(p); }
+function box(w,h,d,mat,x,y,z){ var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); m.castShadow = true; return m; }
+function cyl(rt,rb,h,mat,x,y,z){ var m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,28), mat); m.position.set(x,y,z); m.castShadow = true; return m; }
+function outline(inset, floor){
+  var s = new THREE.Shape(), hw = W/2 - inset;
+  s.moveTo(-hw, floor); s.lineTo(-hw, WH); s.absarc(0, WH, hw, Math.PI, 0, true); s.lineTo(hw, floor); s.lineTo(-hw, floor);
+  return s;
+}
+function extrude(shape, depth){ return new THREE.ExtrudeGeometry(shape, {depth:depth, bevelEnabled:false, curveSegments:28}); }
+
+var ground = new THREE.Mesh(new THREE.CircleGeometry(12.5, 72), new THREE.MeshBasicMaterial({color:0xbcc8d7}));
+ground.rotation.x = -Math.PI/2; ground.position.set(0, 0, 1); scene.add(ground);
+var shadowCatcher = new THREE.Mesh(new THREE.CircleGeometry(12.5, 72), new THREE.ShadowMaterial({opacity:0.2}));
+shadowCatcher.rotation.x = -Math.PI/2; shadowCatcher.position.set(0, 0.01, 1); shadowCatcher.receiveShadow = true; scene.add(shadowCatcher);
+
+/* textures: the handwritten letter, and its printed snapshot */
+function letterCanvas(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 350;
+  var x = c.getContext('2d'); x.fillStyle = '#fbf8ef'; x.fillRect(0,0,256,350);
+  x.strokeStyle = '#24407a'; x.lineWidth = 3; x.lineCap = 'round';
+  for(var i=0;i<9;i++){
+    var y = 42 + i*33, end = (i===2||i===8) ? 130 : 226 - (i%3)*14;
+    x.beginPath(); x.moveTo(28, y);
+    for(var px=28; px<=end; px+=8){ x.lineTo(px, y + Math.sin(px*0.21 + i*1.7)*3.2); }
+    x.stroke();
+  }
+  return c;
+}
+var letterCv = letterCanvas(), letterTex = new THREE.CanvasTexture(letterCv);
+function printTexture(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 330;
+  var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0,0,256,330);
+  x.drawImage(letterCv, 0, 0, 256, 300, 18, 18, 220, 252);
+  x.strokeStyle = '#c9ced6'; x.lineWidth = 2; x.strokeRect(18, 18, 220, 252);
+  return new THREE.CanvasTexture(c);
+}
+var printTex = printTexture();
+
+var parts = {}, pickables = [];
+function reg(id, i, roots, anchor){
+  var p = parts[id] || (parts[id] = {mats:[], anchors:[]});
+  roots.forEach(function(o){ o.traverse(function(n){
+    if(!n.isMesh) return;
+    n.userData.part = id; n.userData.mb = i; pickables.push(n);
+    var m = n.material;
+    if(m && m.emissive && p.mats.indexOf(m)<0){ m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; p.mats.push(m); }
+  }); });
+  p.anchors[i] = anchor;
+}
+function mark(parent, x, y, z){ var o = new THREE.Object3D(); o.position.set(x,y,z); parent.add(o); return o; }
+
+function buildMailbox(i, x){
+  var mb = {};
+  var g = new THREE.Group(); g.position.set(x, 0, 0); scene.add(g);
+
+  /* the wall behind the mailbox, where the projector variant shows the letter */
+  mb.wallMat = new THREE.MeshBasicMaterial({color:0xdbe3ed});
+  var wall = new THREE.Mesh(new THREE.PlaneGeometry(WALLW, WALLH), mb.wallMat); wall.position.set(0, WALLH/2, WALLZ); g.add(wall);
+  var wallShadow = new THREE.Mesh(new THREE.PlaneGeometry(WALLW, WALLH), new THREE.ShadowMaterial({opacity:0.16}));
+  wallShadow.position.set(0, WALLH/2, WALLZ+0.01); wallShadow.receiveShadow = true; g.add(wallShadow);
+
+  mb.postMat = M(0x8b6b4a, {roughness:0.85});
+  g.add(box(0.42, POST, 0.42, mb.postMat, 0, POST/2, L*0.5));
+  g.add(box(1.3, 0.12, 3.2, mb.postMat, 0, POST-0.06, L*0.5));
+  var body = new THREE.Group(); body.position.y = POST; g.add(body);
+
+  /* shell, back, lid */
+  mb.shellMat = M(0x2a4a70, {roughness:0.45, metalness:0.25});
+  var shape = outline(0, 0); shape.holes.push(new THREE.Path(outline(T, T).getPoints(28).reverse()));
+  var shell = new THREE.Mesh(extrude(shape, L), mb.shellMat); shell.castShadow = true; shell.receiveShadow = true; body.add(shell);
+  var back = new THREE.Mesh(extrude(outline(T, T), T), mb.shellMat); back.castShadow = true; body.add(back);
+  mb.door = new THREE.Group(); mb.door.position.set(0, 0, L); body.add(mb.door);
+  var doorMesh = new THREE.Mesh(extrude(outline(0, 0), T), mb.shellMat); doorMesh.castShadow = true; mb.door.add(doorMesh);
+  mb.door.add(box(0.5, 0.12, 0.14, M(0xd9dee4, {metalness:0.6, roughness:0.3}), 0, H-0.42, T+0.07));
+  reg('structure', i, [shell, back, mb.door], mark(body, 0, H, L*0.72));
+  mb.name = mark(g, 0, 1.15, L*0.5+0.3);
+
+  /* inner back wall: see-through here so the parts behind it stay visible */
+  mb.innerMat = M(0x6f9ad6, {transparent:true, opacity:0.42, depthWrite:false, roughness:0.3});
+  var inner = new THREE.Mesh(extrude(outline(T, T), 0.05), mb.innerMat); inner.position.z = ZP; body.add(inner);
+  reg('innerwall', i, [inner], mark(body, 0, 2.05, ZP));
+
+  /* behind the inner wall: Pi board, sender camera next to it, projector or printer */
+  var pi = new THREE.Group(); pi.position.set(-0.5, 1.25, ZP-0.14);
+  pi.add(box(0.9, 0.62, 0.05, M(0x2f8f5b), 0, 0, 0));
+  pi.add(box(0.24, 0.24, 0.05, M(0x1c1f24), -0.12, 0.04, 0.04));
+  var port = M(0xc9ced6, {metalness:0.7, roughness:0.3});
+  pi.add(box(0.16, 0.16, 0.12, port, 0.3, 0.16, 0.05)); pi.add(box(0.16, 0.16, 0.12, port, 0.3, -0.1, 0.05));
+  body.add(pi); reg('pi', i, [pi], pi);
+
+  var rc = new THREE.Group(); rc.position.set(0.38, 1.25, ZP-0.2);
+  rc.add(box(0.38, 0.32, 0.3, M(0x23272e), 0, 0, 0));
+  var rcLens = cyl(0.1, 0.1, 0.2, M(0x3d79c9, {metalness:0.4, roughness:0.2}), 0, 0, 0.2); rcLens.rotation.x = Math.PI/2; rc.add(rcLens);
+  body.add(rc); reg('reccam', i, [rc], rc);
+
+  /* variant 1: projector, shining out of the back onto the wall behind */
+  var lp = new THREE.Vector3(0.23, 0.95, -0.06);
+  var dirv = new THREE.Vector3(0-lp.x, IMGY-(POST+lp.y), WALLZ-lp.z).normalize();
+  mb.projector = new THREE.Group();
+  mb.projector.add(box(0.85, 0.42, 0.62, M(0x3a4250), 0.1, T+0.21, 0.5));
+  var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.46, 24), M(0x23272e));
+  barrel.position.copy(lp).addScaledVector(dirv, -0.21); barrel.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dirv); barrel.castShadow = true;
+  mb.projector.add(barrel);
+  mb.pjLensMat = M(0x9cc7ff, {emissive:0xfff1bf, emissiveIntensity:0, metalness:0.3, roughness:0.2});
+  var glass = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 24), mb.pjLensMat);
+  glass.position.copy(lp).addScaledVector(dirv, 0.03); glass.quaternion.copy(barrel.quaternion); mb.projector.add(glass);
+  body.add(mb.projector); reg('projector', i, [mb.projector], mark(body, 0.1, 0.62, 0.5));
+
+  var apex = new THREE.Vector3(lp.x, POST+lp.y, lp.z), zc = WALLZ+0.04;
+  var cs = [[-IMGW/2, IMGY-IMGH/2],[IMGW/2, IMGY-IMGH/2],[IMGW/2, IMGY+IMGH/2],[-IMGW/2, IMGY+IMGH/2]], pos = [];
+  for(var k=0;k<4;k++){ var a = cs[k], b = cs[(k+1)%4]; pos.push(apex.x, apex.y, apex.z, a[0], a[1], zc, b[0], b[1], zc); }
+  var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  mb.beamMat = new THREE.MeshBasicMaterial({color:0xfff1bf, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false});
+  mb.beam = new THREE.Mesh(bg, mb.beamMat); mb.beam.visible = false; g.add(mb.beam);
+  mb.imageMat = new THREE.MeshBasicMaterial({map:letterTex, transparent:true, opacity:0});
+  mb.image = new THREE.Mesh(new THREE.PlaneGeometry(IMGW, IMGH), mb.imageMat); mb.image.position.set(0, IMGY, WALLZ+0.03); mb.image.visible = false; g.add(mb.image);
+
+  /* variant 2: small printer; the print comes out through a slot in the inner wall */
+  mb.printer = new THREE.Group();
+  mb.printer.add(box(0.95, 0.5, 0.8, M(0xd5dae1), 0, T+0.25, 0.6));
+  mb.printer.add(box(0.8, 0.07, 0.07, M(0x1c1f24), 0, T+0.15, ZP+0.025));
+  var pm = M(0xffffff, {roughness:0.9});
+  mb.print = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.016, 1.0), [pm, pm, new THREE.MeshStandardMaterial({map:printTex, roughness:0.8}), pm, pm, pm]);
+  mb.print.position.set(0, T+0.15, ZP-0.55); mb.print.visible = false; mb.printer.add(mb.print);
+  mb.printer.visible = false; body.add(mb.printer); reg('printer', i, [mb.printer], mark(body, 0, 0.68, 0.6));
+
+  /* letter bay: camera and light above the letter, lid sensor, lid servo */
+  var camG = new THREE.Group(); camG.position.set(0, H-T-0.11, ZC);
+  camG.add(box(0.5, 0.18, 0.5, M(0x23272e), 0, 0, 0));
+  mb.lensMat = M(0x3d79c9, {emissive:0x6fb1ff, emissiveIntensity:0, metalness:0.4, roughness:0.2});
+  camG.add(cyl(0.11, 0.13, 0.1, mb.lensMat, 0, -0.13, 0));
+  body.add(camG); reg('camera', i, [camG], camG);
+
+  mb.ledMat = M(0xffe08a, {emissive:0xffc93c, emissiveIntensity:0.15});
+  var led = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 10, 32), mb.ledMat);
+  led.rotation.x = Math.PI/2; led.position.set(0, H-T-0.2, ZC); body.add(led); reg('led', i, [led], led);
+  mb.coneMat = new THREE.MeshBasicMaterial({color:0xffd75e, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide});
+  mb.cone = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.0, 32, 1, true), mb.coneMat);
+  mb.cone.position.set(0, H-T-0.2-1.0, ZC); mb.cone.visible = false; body.add(mb.cone);
+
+  var sen = box(0.34, 0.12, 0.2, M(0x12a594), 0, H-T-0.07, L-0.22); body.add(sen); reg('lidsensor', i, [sen], sen);
+
+  var ls = new THREE.Group(); ls.position.set(-W/2+T+0.27, T+0.17, L-0.22);
+  ls.add(box(0.46, 0.3, 0.3, M(0x2f6fd0), 0, 0, 0));
+  var lsHorn = cyl(0.09, 0.09, 0.06, M(0xe8ecf1), 0.12, 0.02, 0.17); lsHorn.rotation.x = Math.PI/2; ls.add(lsHorn);
+  body.add(ls); reg('lidservo', i, [ls], ls);
+
+  /* flag + servo */
+  mb.flagPivot = new THREE.Group(); mb.flagPivot.position.set(W/2+0.09, 1.05, 2.35); body.add(mb.flagPivot);
+  var flagMat = M(0xd23a26, {roughness:0.5});
+  mb.flagPivot.add(box(0.06, 0.1, 1.5, flagMat, 0, 0, 0.75));
+  var plate = box(0.06, 0.5, 0.62, flagMat, 0, -0.2, 1.3); mb.flagPivot.add(plate);
+  var horn = cyl(0.14, 0.14, 0.08, M(0xe8ecf1), -0.03, 0, 0); horn.rotation.z = Math.PI/2; mb.flagPivot.add(horn);
+  var flagServo = box(0.3, 0.5, 0.46, M(0x2f6fd0), W/2-T-0.17, 1.05, 2.35); body.add(flagServo);
+  reg('flag', i, [mb.flagPivot, flagServo], plate);
+
+  /* the handwritten letter the sender puts in */
+  var paper = M(0xfbf8ef, {roughness:0.9});
+  mb.letter = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.03, 1.9), [paper, paper, new THREE.MeshStandardMaterial({map:letterTex, roughness:0.9}), paper, paper, paper]);
+  mb.letter.castShadow = true; mb.letter.visible = false; body.add(mb.letter);
+  return mb;
+}
+var MB = [buildMailbox(0, -X0), buildMailbox(1, X0)];
+
+/* ----- signal between the two ----- */
+var sigY = POST + H + 0.5;
+var curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-X0, sigY, L/2), new THREE.Vector3(0, sigY+3.2, L/2), new THREE.Vector3(X0, sigY, L/2));
+var arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({color:0x3b8cff, transparent:true, opacity:0.45}));
+arc.visible = false; scene.add(arc);
+var dots = [], dotMat = new THREE.MeshBasicMaterial({color:0x3b8cff});
+for(var di=0; di<6; di++){ var d = new THREE.Mesh(new THREE.SphereGeometry(0.13 - di*0.012, 14, 10), dotMat); d.visible = false; scene.add(d); dots.push(d); }
+
+/* ----- state ----- */
+var KEYS = ['lid0','lid1','flag0','flag1','letter0','letter1','led0','led1','out0','out1','signal','xray'];
+var P = {}, Tg = {};
+KEYS.forEach(function(k){ P[k] = 0; Tg[k] = 0; });
+P.xray = 1; Tg.xray = 1;
+var RATE = {lid:1.5, flag:1.7, letter:0.85, led:4, out:0.8, signal:0.6, xray:3.2};
+var sel = null, selMb = null, dirty = true, onScreen = true;
+var variant = 'projector', dir = 0, step = 0, playing = false, timer = null;
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var curView = 'both';
+function viewDef(){
+  var showing = Tg.out0===1 || Tg.out1===1, pj = variant==='projector';
+  if(curView==='both') return (showing && pj) ? {t:[0, 4.4, 1.0], e:[8.4, 5.7]} : {t:[0, 3.5, 1.5], e:[7.8, 4.4]};
+  var x = curView==='a' ? -X0 : X0;
+  if(showing && pj) return {t:[x, 4.6, 1.1], e:[4.6, 5.3]};      /* include the wall above the mailbox */
+  if(showing) return {t:[x, 3.75, 2.3], e:[3.1, 2.5]};            /* close on the print inside */
+  return {t:[x, 3.7, 1.7], e:[4.3, 3.9]};
+}
+var DEF_ANG = {th:0.6, ph:1.24}, angGoal = null, angByStory = false;
+function setAngGoal(a){
+  angGoal = a;
+  if(a){ var d = cam.theta - a.th; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.theta = a.th + d; }
+}
+var cam = {theta:0.6, phi:1.24, zoom:1, r:26, target:new THREE.Vector3(0, 3.5, 1.5)};
+var goalT = new THREE.Vector3();
+function fitR(e){ var tv = Math.tan(camera.fov*Math.PI/360), th = tv*camera.aspect; return Math.max(e[0]/th, e[1]/tv)*1.04; }
+function stepCam(dt, snap){
+  var v = viewDef(); goalT.set(v.t[0], v.t[1], v.t[2]);
+  var gr = fitR(v.e)*cam.zoom, k = (snap||reduce) ? 1 : 1 - Math.exp(-4.5*dt);
+  var dist = cam.target.distanceTo(goalT) + Math.abs(cam.r - gr);
+  cam.target.lerp(goalT, k); cam.r += (gr - cam.r)*k;
+  if(angGoal){
+    var dth = angGoal.th - cam.theta, dph = angGoal.ph - cam.phi;
+    cam.theta += dth*k; cam.phi += dph*k; dist += Math.abs(dth) + Math.abs(dph);
+    if(Math.abs(dth) + Math.abs(dph) < 0.002) angGoal = null;
+  }
+  return dist > 0.003;
+}
+function placeCam(){
+  var s = Math.sin(cam.phi);
+  camera.position.set(cam.target.x + cam.r*s*Math.sin(cam.theta), cam.target.y + cam.r*Math.cos(cam.phi), cam.target.z + cam.r*s*Math.cos(cam.theta));
+  camera.lookAt(cam.target);
+}
+function setView(v){ curView = v; $$('#viewSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.view===v)); }); dirty = true; }
+
+function ease(p){ return p*p*(3-2*p); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function stepParams(dt){
+  var moving = false;
+  for(var n=0;n<KEYS.length;n++){
+    var k = KEYS[n], tgt = Tg[k], cur = P[k]; if(cur===tgt) continue;
+    var base = k.replace(/\d$/,''), idx = k.slice(-1);
+    if(base==='letter' && tgt>cur && P['lid'+idx]<0.9){ moving = true; continue; }                 /* wait for the lid */
+    if(base==='flag' && tgt>cur && Tg.signal===1 && P.signal<1){ moving = true; continue; }        /* wait for the message */
+    if(base==='out' && tgt>cur && step>0 && P['lid'+idx]<0.8){ moving = true; continue; }          /* output starts when the lid opens */
+    var st = RATE[base]*dt;
+    P[k] = cur<tgt ? Math.min(tgt, cur+st) : Math.max(tgt, cur-st);
+    moving = true;
+  }
+  return moving;
+}
+function apply(now){
+  var pj = variant==='projector';
+  for(var i=0;i<2;i++){
+    var mb = MB[i];
+    mb.door.rotation.x = ease(P['lid'+i])*1.75;
+    mb.flagPivot.rotation.x = -ease(P['flag'+i])*Math.PI/2;
+    var lv = P['letter'+i], lp = ease(lv);
+    mb.letter.visible = lv>0.001;
+    mb.letter.position.set(0, T+0.03+(1-lp)*0.75, lerp(L+2.7, ZC, lp));
+    mb.letter.rotation.x = -(1-lp)*0.22;
+    var ld = P['led'+i];
+    mb.ledMat.userData.i0 = 0.15 + ld*1.7; mb.lensMat.userData.i0 = ld*0.9;
+    mb.cone.visible = ld>0.01; mb.coneMat.opacity = 0.24*ld;
+    var o = P['out'+i], eo = ease(o);
+    mb.projector.visible = pj; mb.printer.visible = !pj;
+    mb.beam.visible = pj && o>0.01; mb.beamMat.opacity = 0.2*o;
+    mb.image.visible = pj && o>0.01; mb.imageMat.opacity = Math.min(1, o*1.25);
+    mb.pjLensMat.userData.i0 = pj ? o*1.3 : 0;
+    mb.print.visible = !pj && o>0.01;
+    mb.print.position.z = lerp(ZP-0.55, ZP+0.64, eo); mb.print.rotation.x = eo*0.1;
+    var on = P.xray>0.001, m = mb.shellMat;
+    if(m.transparent!==on){ m.transparent = on; m.depthWrite = !on; m.needsUpdate = true; }
+    m.opacity = 1 - 0.8*P.xray;
+  }
+  var sigOn = P.signal>0 && P.signal<1;
+  arc.visible = sigOn;
+  for(var j=0;j<dots.length;j++){
+    var t = P.signal*1.3 - j*0.055, vis = sigOn && t>=0 && t<=1;
+    dots[j].visible = vis; if(vis) dots[j].position.copy(curve.getPoint(dir ? 1-t : t));
+  }
+  var pulse = 0.45 + 0.3*Math.sin(now*0.006);
+  for(var id in parts){
+    var hot = id===sel, ms = parts[id].mats;
+    for(var q=0;q<ms.length;q++){
+      if(hot){ ms[q].emissive.setHex(0xff4a2e); ms[q].emissiveIntensity = pulse; }
+      else { ms[q].emissive.setHex(ms[q].userData.e0); ms[q].emissiveIntensity = ms[q].userData.i0; }
+    }
+  }
+}
+
+/* ----- labels ----- */
+var tagA = $('#tagA'), tagB = $('#tagB'), tagP = $('#tagP'), v3 = new THREE.Vector3();
+function place(el, obj, dy){
+  obj.getWorldPosition(v3); v3.y += dy||0; v3.project(camera);
+  if(v3.z>1 || v3.z<-1){ el.hidden = true; return; }
+  el.hidden = false;
+  el.style.transform = 'translate(-50%,-50%) translate('+((v3.x*0.5+0.5)*wrap.clientWidth).toFixed(1)+'px,'+((-v3.y*0.5+0.5)*wrap.clientHeight).toFixed(1)+'px)';
+}
+function updateTags(){
+  place(tagA, MB[0].name, 0); place(tagB, MB[1].name, 0);
+  if(sel && parts[sel]){
+    var i = selMb!=null ? selMb : (curView==='b' ? 1 : 0);
+    tagP.textContent = App.PARTS[sel].name; place(tagP, parts[sel].anchors[i], 0.5);
+  } else { tagP.hidden = true; }
+}
+
+/* ----- theme ----- */
+function applyTheme(){
+  var cs = getComputedStyle(document.documentElement);
+  var g = function(n, f){ var v = cs.getPropertyValue(n).trim(); return v || f; };
+  MB.forEach(function(mb){
+    mb.shellMat.color.set(g('--mb-body','#2a4a70')); mb.postMat.color.set(g('--mb-post','#8b6b4a'));
+    mb.innerMat.color.set(g('--mb-inner','#6f9ad6')); mb.wallMat.color.set(g('--stage-wall','#dbe3ed'));
+  });
+  ground.material.color.set(g('--stage-ground','#bcc8d7'));
+  dirty = true;
+}
+applyTheme();
+if(window.matchMedia){ var mq = window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change', applyTheme); }
+new MutationObserver(applyTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme','class','style']});
+
+/* ----- size ----- */
+function resize(){
+  var w = wrap.clientWidth, h = wrap.clientHeight; if(!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); dirty = true;
+}
+resize(); stepCam(0, true);
+if('ResizeObserver' in window) new ResizeObserver(resize).observe(wrap); else window.addEventListener('resize', resize);
+if('IntersectionObserver' in window) new IntersectionObserver(function(es){ onScreen = es[0].isIntersecting; if(onScreen) dirty = true; }).observe(wrap);
+
+/* ----- loop ----- */
+var last = performance.now();
+function tick(now){
+  var dt = Math.min(0.05, (now-last)/1000); last = now;
+  if(onScreen && !document.hidden){
+    var moving = stepParams(dt);
+    moving = stepCam(dt) || moving;
+    if(moving || dirty || sel){ apply(now); placeCam(); renderer.render(scene, camera); updateTags(); dirty = false; }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ----- story ----- */
+function storyStep(n){
+  var f = dir, t = 1-dir, F = NAMES[f], To = NAMES[t], o = {};
+  var vf = f ? 'b' : 'a', vt = t ? 'b' : 'a';
+  if(n===1){ o['lid'+f] = 1; return {cap:'The sender opens mailbox '+F+'.', view:vf, t:o, ms:2200}; }
+  o['letter'+f] = 1;
+  if(n===2){ o['lid'+f] = 1; return {cap:'They drop in a handwritten letter.', view:vf, t:o, ms:2800}; }
+  if(n===3){ o['led'+f] = 1; o.xray = 1; return {cap:'They close the lid. A light turns on and the camera takes a snapshot of the letter.', view:vf, t:o, ms:3400}; }
+  o.signal = 1;
+  if(n===4){ o.xray = 1; return {cap:'The Raspberry Pi in mailbox '+F+' sends the snapshot to mailbox '+To+'.', view:'both', t:o, ms:2800}; }
+  if(n===5){ o['flag'+t] = 1; return {cap:'The flag on mailbox '+To+' goes up: unread mail.', view:vt, t:o, ms:2600}; }
+  o['lid'+t] = 1; o['out'+t] = 1; o.xray = 1;
+  return {cap:'The receiver opens mailbox '+To+', and the flag goes down. '+(variant==='projector'
+      ? 'The projector behind the inner wall shows the snapshot on the wall behind the mailbox.'
+      : 'The printer behind the inner wall prints the snapshot, and the print comes out inside the mailbox.'),
+    view:vt, t:o, ms:4200, ang: variant==='printer' ? {th:-0.62, ph:1.0} : null};
+}
+var ICON_PLAY = 'M4 2.5v11l9-5.5z', ICON_PAUSE = 'M4 2.5h3v11H4zM9 2.5h3v11H9z';
+function both(base){ return Tg[base+'0']===1 && Tg[base+'1']===1; }
+function syncUi(){
+  $$('#togs .tog').forEach(function(b){ var k = b.dataset.tog; b.setAttribute('aria-pressed', String(k==='xray' ? Tg.xray===1 : both(k))); });
+  $$('#steps button').forEach(function(b){ var n = +b.dataset.step; b.classList.toggle('done', step>0 && n<step); if(n===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+  $$('#variantSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.variant===variant)); });
+  $$('#dirSeg button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.dir===dir)); });
+  $('#playIcon').setAttribute('d', playing ? ICON_PAUSE : ICON_PLAY);
+  $('#playLabel').textContent = playing ? 'Pause' : step===N_STEPS ? 'Replay' : step>0 ? 'Continue' : 'Play the story';
+  var cap = $('#caption');
+  if(step>0){ cap.innerHTML = '<b>'+step+' / '+N_STEPS+'</b>'; cap.appendChild(document.createTextNode(storyStep(step).cap)); }
+  else cap.textContent = IDLE;
+}
+function setTargets(t){
+  KEYS.forEach(function(k){ Tg[k] = 0; });
+  for(var j in t) Tg[j] = t[j];
+  if(Tg.signal===0) P.signal = 0;
+  for(var i=0;i<2;i++){ if(Tg['letter'+i]===0) P['letter'+i] = 0; if(Tg['out'+i]===0) P['out'+i] = 0; }
+  dirty = true;
+}
+function goStep(n){
+  step = n;
+  var s = n>0 ? storyStep(n) : null;
+  if(n===0){ setTargets({xray:1}); setView('both'); }
+  else { setTargets(s.t); setView(s.view); }
+  if(s && s.ang){ setAngGoal(s.ang); angByStory = true; }
+  else if(angByStory){ setAngGoal(DEF_ANG); angByStory = false; }
+  syncUi();
+}
+function stopPlay(){ playing = false; if(timer){ clearTimeout(timer); timer = null; } }
+function queue(){
+  timer = setTimeout(function(){
+    if(!playing) return;
+    if(step>=N_STEPS){ stopPlay(); syncUi(); return; }
+    goStep(step+1); queue();
+  }, storyStep(step).ms);
+}
+function clearSel(){ if(sel) App.selectPart(null); }
+$('#playBtn').addEventListener('click', function(){
+  if(playing){ stopPlay(); syncUi(); return; }
+  clearSel();
+  playing = true; goStep(step===0 || step>=N_STEPS ? 1 : step+1); queue();
+});
+$('#steps').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; stopPlay(); clearSel(); goStep(+b.dataset.step); });
+$('#togs').addEventListener('click', function(e){
+  var b = e.target.closest('.tog'); if(!b) return;
+  stopPlay(); step = 0;
+  var k = b.dataset.tog;
+  if(k==='xray'){ Tg.xray = Tg.xray===1 ? 0 : 1; }
+  else {
+    var v = both(k) ? 0 : 1; Tg[k+'0'] = v; Tg[k+'1'] = v;
+    if(k==='out' && v===0){ P.out0 = 0; P.out1 = 0; }
+  }
+  dirty = true; syncUi();
+});
+function setVariant(v){ variant = v; dirty = true; if(step===N_STEPS) goStep(step); else syncUi(); }
+$('#variantSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) setVariant(b.dataset.variant); });
+$('#dirSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b || +b.dataset.dir===dir) return;
+  stopPlay(); dir = +b.dataset.dir; goStep(0);
+});
+$('#viewSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b){ selMb = null; setView(b.dataset.view); } });
+function zoomBy(f){ cam.zoom = Math.max(0.45, Math.min(1.7, cam.zoom*f)); dirty = true; }
+$('#zoomIn').addEventListener('click', function(){ zoomBy(0.84); });
+$('#zoomOut').addEventListener('click', function(){ zoomBy(1.19); });
+$('#resetBtn').addEventListener('click', function(){ stopPlay(); App.selectPart(null); angGoal = null; angByStory = false; cam.theta = DEF_ANG.th; cam.phi = DEF_ANG.ph; cam.zoom = 1; goStep(0); });
+
+/* ----- selection (called by the page) ----- */
+var pickedMb = null;
+App.three = { select:function(id){
+  sel = (id && parts[id]) ? id : null;
+  selMb = null;
+  if(sel){
+    stopPlay();
+    if(sel==='projector' || sel==='printer') variant = sel;
+    if(pickedMb!=null){ selMb = pickedMb; setView(pickedMb ? 'b' : 'a'); }
+    else if(curView==='both') setView('a');
+    if(App.PARTS[sel].inside) Tg.xray = 1;
+    syncUi();
+  }
+  pickedMb = null; dirty = true;
+} };
+
+/* ----- pointer + keys ----- */
+var ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), drag = null;
+function shown(o){ while(o){ if(!o.visible) return false; o = o.parent; } return true; }
+function pickAt(e){
+  var r = canvas.getBoundingClientRect();
+  mouse.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse, camera);
+  var hits = ray.intersectObjects(pickables, false), fallback = null;
+  for(var i=0;i<hits.length;i++){
+    var ob = hits[i].object, id = ob.userData.part; if(!shown(ob)) continue;
+    var hit = {id:id, mb:ob.userData.mb};
+    /* look through the see-through surfaces to the parts behind them */
+    if(id==='innerwall' || (id==='structure' && P.xray>0.5)){ if(!fallback) fallback = hit; continue; }
+    return hit;
+  }
+  return fallback;
+}
+canvas.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY, moved:0, id:e.pointerId}; try{ canvas.setPointerCapture(e.pointerId); }catch(_){} });
+canvas.addEventListener('pointermove', function(e){
+  if(!drag || e.pointerId!==drag.id){ if(e.pointerType==='mouse') canvas.style.cursor = pickAt(e) ? 'pointer' : ''; return; }
+  var dx = e.clientX-drag.x, dy = e.clientY-drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx)+Math.abs(dy);
+  angGoal = null; angByStory = false;
+  cam.theta -= dx*0.008; cam.phi = Math.max(0.3, Math.min(1.5, cam.phi - dy*0.006)); dirty = true;
+});
+canvas.addEventListener('pointerup', function(e){
+  if(drag && drag.id===e.pointerId && drag.moved<6){
+    var h = pickAt(e);
+    if(!h || h.id===sel) App.selectPart(null);
+    else { pickedMb = h.mb; App.selectPart(h.id); }
+  }
+  drag = null;
+});
+canvas.addEventListener('pointercancel', function(){ drag = null; });
+canvas.addEventListener('wheel', function(e){ if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomBy(e.deltaY>0 ? 1.08 : 0.93); }, {passive:false});
+canvas.addEventListener('keydown', function(e){
+  var k = e.key, used = true;
+  if(k==='ArrowLeft') cam.theta += 0.12; else if(k==='ArrowRight') cam.theta -= 0.12;
+  else if(k==='ArrowUp') cam.phi = Math.max(0.3, cam.phi-0.08); else if(k==='ArrowDown') cam.phi = Math.min(1.5, cam.phi+0.08);
+  else if(k==='+' || k==='=') zoomBy(0.88); else if(k==='-' || k==='_') zoomBy(1.14);
+  else used = false;
+  if(used){ e.preventDefault(); angGoal = null; angByStory = false; dirty = true; }
+});
+
+syncUi();
+if(App.sel) App.three.select(App.sel);
+})();
+</script>
+
+</body></html>

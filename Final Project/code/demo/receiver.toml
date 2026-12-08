@@ -1,0 +1,16 @@
+# A receiving box with no hardware, for trying the dashboard on a laptop.
+# From the project folder:  python3 -m mailbox.box --config demo/receiver.toml
+[box]
+name = "Receiving box (demo)"
+role = "receiver"
+port = 8871
+token = "demo"
+peer_url = "http://127.0.0.1:8870"
+state_dir = "demo/state-receiver"
+
+[printer]
+transport = "dryrun"                       # saves the print as a file instead of printing
+dryrun_dir = "demo/state-receiver/dryrun"
+
+[flag]
+driver = "remote"                          # the flag is wired to the sending box, as on the real ones
