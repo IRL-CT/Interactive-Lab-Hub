@@ -10,3 +10,6 @@
 .demo-hand{width:65px;height:50px}.pinch-finger{transform-origin:53px 55px;animation:finger-pinch 2s ease-in-out infinite}@keyframes finger-pinch{50%{transform:rotate(-20deg)}}@media(prefers-reduced-motion:reduce){.pinch-finger{animation:none}}
 
 #console-cue[data-glow=solid] .guide-ring.is-active{animation:none;stroke:#79d8bd;filter:drop-shadow(0 0 14px #79d8bd)}
+
+/* The live maze has one recovery checkpoint; older mock fixtures retain their markers. */
+.fixed-game #checkpoint-zone-2,.fixed-game #checkpoint-label-2{display:none!important}

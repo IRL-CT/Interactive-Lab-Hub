@@ -55,14 +55,14 @@ class LiveGameTests(unittest.TestCase):
             now = i*.02
             self.feed(now, i+1)
             self.game.tick(.02, now)
-        self.assertEqual(self.game.cleared, [0])
+        self.assertEqual(self.game.cleared, [0, 1, 2])
         self.assertEqual(self.game.phase, "NAVIGATE")
         self.game.position = {"x": 65, "y": 323}
         self.game.ingest("B", packet(100, y=900), 1.1)
         self.game.tick(.05, 1.1)
         self.assertTrue(self.game.wait_neutral)
         self.assertEqual(self.game.position, GEOMETRY["start"])
-        self.assertEqual(self.game.cleared, [0])
+        self.assertEqual(self.game.cleared, [0, 1, 2])
         self.game.tick(.05, 2)
         self.assertTrue(self.game.pause_reason(2))
         self.assertEqual(self.game.holds, {"A": 0, "B": 0})
@@ -73,11 +73,11 @@ class LiveGameTests(unittest.TestCase):
         self.game.cleared, self.game.wait_neutral, self.game.phase = [0], False, "NAVIGATE"
         self.game.position = {"x": 275, "y": 155}
         self.game.tick(.02, 1)
-        self.assertEqual((self.game.gate, self.game.checkpoint, self.game.phase), (1, 1, "COLOR_TASK"))
+        self.assertEqual((self.game.gate, self.game.checkpoint, self.game.phase), (0, 1, "NAVIGATE"))
         self.game.cleared, self.game.phase = [0, 1], "NAVIGATE"
         self.game.position = {"x": 550, "y": 165}
         self.game.tick(.02, 1)
-        self.assertEqual((self.game.gate, self.game.checkpoint), (1, 2))
+        self.assertEqual((self.game.gate, self.game.checkpoint), (0, 1))
         self.game.cleared, self.game.phase = [0, 1, 2], "NAVIGATE"
         self.game.position = dict(GEOMETRY["exit"])
         for i in range(1, 31):
@@ -154,14 +154,14 @@ class LiveGameTests(unittest.TestCase):
     def test_recalibration_preserves_checkpoint_roads_position_and_locked_tasks(self):
         self.feed(1)
         self.game.start(1)
-        self.game.checkpoint, self.game.gate = 1, 1
+        self.game.checkpoint, self.game.gate = 1, 0
         self.game.cleared = [0]
         self.game.position = {"x": 275, "y": 155}
         self.game.done["B"] = True
         before = (dict(self.game.position), list(self.game.cleared), dict(self.game.done))
         self.game.reset_calibration("A", "colors")
         self.game.tick(.05, 1)
-        self.assertEqual((self.game.checkpoint, self.game.gate, self.game.phase), (1, 1, "COLOR_TASK"))
+        self.assertEqual((self.game.checkpoint, self.game.gate, self.game.phase), (1, 0, "COLOR_TASK"))
         self.assertEqual((self.game.position, self.game.cleared, self.game.done), before)
         self.assertIn("recalibrating", self.game.pause_reason(1))
         with self.assertRaises(ValueError):
@@ -198,36 +198,30 @@ class LiveGameTests(unittest.TestCase):
         self.assertFalse(self.game.done["B"])
         self.game.manual_confirm("B", 0, 1)
         self.game.tick(.02, 1)
-        self.assertEqual(self.game.cleared, [0])
+        self.assertEqual(self.game.cleared, [0, 1, 2])
         self.assertTrue(all(self.game.manual_confirmed.values()))
         with self.assertRaises(ValueError):
             self.game.manual_confirm("A", 0, 1)
 
-    def test_exactly_two_color_rounds_unlock_all_three_map_segments(self):
+    def test_one_scan_one_checkpoint_and_exit_completion(self):
         self.feed(1)
         self.game.start(1)
-        for player in "AB":
-            self.game.manual_confirm(player, 0, 1)
-        self.game.tick(.02, 1)
-        self.assertEqual(self.game.cleared, [0])
-        self.game.phase, self.game.wait_neutral = "NAVIGATE", False
-        self.game.position = {"x": 275, "y": 155}
-        self.game.tick(.02, 1)
-        self.assertEqual((self.game.gate, self.game.phase), (1, "COLOR_TASK"))
-        for player in "AB":
-            self.game.manual_confirm(player, 1, 1)
-        self.game.tick(.02, 1)
-        self.assertEqual(self.game.cleared, [0,1,2])
-        self.game.phase, self.game.wait_neutral = "NAVIGATE", False
-        self.game.position = {"x": 550, "y": 165}
-        self.game.tick(.02, 1)
-        self.assertEqual((self.game.checkpoint, self.game.gate, self.game.phase), (2,1,"NAVIGATE"))
-        self.assertEqual(self.game.snapshot("A", 1, 1)["publicState"]["navigation"]["colorRoundCount"], 2)
-        self.game.position = dict(GEOMETRY["exit"])
+        for player in 'AB':self.game.manual_confirm(player,0,1)
+        self.game.tick(.02,1)
+        self.assertEqual(self.game.cleared,[0,1,2])
+        self.game.phase,self.game.wait_neutral='NAVIGATE',False
+        self.game.position={'x':275,'y':155};self.game.tick(.02,1)
+        self.assertEqual((self.game.checkpoint,self.game.gate,self.game.phase),(1,0,'NAVIGATE'))
+        # The old second art marker must never become another recovery checkpoint.
+        self.game.position={'x':550,'y':165};self.game.tick(.02,1)
+        self.assertEqual(self.game.checkpoint,1)
+        nav=self.game.snapshot('A',1,1)['publicState']['navigation']
+        self.assertEqual(nav['checkpointCount'],1)
+        self.assertEqual(nav['colorRoundCount'],1)
+        self.game.position=dict(GEOMETRY['exit'])
         for i in range(30):
-            self.feed(1+i*.02, i+2)
-            self.game.tick(.02, 1+i*.02)
-        self.assertEqual(self.game.phase, "COMPLETE")
+            self.feed(1+i*.02,i+2);self.game.tick(.02,1+i*.02)
+        self.assertEqual(self.game.phase,'COMPLETE')
 
     def test_capture_uses_recent_window_not_old_position(self):
         self.game.calibration["A"] = {}

@@ -24,17 +24,18 @@ class BrightnessTests(unittest.TestCase):
         self.assertTrue(self.game.ready('B'))
         self.game.calibration['B'].pop('bright')
         self.assertFalse(self.game.ready('B'))
-    def test_two_cooperative_rounds_bright_then_dark(self):
-        self.feed(0,1,100);self.game.start(0)
-        for i in range(1,9):self.feed(i*.05,i+1,100);self.game.tick(.05,i*.05)
-        self.assertEqual(self.game.cleared,[0])
-        self.game.phase='NAVIGATE';self.game.wait_neutral=False
-        self.game.position={'x':275,'y':155};self.game.tick(.01,.4)
-        self.assertEqual(self.game.gate,1)
-        for i in range(10,18):self.feed(i*.05,i+1,100,(48,48,4));self.game.tick(.05,i*.05)
+    def test_one_cooperative_scan_requires_red_and_bright_then_no_second_scan(self):
+        self.feed(0,1,0);self.game.start(0)
+        for i in range(1,9):self.feed(i*.05,i+1,0);self.game.tick(.05,i*.05)
         self.assertTrue(self.game.done['A']);self.assertFalse(self.game.done['B'])
-        for i in range(18,26):self.feed(i*.05,i+1,0,(48,48,4));self.game.tick(.05,i*.05)
+        self.assertEqual(self.game.cleared,[])
+        for i in range(10,18):self.feed(i*.05,i+1,100);self.game.tick(.05,i*.05)
         self.assertEqual(self.game.cleared,[0,1,2])
+        self.game.phase='NAVIGATE';self.game.wait_neutral=False
+        self.game.position={'x':275,'y':155};self.game.tick(.01,.85)
+        self.assertEqual(self.game.gate,0)
+        self.assertEqual(self.game.checkpoint,1)
+        self.assertEqual(self.game.phase,'NAVIGATE')
     def test_b_recalibration_preserves_progress_and_cancel_restores_light_refs(self):
         self.feed(1,1,100);self.game.start(1)
         self.game.cleared=[0];self.game.position={'x':200,'y':200}

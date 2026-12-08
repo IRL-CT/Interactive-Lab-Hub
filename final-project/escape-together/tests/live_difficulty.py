@@ -1,4 +1,4 @@
-"""Maze difficulty follows its three route segments, not its two color rounds."""
+"""Maze difficulty follows its two navigation legs and its one shared scan."""
 import json
 import math
 import unittest
@@ -14,25 +14,24 @@ class DifficultyTests(unittest.TestCase):
         game.ingest('B',packet(y=y),1)
         game.started,game.wait_neutral,game.phase = True,False,'NAVIGATE'
         game.cleared = [0,1,2]
-        game.checkpoint,game.gate = checkpoint,min(checkpoint,1)
+        game.checkpoint,game.gate = checkpoint,0
         game.position = dict(GEOMETRY['start'] if not checkpoint else GEOMETRY['checkpoints'][checkpoint-1])
         game.position.pop('id',None)
         return game
 
     def test_same_small_push_moves_progressively_farther(self):
         distances=[]
-        for checkpoint in range(3):
+        for checkpoint in range(2):
             game=self.game(checkpoint,x=700)
             before=dict(game.position)
             game.tick(.02,1)
             distances.append(game.position['x']-before['x'])
             self.assertEqual(game.position['y'],before['y'])
         self.assertGreater(distances[0],0)
-        self.assertAlmostEqual(distances[1]/distances[0],1.5)
-        self.assertAlmostEqual(distances[2]/distances[0],2.0)
+        self.assertAlmostEqual(distances[1]/distances[0],2.0)
 
     def test_diagonal_remains_normalized_and_neutral_never_drifts(self):
-        for checkpoint,multiplier in enumerate((1.6,2.4,3.2)):
+        for checkpoint,multiplier in enumerate((1.6,3.2)):
             game=self.game(checkpoint,x=900,y=100)
             before=dict(game.position)
             game.tick(.02,1)
@@ -45,7 +44,7 @@ class DifficultyTests(unittest.TestCase):
 
     def test_same_input_near_wall_is_less_forgiving_on_final_segment(self):
         easy=self.game(0,y=100)
-        hard=self.game(2,y=100)
+        hard=self.game(1,y=100)
         # Backtracking is possible on revealed roads; use the same boundary position
         # and input to isolate movement response from the road's decorative geometry.
         for game in (easy,hard):
@@ -55,57 +54,52 @@ class DifficultyTests(unittest.TestCase):
         self.assertEqual(hard.phase,'REVEAL')
         self.assertTrue(hard.wait_neutral)
         self.assertIn('Off the path',hard.notice)
-        self.assertEqual(hard.position,{'x':550,'y':165})
+        self.assertEqual(hard.position,{'x':275,'y':155})
         self.assertEqual(hard.movement_multiplier(),3.2)
         # Held input cannot immediately move again after a failure.
         hard.tick(.05,1)
-        self.assertEqual(hard.position,{'x':550,'y':165})
+        self.assertEqual(hard.position,{'x':275,'y':155})
 
     def test_checkpoints_change_profile_and_restart_restores_easy(self):
         game=self.game(0)
         game.position={'x':275,'y':155}
         game.tick(.02,1)
         self.assertEqual(game.checkpoint,1)
-        self.assertEqual(game.movement_multiplier(),2.4)
+        self.assertEqual(game.movement_multiplier(),3.2)
         game.phase,game.wait_neutral='NAVIGATE',False
-        game.position={'x':550,'y':165}
+        game.position={'x':275,'y':155}
         game.tick(.02,1)
         nav=game.snapshot('A',1,1)['publicState']['navigation']
-        self.assertEqual(nav['segmentIndex'],2)
-        self.assertEqual(nav['colorRoundCount'],2)
+        self.assertEqual(nav['segmentIndex'],1)
+        self.assertEqual(nav['colorRoundCount'],1)
         self.assertEqual(nav['movementMultiplier'],3.2)
         self.assertEqual(nav['difficulty'],'Hard')
-        self.assertEqual(game.gate,1)
+        self.assertEqual(game.gate,0)
         game.reset()
         self.assertEqual(game.movement_multiplier(),1.6)
 
     def test_horizontal_and_vertical_receive_equal_boosts(self):
-        for checkpoint in range(3):
+        for checkpoint in range(2):
             horizontal=self.game(checkpoint,x=900)
             vertical=self.game(checkpoint,y=100)
             hx,vy=horizontal.position['x'],vertical.position['y']
             horizontal.tick(.02,1);vertical.tick(.02,1)
             self.assertAlmostEqual(horizontal.position['x']-hx,vertical.position['y']-vy)
 
-    def test_new_attempt_requires_fresh_sensors_and_keeps_joystick_setup(self):
-        game=self.game(2)
-        joystick={p:{k:game.calibration[p][k] for k in ('neutral','right','down')} for p in 'AB'}
-        self.assertTrue(all(game.ready(p) for p in 'AB'))
+    def test_new_attempt_reuses_references_and_explicit_recalibration_keeps_progress(self):
+        game=self.game(1)
+        saved=json.loads(json.dumps(game.calibration))
         game.prepare_navigation()
         self.assertFalse(game.started)
         self.assertEqual(game.checkpoint,0)
-        for p in 'AB':
-            self.assertFalse(game.ready(p))
-            self.assertEqual(game.calibration[p],joystick[p])
-            self.assertFalse(game.history[p])
-        with self.assertRaises(ValueError):game.start(1)
-        # A completed camera/voice session never supplies the missing maze references.
-        game.calibration['A'].update({k:REFS[k] for k in ('empty','red','yellow','blue')})
-        self.assertTrue(game.ready('A'))
-        self.assertFalse(game.ready('B'))
-        with self.assertRaises(ValueError):game.start(1)
-        game.calibration['B'].update(bright=100,dark=0)
+        self.assertEqual(game.calibration,saved)
+        self.assertTrue(all(game.ready(p) for p in 'AB'))
         game.start(1)
-        self.assertTrue(game.started)
-        game.prepare_navigation()
-        self.assertFalse(any(game.ready(p) for p in 'AB'))
+        game.cleared=[0,1,2];game.checkpoint=1;game.position={'x':275,'y':155}
+        game.reset_calibration('B','colors')
+        self.assertFalse(game.ready('B'))
+        self.assertTrue(game.ready('A'))
+        self.assertEqual(game.checkpoint,1)
+        self.assertEqual(game.cleared,[0,1,2])
+        game.cancel_calibration('B')
+        self.assertEqual(game.calibration,saved)

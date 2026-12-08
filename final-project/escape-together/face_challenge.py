@@ -7,8 +7,6 @@ import statistics
 
 FACE_ROUNDS = (
     {'name':'The sleepy face', 'mode':'eyes-mouth', 'hand':'eye openness', 'mouth':'mouth opening', 'A':.55, 'B':.45},
-    {'name':'The surprised face', 'mode':'brows-width', 'hand':'eyebrow height', 'mouth':'mouth width', 'A':.8, 'B':.7},
-    {'name':'The cheeky face', 'mode':'tilt-smile', 'hand':'head tilt', 'mouth':'smile curve', 'A':.25, 'B':.8},
 )
 
 

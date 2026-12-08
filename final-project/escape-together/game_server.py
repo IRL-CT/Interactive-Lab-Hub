@@ -23,11 +23,11 @@ from websockets.exceptions import ConnectionClosed, WebSocketException
 
 ROOT = Path(__file__).resolve().parent
 COLORS = ("red", "yellow", "blue", "empty")
-TARGETS = ({"A": "red", "B": "bright"}, {"A": "yellow", "B": "dark"})
-UNLOCKS = ((0,), (1, 2))
+TARGETS = ({"A": "red", "B": "bright"},)
+UNLOCKS = ((0, 1, 2),)
 NAVIGATION_BASE_SPEED = 110
-NAVIGATION_MULTIPLIERS = (1.6, 2.4, 3.2)
-NAVIGATION_DIFFICULTY = ('Easy', 'Medium', 'Hard')
+NAVIGATION_MULTIPLIERS = (1.6, 3.2)
+NAVIGATION_DIFFICULTY = ('Easy', 'Hard')
 
 
 def number(value, low, high):
@@ -55,6 +55,8 @@ class Game:
         self.invert_horizontal = False
         self.invert_horizontal_b = True
         self.geometry = geometry
+        # Retain the curved artwork; only its first marker is a live recovery point.
+        self.checkpoints = geometry["checkpoints"][:1]
         self.calibration = calibration if calibration is not None else {"A": {}, "B": {}}
         self.inputs = {p: None for p in "AB"}
         self.history = {p: deque(maxlen=40) for p in "AB"}
@@ -96,11 +98,9 @@ class Game:
         self.reveal_until = 0.0
 
     def prepare_navigation(self):
-        """New maze attempt: retain joystick setup, require current room light/color samples."""
+        """Reuse saved references; recalibration is an explicit player choice."""
         self.reset()
-        for player in 'AB':
-            self.reset_calibration(player, 'colors')
-        self.notice = 'Calibrate colors and brightness for this game, then both players get ready.'
+        self.notice = 'Using saved setup. Waiting for both players and their controllers.'
 
     def ingest(self, player, data, now):
         if not isinstance(data, dict) or data.get("type") != "hardware_input":
@@ -394,10 +394,10 @@ class Game:
             if all(self.inside(point, self.cleared) for point in swept):
                 self.position = dict(zip(("x", "y"), candidate))
                 self.notice = "A guides horizontally; B guides vertically."
-            elif all(self.inside(point, range(3)) for point in swept):
+            elif all(self.inside(point, range(len(self.paths))) for point in swept):
                 self.notice = "Scan both colors to reveal the next path."
             else:
-                self.position = dict(self.geometry["checkpoints"][self.checkpoint-1]
+                self.position = dict(self.checkpoints[self.checkpoint-1]
                                      if self.checkpoint else self.geometry["start"])
                 self.position.pop("id", None)
                 self.phase, self.wait_neutral = "REVEAL", True
@@ -405,8 +405,8 @@ class Game:
                 self.notice = "Off the path! Back to checkpoint. Release both joysticks."
                 return
         point = (self.position["x"], self.position["y"])
-        if self.checkpoint < 2 and self.checkpoint in self.cleared:
-            target = self.geometry["checkpoints"][self.checkpoint]
+        if self.checkpoint < len(self.checkpoints) and self.checkpoint in self.cleared:
+            target = self.checkpoints[self.checkpoint]
             if distance(point, (target["x"], target["y"])) <= 18:
                 self.checkpoint += 1
                 if self.checkpoint < len(TARGETS):
@@ -417,7 +417,7 @@ class Game:
                 else:
                     self.notice = "Final checkpoint reached. Keep guiding the piece to the exit."
         target = self.geometry["exit"]
-        if self.checkpoint == 2 and 2 in self.cleared and distance(point, (target["x"], target["y"])) <= 22 and neutral:
+        if self.checkpoint == len(self.checkpoints) and len(self.paths)-1 in self.cleared and distance(point, (target["x"], target["y"])) <= 22 and neutral:
             self.exit_hold += dt
             self.notice = "Hold both joysticks at neutral to finish."
             if self.exit_hold >= 0.5:
@@ -447,6 +447,7 @@ class Game:
                     "targets": TARGETS[self.gate], "gateCompleted": dict(self.done),
                     "colorRoundCount": len(TARGETS), "manualConfirmed": dict(self.manual_confirmed),
                     "segmentIndex":self.checkpoint, "segmentCount":len(NAVIGATION_MULTIPLIERS),
+                    "checkpointCount":len(self.checkpoints),
                     "movementMultiplier":self.movement_multiplier(),
                     "difficulty":NAVIGATION_DIFFICULTY[min(self.checkpoint, len(NAVIGATION_DIFFICULTY)-1)],
                     "scanProgress": {p: min(1, self.holds[p] / 0.3) for p in "AB"},
@@ -550,7 +551,7 @@ async def run(args):
         temp.write_text(json.dumps(game.calibration, indent=2))
         temp.replace(calibration_path)
 
-    # Disk references must never bypass fresh pre-game color/light calibration.
+    # Valid saved references are reused; players can recalibrate explicitly.
     game.prepare_navigation()
 
     async def sensor(player, url):
@@ -993,6 +994,13 @@ async def run(args):
                 last = time.monotonic()
                 while True:
                     now = time.monotonic()
+                    if session['challenge']==2 and not session['proposal'] and not game.started and not any(game.recalibrating.values()):
+                        # Selecting/restarting already required both players' consent.
+                        # Once saved setup and live inputs are ready, no extra setup/start screen.
+                        try:
+                            game.start(now)
+                        except ValueError:
+                            pass
                     if not session['proposal']:
                         face.tick(now - last, now, camera_views)
                         game.tick(now - last, now)

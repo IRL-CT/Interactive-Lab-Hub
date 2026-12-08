@@ -28,7 +28,7 @@ const complete=document.createElement('section');complete.id='live-success';comp
 complete.innerHTML=`<div class="paper-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="success-seal" aria-hidden="true">★</div>
  <p class="flow-eyebrow">03 / MADE IT, TOGETHER</p><h1 id="success-title" tabindex="-1">Path cleared.<br>Teamwork unlocked.</h1>
  <p class="flow-lead">Challenge 2 completed! You matched colors and light, then guided each other all the way home.</p>
- <p class="success-checks">✓ All three paths revealed &nbsp; ✓ Both checkpoints reached</p><div class="success-actions"><a id="live-next-puzzle" class="flow-primary">Continue to Challenge 3 →</a><button id="live-play-again" class="flow-primary" type="button">Play again →</button></div>`;
+ <p class="success-checks">✓ Path revealed &nbsp; ✓ Checkpoint reached</p><div class="success-actions"><a id="live-next-puzzle" class="flow-primary">Continue to Challenge 3 →</a><button id="live-play-again" class="flow-primary" type="button">Play again →</button></div>`;
 main.append(complete);
 const tools=document.createElement('details');tools.id='live-settings';tools.className='live-settings';
 tools.innerHTML=`<summary>Controller settings &amp; diagnostics</summary><p id="live-hardware"></p>
@@ -120,7 +120,7 @@ function render(state){
  if(joy){$('live-x').value=joy.x;$('live-y').value=joy.y;}
  $('setup-kicker').textContent=ownRecal?'RECALIBRATE / PROGRESS SAVED':'01 / GET READY';
  $('setup-title').textContent=ownRecal?'Fine-tune. Pick up where you left off.':who==='A'?'Let’s learn your colors.':'Let’s learn your light.';
- $('setup-lead').textContent=ownRecal?'Follow the prompts to recalibrate. Your position and progress are kept.':who==='A'?'Show your colors once so the window can learn them. Your stick is already set up.':'Uncover the little window, then cover it. Your stick is already set up.';
+ $('setup-lead').textContent=ownRecal?'Follow the prompts to recalibrate. Your position and progress are kept.':own.ready?'Your saved setup is ready. The game starts when both players are connected.':who==='A'?'First-time setup: show your colors once. Future games reuse this setup.':'First-time setup: uncover the window, then cover it. Future games reuse this setup.';
  if(ownRecal)$('partner-ready').textContent=`Position saved at checkpoint ${nav.lastReachedCheckpoint}. Your revealed roads and completed scans are kept.`;
  $('live-start').textContent=ownRecal?'Resume saved game →':'Start challenge →';
  $('live-start').disabled=ownRecal?(busy||Boolean(own.capturing)||!own.ready||!own.online):(pub.started||busy||Boolean(hardware.A.capturing)||Boolean(hardware.B.capturing)||!hardware.A.ready||!hardware.B.ready||!hardware.A.online||!hardware.B.online||!state.partnerConnected);
@@ -131,13 +131,13 @@ function render(state){
  $('scan-help').hidden=next!=='color';
  $('live-manual-color').disabled=ownDone||state.paused||busy||Boolean(own.capturing);
  $('live-color-recalibrate').disabled=busy||Boolean(own.capturing);
- $('challenge-kicker').textContent=`02 / ${next==='color'?'FIND THE COLORS':next==='reveal'?'PATH UNLOCKED':'MOVE TOGETHER'} · SCAN ROUND ${nav.gateIndex+1} OF ${nav.colorRoundCount||2}`;
+ $('challenge-kicker').textContent=`02 / ${next==='color'?'FIND THE COLORS':next==='reveal'?'PATH UNLOCKED':'MOVE TOGETHER'} · ONE SHARED TASK`;
  $('challenge-title').textContent=next==='color'?(ownDone?'Your color is locked.':`Find something ${String(nav.targets[who]).toUpperCase()}.`):next==='reveal'?'A new path is open!':'Guide the piece together.';
  $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold an object of that color over the little window until it lights up.'):next==='reveal'?'Release both joysticks. Get ready to move together.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
  const segment=Number.isInteger(nav.segmentIndex)?nav.segmentIndex:nav.lastReachedCheckpoint;
- const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1.6,2.4,3.2][segment]||1.6;
- const difficulty=nav.difficulty||['Easy','Medium','Hard'][segment]||'Easy';
- $('map-caption').textContent=next==='color'?'Your route · scan both colors to reveal the next path':`Path ${segment+1} / 3 · ${['Gentle','Quick','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
+ const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1.6,3.2][segment]||1.6;
+ const difficulty=nav.difficulty||['Easy','Hard'][segment]||'Easy';
+ $('map-caption').textContent=next==='color'?'Show red and light to reveal the whole path':`Path ${segment+1} / ${nav.segmentCount||2} · ${['Gentle','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
  $('steering-guide').hidden=next==='color';$('steering-own').textContent=who==='A'?'← YOU →':'↑ YOU ↓';$('steering-partner').textContent=who==='A'?'↑ PARTNER ↓':'← PARTNER →';$('nav-phase-message').textContent=pub.notice;
  for(const p of ['A','B']){$('scan-progress-'+p).value=nav.gateCompleted[p]?1:nav.scanProgress?.[p]||0;$('color-card-'+p).classList.toggle('is-locked',nav.gateCompleted[p]);$('color-status-'+p).textContent=nav.gateCompleted[p]?(nav.manualConfirmed?.[p]?'✓ Manually confirmed':'✓ Color locked'):p===who?'Hold your object over the little window':'Partner is searching…';}
  if(nav.targets.B==='bright'||nav.targets.B==='dark'){

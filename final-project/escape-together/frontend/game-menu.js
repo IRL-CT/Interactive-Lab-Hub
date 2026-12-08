@@ -51,7 +51,7 @@
     const ownReady = proposal.ready[player] === true;
     const partnerReady = proposal.ready[player === 'A' ? 'B' : 'A'] === true;
     $('game-menu-title').textContent = label;
-    $('game-menu-description').textContent = proposal.challenge===2&&['select','restart'].includes(proposal.action)?'Both players must be ready. Then show your colors or light to the little window.':'The game is paused. It continues when both of you are ready.';
+    $('game-menu-description').textContent = proposal.challenge===2&&['select','restart'].includes(proposal.action)?'Both players must be ready. Your saved setup loads automatically. Use Recalibrate if needed.':'The game is paused. It continues when both of you are ready.';
     for (const p of ['A','B']) {
       $('game-ready-'+p).textContent = `Player ${p}${p===player?' · You':''}: ${proposal.ready[p]?'✓ Ready':'Waiting to be ready'}`;
       $('game-ready-'+p).classList.toggle('is-ready', proposal.ready[p]);

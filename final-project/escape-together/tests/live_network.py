@@ -104,7 +104,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         with urlopen(f"http://127.0.0.1:{http_port}{path}", timeout=3) as response:
                             return response.read().decode()
                     self.assertIn('href="/join/A?choose=1"', await asyncio.to_thread(fetch_page))
-                    self.assertIn('src="live-connection.js?v=4"', await asyncio.to_thread(fetch_page, "/?mock=1"))
+                    self.assertIn('src="live-connection.js?v=5"', await asyncio.to_thread(fetch_page, "/?mock=1"))
 
                     def api(path, method="GET"):
                         try:
@@ -154,21 +154,14 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                             for ws in (a,b):
                                 self.assertTrue((await command(ws, {'type':'face_capture','step':step}))["ok"])
                         self.assertTrue((tmp/'camera-calibration.json').exists())
-                        for index,targets in enumerate(((.55,.45),(.8,.7),(.25,.8))):
+                        for index,targets in enumerate(((.55,.45),)):
                             self.frames['A']['camera']['value']=.1+targets[0]
                             self.frames['B']['camera']['value']=.02+targets[1]*.4
                             matched=await receive(a,lambda m:m.get('cameraState',{}).get('roundIndex')==index and m['cameraState'].get('roundDone'))
                             self.assertEqual(matched['cameraState']['preview'],'YWJj')
                             self.assertNotIn('ZGVm',json.dumps(matched))
-                            self.assertEqual(matched['cameraState']['done'],index==2)
+                            self.assertEqual(matched['cameraState']['done'],True)
                             await receive(b,lambda m:m.get('cameraState',{}).get('roundIndex')==index and m['cameraState'].get('roundDone'))
-                            if index<2:
-                                self.assertIn('Waiting',(await command(a,{'type':'face_next','roundIndex':index}))['message'])
-                                waiting=await receive(b,lambda m:m.get('session',{}).get('proposal'))
-                                self.assertEqual(waiting['cameraState']['roundIndex'],index)
-                                self.assertTrue((await command(b,{'type':'session_ready','proposalId':waiting['session']['proposal']['id']}))['ok'])
-                                await receive(a,lambda m:m.get('cameraState',{}).get('roundIndex')==index+1)
-                                self.assertFalse((await command(a,{'type':'face_next','roundIndex':index}))['ok'])
                         for ws in (a,b):
                             self.assertTrue((await command(ws, {'type':'select_challenge','challenge':2}))['ok'])
                     async with connect(f"ws://127.0.0.1:{ws_port}/?{urlsplit(links['A']).query}") as a, \
@@ -187,6 +180,7 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         for step,clear in [('bright',100),('dark',0)]:
                             self.frames['B']['colorRaw']={'r':clear,'g':0,'b':0,'clear':clear}
                             self.assertTrue((await command(b, {'type':'calibrate','step':step}))['ok'])
+                        await receive(a,lambda m:m.get('publicState',{}).get('started'))
                         saved = json.loads((tmp / "calibration.json").read_text())
                         self.assertIn("blue", saved["A"])
                         self.assertIn("neutral", saved["B"])
@@ -201,12 +195,12 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                                    "blue": (10, 10, 80)}.get(step, (50, 50, 50))
                             self.frames["A"]["colorRaw"] = dict(zip(("r", "g", "b", "clear"), (*rgb, sum(rgb))))
                             self.assertIn("Saved", (await command(a, {"type": "calibrate", "step": step}))["message"])
-                        self.assertIn('Waiting', (await command(a, {'type':'start'}))['message'])
-                        self.assertIn('Challenge started', (await command(b, {'type':'start'}))['message'])
+                        self.assertTrue((await command(a, {'type':'resume_calibration'}))['ok'])
+                        await receive(a,lambda m:m.get('publicState',{}).get('started'))
                         self.assertEqual((await asyncio.to_thread(api, "/api/maintenance/begin", "POST"))[0], 409)
                         self.frames["A"]["colorRaw"] = {"r": 80, "g": 10, "b": 10, "clear": 100}
                         self.frames["B"]["colorRaw"] = {"r": 33, "g": 33, "b": 34, "clear": 100}
-                        state = await receive(a, lambda m: m.get("publicState", {}).get("navigation", {}).get("clearedSegments") == [0])
+                        state = await receive(a, lambda m: m.get("publicState", {}).get("navigation", {}).get("clearedSegments") == [0,1,2])
                         self.assertEqual(state["currentPlayer"], "A")
                         saved_position = state["publicState"]["navigation"]["position"]
                         notice = await command(a, {"type": "reset_calibration", "scope": "colors"})
@@ -215,13 +209,13 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
                         self.assertTrue(paused_setup["paused"])
                         self.assertTrue(paused_setup["publicState"]["started"])
                         self.assertEqual(paused_setup["publicState"]["navigation"]["position"], saved_position)
-                        self.assertEqual(paused_setup["publicState"]["navigation"]["clearedSegments"], [0])
+                        self.assertEqual(paused_setup["publicState"]["navigation"]["clearedSegments"], [0,1,2])
                         self.assertTrue((await command(a, {"type": "cancel_calibration"}))["ok"])
                         resumed = await receive(a, lambda m: "publicState" in m and not m["publicState"]["hardware"]["A"]["recalibrating"])
-                        self.assertEqual(resumed["publicState"]["navigation"]["clearedSegments"], [0])
+                        self.assertEqual(resumed["publicState"]["navigation"]["clearedSegments"], [0,1,2])
                         await b.close()
                         paused = await receive(a, lambda m: m.get("paused") and not m.get("partnerConnected", True))
-                        self.assertEqual(paused["publicState"]["navigation"]["clearedSegments"], [0])
+                        self.assertEqual(paused["publicState"]["navigation"]["clearedSegments"], [0,1,2])
                         self.assertIn('Waiting', (await command(a, {'type':'restart'}))['message'])
                         wait_state = await receive(a, lambda m:m.get('session',{}).get('proposal'))
                         self.assertTrue((await command(a, {'type':'session_cancel','proposalId':wait_state['session']['proposal']['id']}))['ok'])

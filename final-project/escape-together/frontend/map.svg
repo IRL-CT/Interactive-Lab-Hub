@@ -1,4 +1,4 @@
-<svg class="navigation-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="A winding paper path with two checkpoints and an exit">
+<svg class="navigation-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="A winding paper path leading to an exit">
 <!-- Editable decorative paper landscape; independent of route geometry. -->
 <defs>
 <mask id="landscape-clearance"><rect width="800" height="450" fill="white"/><path d="M 65 350 C 170 350 125 155 275 155" fill="none" stroke="black" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/><path d="M 275 155 C 350 155 325 330 405 330 C 485 330 475 165 550 165" fill="none" stroke="black" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/><path d="M 550 165 C 635 165 610 315 735 315" fill="none" stroke="black" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/></mask>

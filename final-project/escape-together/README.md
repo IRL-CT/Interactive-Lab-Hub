@@ -1,3 +1,17 @@
+# Short final playthrough
+
+Game 1 now ends after the original eye/mouth face match. Game 2 now has one shared
+red/bright scan and one recovery checkpoint. All road artwork is revealed by that
+one scan; the second legacy marker is hidden/inactive in live play. Movement is
+1.6x before the checkpoint and 3.2x afterward. The three artwork pieces remain
+unchanged for map geometry and legacy mock regression coverage.
+
+Selecting/restarting Game 2 reuses saved color/light/stick references. After both
+players agree and their controllers reconnect, the server starts automatically.
+Missing references on a first installation still require setup; explicit Recalibrate
+remains available and preserves the current game position/progress. Game 3 is unchanged.
+The following dated notes describe earlier iterations; use ARCHIVE.md for current rules.
+
 > **Current final-design archive:** [Rebuild Escape Together from scratch](../ARCHIVE.md). This README preserves implementation history; the archive guide supersedes conflicting older setup/status notes.
 
 # Illustrated machine tutorial and button guidance

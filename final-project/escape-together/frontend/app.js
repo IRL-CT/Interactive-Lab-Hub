@@ -54,7 +54,7 @@
       const f=state.publicState.face || {};
       drawFace('target',f.targetEye,f.targetMouth,f.mode); drawFace('current',f.eye,f.mouth,f.mode);
       if(f.roundCount){
-        $('face-completed').textContent=state.phase==='COMPLETE'?'All three faces matched!':`Face ${f.roundIndex+1} matched!`;
+        $('face-completed').textContent=state.phase==='COMPLETE'?'Face matched!':`Face ${f.roundIndex+1} matched!`;
       }
       for (const part of ['eye','mouth']) {
         const valid=f[part+'Valid']===true, node=$(part+'-valid');
@@ -84,7 +84,7 @@
         else if(!isClear || lastCleared===null) fog.classList.remove('fog-reveal');
       }
       for (let i=1;i<=2;i++) {
-        const visible=clearedSet.has(i-1);
+        const visible=i<=(n.checkpointCount??2)&&clearedSet.has(i-1);
         $('checkpoint-zone-'+i).style.display=visible?'':'none';
         $('checkpoint-label-'+i).style.display=visible?'':'none';
       }

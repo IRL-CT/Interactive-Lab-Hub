@@ -18,11 +18,11 @@ Two players use matching handmade tabletop consoles and separate browser views. 
 
 | Game | Player A | Player B | Completion |
 | --- | --- | --- | --- |
-| Face to face | Camera measures thumb–index spacing; controls one face feature | Camera measures mouth opening; controls the other feature | Match each of three shared target faces together for 1.2 seconds |
-| Guide together | Find red/yellow objects; steer left/right | Show bright/dark to the sensor; steer up/down | Both environmental tasks reveal the route; reach the exit via two checkpoints |
+| Face to face | Camera measures thumb–index spacing; controls one face feature | Camera measures mouth opening; controls the other feature | Match the original target face together for 1.2 seconds |
+| Guide together | Find a red object; steer left/right | Show light to the sensor; steer up/down | One shared environmental task reveals the whole route; reach the exit via one checkpoint |
 | Picture & voice | First decodes the partner's private pictures; then describes | First describes private pictures; then decodes | Open two symbol locks, swapping jobs after the first |
 
-The three face rounds reuse continuous hand/mouth input to animate eyes/mouth, eyebrows/mouth width, and head tilt/smile. These are game mappings: the software does not independently recognize eyebrow movement or smiles. The maze has **three road segments, two environmental scan rounds and two checkpoints**. Red/bright reveals segment 1; yellow/dark reveals segments 2 and 3. Response grows from 1.6× to 2.4× to 3.2× along the route, on both axes.
+Game 1 keeps only the original eye/mouth face match: A's finger spacing changes the eyes and B's mouth opening changes the mouth. Game 2 has one shared red/bright task, one recovery checkpoint and two navigation legs. Both players must finish their own task to reveal the entire road. Movement response is 1.6× before the checkpoint and 3.2× after it, equally on both axes. The canonical artwork retains three connected curved road pieces and two original marker anchors for legacy mock tests; only the first marker is active/visible in live play, and no second scan occurs.
 
 ## 2. Parts, enclosure and connections
 
@@ -113,13 +113,13 @@ The first visit shows four illustrated, animated control cards. Choosing a game 
 
 ### Game 1
 
-A shows a whole hand, palm toward the camera, then saves comfortable pinched/spread poses. B saves closed/open mouth poses while facing the camera. Hold each pose still while saving. Both inputs must be tracked and near their target together until the progress bar fills. Select the next face, then both confirm readiness. Complete three faces. Use comfortable ranges rather than exaggerated movements.
+A shows a whole hand, palm toward the camera, then saves comfortable pinched/spread poses. B saves closed/open mouth poses while facing the camera. Hold each pose still while saving. Both inputs must be tracked and near their target together until the progress bar fills. The first successful shared match completes Game 1; there are no additional faces. Use comfortable ranges rather than exaggerated movements.
 
 ### Game 2
 
-Follow the guided neutral → right → down stick setup when needed. A then captures background/empty, red, yellow and blue samples under the current lighting. B captures uncovered/bright and covered/dark samples. Blue is a reference sample even though the two final scan tasks use red and yellow. Every new maze attempt requires fresh color/light setup; saved stick setup is retained.
+Follow the guided neutral → right → down stick setup when needed. A then captures background/empty, red, yellow and blue samples under the current lighting. B captures uncovered/bright and covered/dark samples. These references are learned once and saved. On later entries/restarts the server automatically loads the saved references, waits for both players and fresh controller input, then starts without another calibration/start screen. Use Recalibrate only when needed. A first installation with missing references still needs the guided setup; the software cannot learn named colors from an unknown object automatically.
 
-Both confirm start. First A holds red near the sensor and B uncovers theirs. Both tasks must finish before the road appears. A steers horizontally and B vertically; use small pushes and return to neutral to stop. At the next scan gate, A finds yellow and B covers the window. Continue through the remaining road and checkpoint. Wall collisions return the piece to its last checkpoint; faster motion still checks the entire displacement for collisions. Release both sticks at the exit to finish.
+Both confirm entering the game. A holds red near the sensor and B uncovers theirs. Both tasks must finish before the entire road appears. A steers horizontally and B vertically; use small pushes and return to neutral to stop. Reach the single checkpoint and continue to the exit; there is no second sensor task. Wall collisions return the piece to its last checkpoint; faster motion still checks the entire displacement for collisions. Release both sticks at the exit to finish.
 
 The sensor reads light reflected into its window; use a broad solid color at a consistent close distance. Do not assume it recognizes arbitrary materials under arbitrary lighting. **Need a hand?** contains a clearly manual per-player confirmation fallback and setup help; it cannot confirm the partner's task.
 
@@ -195,7 +195,7 @@ Asset locations:
 | --- | --- |
 | `sensor_server.py` | I²C input, WebSocket sensor stream, physical button lights and audio command routing |
 | `game_server.py` | HTTP/WebSocket host, maze, calibration, game selection and readiness |
-| `face_challenge.py` | Three shared camera-controlled face rounds |
+| `face_challenge.py` | One shared camera-controlled face match |
 | `puzzle_game.py` | Private picture clues, two voice/code rounds, physical button/stick actions |
 | `pi_audio.py`, `audio_wav.py` | ALSA recording/playback and WAV handling |
 | `camera_feed.py`, `camera_worker.py` | Supervised local camera inference |
@@ -218,7 +218,7 @@ node tests/live-ui.cjs
 node tests/puzzle-ui.cjs
 ```
 
-The button repair passes **64 Python live tests**, including actual local WebSocket delivery to a simulated B controller, repeated unchanged pulse instructions and retry after a simulated bus error. Prior UI validation passed 11 Node regression files and 238 viewport/role/phase layouts, including delayed display-font loading. These test counts describe software simulation/browser coverage; they are not a claim of every physical peripheral being retested after the repair.
+The button repair passes **64 Python live tests**, including actual local WebSocket delivery to a simulated B controller, repeated unchanged pulse instructions and retry after a simulated bus error. Prior UI validation passed 11 Node regression files and 182 viewport/role/phase layouts, including delayed display-font loading. These test counts describe software simulation/browser coverage; they are not a claim of every physical peripheral being retested after the repair.
 
 Optional real-browser checks require Playwright and Chromium:
 
@@ -246,7 +246,7 @@ CHROMIUM_PATH=/path/to/chromium node tests/screen-layout.cjs http://127.0.0.1:80
 | Layout appears stale | Force-refresh both browser pages; retain font-load/viewport fitting scripts |
 | Cannot play from a public URL | The physical Pi endpoints are private LAN addresses; use the archive for review, or provide routed access for live hardware |
 
-A final physical acceptance test should check: both roles/two face transitions, fresh maze setup plus both checkpoints, B recording cue, hold/release audio, listener playback cue, role swap, reconnect, restart agreement and no required vertical scrolling. Record the actual results rather than assuming simulation proves physical success.
+A final physical acceptance test should check: the single shared face match, automatic reuse of saved maze setup, the single shared scan and checkpoint, optional recalibration, B recording cue, hold/release audio, listener playback cue, role swap, reconnect, restart agreement and no required vertical scrolling. Record the actual results rather than assuming simulation proves physical success.
 
 ## 10. Development history and evidence
 

@@ -18,7 +18,7 @@ const fog=config.segments.map((s,i)=>{
   return `<g id="fog-${s.id}" class="fog-layer" aria-hidden="true"><path class="fog-road-backing" d="${d(s)}" fill="none" stroke="#f9edd5" stroke-width="${config.pathWidth+4}" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#fog-clip-${s.id})"/>${clouds}</g>`;
 }).join('\n');
 const cp=config.checkpoints.map(c=>`<g id="checkpoint-zone-${c.id}"><circle cx="${c.x}" cy="${c.y}" r="24" fill="#a6cbb2"/><circle id="nav-checkpoint-${c.id}" class="nav-checkpoint" cx="${c.x}" cy="${c.y}" r="13"/></g>`).join('\n');
-const svg=`<svg class="navigation-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${config.dimensions.width} ${config.dimensions.height}" role="img" aria-label="A winding paper path with two checkpoints and an exit">
+const svg=`<svg class="navigation-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${config.dimensions.width} ${config.dimensions.height}" role="img" aria-label="A winding paper path leading to an exit">
 <!-- Editable decorative paper landscape; independent of route geometry. -->
 <defs>
 <mask id="landscape-clearance"><rect width="800" height="450" fill="white"/>${config.segments.map(s=>`<path d="${d(s)}" fill="none" stroke="black" stroke-width="${config.pathWidth+20}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</mask>

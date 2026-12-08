@@ -42,7 +42,7 @@ $('camera-next').textContent=c.done?'Continue to Challenge 2 →':'Next face · 
 const roundLabel=$('face-round-label');if(roundLabel)roundLabel.textContent=`Face ${round+1} of ${total} · ${c.roundName||'Match the expression together'}`;
 $('camera-next').href=`/?token=${encodeURIComponent(token)}&port=${encodeURIComponent(port)}&choose=1`;
 if(c.preview){const url='data:image/jpeg;base64,'+c.preview;if($('camera-preview').getAttribute('src')!==url)$('camera-preview').src=url;$('camera-preview').hidden=false;}
-$('camera-match').textContent=c.done?'✓ Three faces matched! Next: Game 2.':c.roundDone?'✓ Face matched! Ready for the next face?':!readyBoth?'Save closed and open on both machines first.':'Match the face. Hold still until the bar fills.';
+$('camera-match').textContent=c.done?'✓ Face matched! Next: Game 2.':c.roundDone?'✓ Face matched! Ready for the next face?':!readyBoth?'Save closed and open on both machines first.':'Match the face. Hold still until the bar fills.';
 }
 function connect(){
 if(!token||!/^\d{1,5}$/.test(port)||Number(port)>65535){feedback('Return to the home page and choose Player A or B.');return;}
