@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const code=fs.readFileSync('frontend/light-test.js','utf8');
+const context={buttons:['bright1','dark','bright2']};vm.createContext(context);
+vm.runInContext(code.slice(code.indexOf('function median'),code.indexOf('// Export'))+';globalThis.assess=assess;',context);
+const capture=(median,range=2)=>({median,range,min:median-range/2,max:median+range/2});
+const data=(a,b,c,r=2)=>({bright1:capture(a,r),dark:capture(b,r),bright2:capture(c,r)});
+assert.equal(context.assess(data(100,5,104)).pass,true);
+assert.equal(context.assess(data(0,0,0)).pass,false);
+assert.equal(context.assess(data(100,90,100)).pass,false);
+assert.equal(context.assess(data(100,1,200)).pass,false);
+assert.equal(context.assess(data(100,10,100,40)).pass,false);
+assert.equal(context.assess(data(65535,1,65535)).pass,false);
+assert.equal(context.assess({bright1:capture(100)}),null);
+console.log('Brightness assessment PASS: contrast, noise, repeatability, saturation and incomplete captures');
