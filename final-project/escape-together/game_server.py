@@ -466,6 +466,7 @@ async def run(args):
     camera_views = {p:0 for p in "AB"}
     sensor_channels = {}
     light_modes = {p:None for p in 'AB'}
+    light_sent = {p:float('-inf') for p in 'AB'}
     session = {"challenge": None, "version": 0, "proposal": None}
     proposal_serial = 0
     session_lock = asyncio.Lock()
@@ -558,6 +559,7 @@ async def run(args):
                 async with connect(url, open_timeout=5, max_size=1500000) as ws:
                     sensor_channels[player] = ws
                     light_modes[player] = None
+                    light_sent[player] = float('-inf')
                     await ws.send(json.dumps({"type": "camera_role", "role": player}))
                     game.inputs[player] = None
                     game.history[player].clear()
@@ -1017,10 +1019,12 @@ async def run(args):
                         if session['proposal']:
                             waiting=session['proposal']
                             mode='pulse' if waiting['action']=='next_round' and not waiting['ready'][owner] else 'off'
-                        if mode!=light_modes[owner]:
+                        # Reassert periodically: transport success does not prove the LED stayed on.
+                        if mode!=light_modes[owner] or now-light_sent[owner]>=3:
                             try:
-                                await output.send(json.dumps({'type':'button_light','mode':mode}))
+                                await output.send(json.dumps({'type':'button_light','mode':mode,'refresh':True}))
                                 light_modes[owner]=mode
+                                light_sent[owner]=now
                             except (OSError,WebSocketException):
                                 pass
                     last = now

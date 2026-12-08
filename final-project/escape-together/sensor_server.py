@@ -7,13 +7,13 @@ from pi_audio import PiRecorder, PiPlayback
 
 
 class ButtonLight:
-    """The device generates its own gentle pulse; no repeated I2C brightness writes."""
+    """The device generates pulses; explicit refresh repairs an interrupted light."""
     def __init__(self,button):
         self.button,self.mode=button,None
-    def set(self,mode):
+    def set(self,mode,force=False):
         if mode not in ('off','pulse','solid'):
             raise ValueError('Unknown button light mode')
-        if self.button is None or mode==self.mode:
+        if self.button is None or (mode==self.mode and not force):
             return False
         try:
             if mode=='pulse':self.button.LED_config(180,1200,300,5)
@@ -101,7 +101,10 @@ async def main():
     import atexit
     atexit.register(camera.close)
 
+    clients=set()
+
     async def stream(websocket):
+        clients.add(websocket)
         async def send_audio(packet):
             await websocket.send(json.dumps(packet))
         recorder=PiRecorder(send_audio)
@@ -115,7 +118,7 @@ async def main():
                         if msg['role'] == 'B':
                             await playback.set_volume(100)
                     elif isinstance(msg, dict) and msg.get('type') == 'button_light':
-                        light.set(msg.get('mode'))
+                        light.set(msg.get('mode'),force=msg.get('refresh') is True)
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_record', 'audio_stop'):
                         await recorder.command(msg)
                     elif isinstance(msg, dict) and msg.get('type') in ('audio_play','audio_stop_playback'):
@@ -132,7 +135,9 @@ async def main():
         except ConnectionClosed:
             print("Client disconnected", flush=True)
         finally:
-            light.set('off')
+            clients.discard(websocket)
+            if not clients:
+                light.set('off')
             await recorder.close()
             await playback.close()
             receiver.cancel()

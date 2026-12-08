@@ -22,6 +22,19 @@ class ButtonGuidanceTests(unittest.TestCase):
         self.assertFalse(ButtonLight(object()).set('pulse'))
         with self.assertRaises(ValueError):light.set('blink-fast')
 
+    def test_refresh_reasserts_a_cached_mode_and_failed_write_can_retry(self):
+        class Button:
+            def __init__(self): self.calls=0
+            def LED_config(self,*args):
+                self.calls+=1
+                if self.calls==1: raise OSError('temporary bus error')
+        button=Button();light=ButtonLight(button)
+        self.assertFalse(light.set('pulse'))
+        self.assertTrue(light.set('pulse'))
+        self.assertFalse(light.set('pulse'))
+        self.assertTrue(light.set('pulse',force=True))
+        self.assertEqual(button.calls,3)
+
     def test_speaker_and_listener_cues_follow_actual_audio_and_button_state(self):
         game=Game(GEOMETRY,{p:json.loads(json.dumps(REFS)) for p in 'AB'})
         puzzle=Puzzle();puzzle.active=True;puzzle.viewers={'A':1,'B':1}

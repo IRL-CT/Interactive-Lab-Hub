@@ -26,8 +26,8 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                 nonlocal role
                 async for raw in ws:
                     message=json.loads(raw)
-                    stopped.append(message)
                     if message.get('type')=='camera_role': role=message['role']
+                    stopped.append({**message,'owner':role})
             task = asyncio.create_task(read())
             try:
                 seq = 0
@@ -136,6 +136,12 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                         await command(b,{'type':'puzzle_enter','sessionVersion':4})
                         snap=await receive(a,lambda s:s.get('level')==3 and not s['paused'])
                         token=snap['publicState']['puzzle']['roundToken']
+                        # The initial speaker B receives a real LED command, then a refresh
+                        # even without any mode change (recover a missed/reset device light).
+                        async with asyncio.timeout(5):
+                            while len([m for m in stopped if m.get('type')=='button_light' and m.get('owner')=='B' and m.get('mode')=='pulse'])<2:
+                                await asyncio.sleep(.05)
+                        self.assertTrue(all(m.get('refresh') is True for m in stopped if m.get('type')=='button_light'))
                         await command(b,{'type':'puzzle_action','roundId':0,'roundToken':token,'sessionVersion':4,'action':{'type':'record'}})
                         snap=await agree(a,b,{'type':'restart_challenge'},4)
                         self.assertNotEqual(snap['publicState']['puzzle']['roundToken'],token)
