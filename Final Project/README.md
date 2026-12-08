@@ -2,8 +2,6 @@
 
 Members: [Neeha Ravula](https://github.com/neeharavula/Interactive-Lab-Hub/tree/Fall2026) (nr485), [Gaurav Patel](https://github.com/Gtpatel02/Interactive-Lab-Hub) (gp438), [Nishant Ray](https://github.com/Nishant-Ray/Interactive-Lab-Hub) (nr487)
 
-**Demo Video:** TODO: _link_
-
 ---
 
 ## Table of Contents
@@ -222,11 +220,11 @@ TODO: _What did you revise in code, hardware, or design after testing, and why?_
 
 ## 6. Final Demo
 
-_Photos and video of the finished device, plus a description of what it can do._
+<video controls src="final_demo.mp4" title="Demo"></video>
 
-<!-- ![final device](images/final.jpg) -->
+![alt text](setup.jpeg)
 
-**Video of people using it:** _link_
+TODO: **Video of people using it:** _link_
 
 ### Running the deck
 SSH into the Pi (under the `Final Project` folder), then run [`lets_jam.sh`](lets_jam.sh) to start the experience. Press **Ctrl+C** to quit.
@@ -245,7 +243,7 @@ SSH into the Pi (under the `Final Project` folder), then run [`lets_jam.sh`](let
 ### Terminal UI
 Displays the song that's playing and the one up next, with a spinning record animation that follows the interaction on the deck (stops, speeds up, rewinds, etc. based on user actions), the volume and tempo (BPM and % change), and active FX along the bottom.
 
-TODO: _Add screenshot_
+![alt text](<terminal-ui.png>)
 
 ### Troubleshooting
 | Problem | Fix |
