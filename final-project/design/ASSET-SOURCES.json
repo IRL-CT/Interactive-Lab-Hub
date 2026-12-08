@@ -1,0 +1,385 @@
+{
+  "note": "Preserved original design and print files. Original V8 nominal geometry and later measured-fit decoration scale are different; see README before fabrication.",
+  "files": [
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/01_base.dxf",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/01_base.dxf",
+      "sha256": "886959f1ac988e01253f68f2aa6c55006229a6a8294e65167db5e4b2db62c0bd"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/02_left.dxf",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/02_left.dxf",
+      "sha256": "862554516afd3e65f9a6695fab4e875bac908c51d5fac42fc492c698edd8a689"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/03_right.dxf",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/03_right.dxf",
+      "sha256": "862554516afd3e65f9a6695fab4e875bac908c51d5fac42fc492c698edd8a689"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/04_folded_front.dxf",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/04_folded_front.dxf",
+      "sha256": "026b80e8fbe33124eff05d8eaa6a005652118d69fa19876abd655208b1f92900"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/05_camera_top.dxf",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/05_camera_top.dxf",
+      "sha256": "590344aea2a2b9490831ee70dd1237c532a2627d08536176b635f58349a95be5"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/06_back.dxf",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/dxf/06_back.dxf",
+      "sha256": "b8183f597bf34314e933eda729aa6ba2e971969260bc9dfc8976dfa0d5978e2f"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/manifest.json",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/manifest.json",
+      "sha256": "67093368ff38afd69f6c545538c453a5f6057b520df166286f2620021ad20062"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/01_base.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/01_base.svg",
+      "sha256": "3fea469a6958630f4de2a650ce17c63652bf2854c6ab6f99bfff3177ff958361"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/02_left.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/02_left.svg",
+      "sha256": "e37ea7a6557fd945529d786c486308d66e6f0e33e95920acf08085e80c78a7d7"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/03_right.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/03_right.svg",
+      "sha256": "e37ea7a6557fd945529d786c486308d66e6f0e33e95920acf08085e80c78a7d7"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/04_folded_front.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/04_folded_front.svg",
+      "sha256": "b0594ff0059e770df6ff8d5049d914e85292eea56a6d9194db14f49a01512919"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/05_camera_top.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/05_camera_top.svg",
+      "sha256": "23d19aa0ce7a5ac819549ade9e97f9430c1c74cb213267b6e2cd2a2a5a1cf082"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/06_back.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/parts/06_back.svg",
+      "sha256": "47f7d1d8c1946563cc99f3484eaa60b6d719b79086e42052a25e081e879cbf71"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/cutting/sheets/sheet_01.svg",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/cutting/sheets/sheet_01.svg",
+      "sha256": "8fa74e7337633d0343655e132d49521fd3100d01fca7556642f1f2dc692608b9"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/source/build.py",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/source/build.py",
+      "sha256": "d959a0e26754bf419be482de392c9f643e47a4764a459d9167f5c4855e2fcb97"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Phone-Enclosure-v8-mini/03-图纸说明.html",
+      "archive_path": "design/EscapeTogether-Phone-Enclosure-v8-mini/03-图纸说明.html",
+      "sha256": "540b29e18434997752267126feb4b66910842fd169ca1fe54b8e6361fc2ef4e8"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/source/elements_manifest.json",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/source/elements_manifest.json",
+      "sha256": "74ca8f572eca511cea5905f88869a0308fdabc080d7eebe1fcd990c4e90be95d"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/source/make_elements.py",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/source/make_elements.py",
+      "sha256": "09b5f424bb5670fe9ba224a9ffe8cef1c3e7294f0bedca14ac4b709a57f6caae"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/source/make_fullface.py",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/source/make_fullface.py",
+      "sha256": "6be04d00cedb945307a3375b942c63181b236367aeb7d13eb416267bb03a1a80"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/source/print_manifest.json",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/source/print_manifest.json",
+      "sha256": "dbf9ad50227e537a6db95bf212e648531f0100680208d7f9f2fde1dea951f1a7"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/source/scale_verification.json",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/source/scale_verification.json",
+      "sha256": "6219365f307adf3ed7f1058c8df96d2c1622a65038e0dee03eac555c01edc79f"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/source/svg_geometry.json",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/source/svg_geometry.json",
+      "sha256": "491d42231a6b6bc8244a234bca47e3e4fed4c5cb5d28668e90110fdfe17ce282"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/01-扬声器黄色块.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/01-扬声器黄色块.png",
+      "sha256": "489b908ca92ec3d81e52404adf482b0191530ac4669debbb68f5202af2aed574"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/02-摇杆黄色块_直径56.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/02-摇杆黄色块_直径56.png",
+      "sha256": "e515c76f3beb6cd6d8a93bf578d999f907f4f6ea9a0e8d33c7ac337c1b546406"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/03-扫描黄色块_36.6x48.6.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/03-扫描黄色块_36.6x48.6.png",
+      "sha256": "74e2030c29aea54c6e68e77d1cbffae3355e1c3e61ca5b06a5598f9f85ea5b49"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/04-按钮珊瑚块_35.6x32.6.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/04-按钮珊瑚块_35.6x32.6.png",
+      "sha256": "46950d4bec41baaaef607cc2087c3a07b9bc543244c6c2617098f4a4af204846"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/05-收音紫色块.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/05-收音紫色块.png",
+      "sha256": "9ab6df1418bd4fdfff026e2a7257202dfecc5b9519f91a4610d761fd93114f70"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/06-摄像头底部绿色块.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/06-摄像头底部绿色块.png",
+      "sha256": "44d9768a0ea51c5e93cd214ffc1793c15634e6fd45a7b753a467904a675b77b7"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/07-走线口薄荷块.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/07-走线口薄荷块.png",
+      "sha256": "960f04f771443eca2cfe3c934e16128d9d73557ecad85d77f9ca26c0cd57c3bc"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/08-电话主徽章.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/08-电话主徽章.png",
+      "sha256": "5ca90b950ced725dff7b85874d8b90fc57118416b95d4219fbc5aecff9b34fce"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/09-电话方徽章.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/09-电话方徽章.png",
+      "sha256": "5801e5066f48c62f3222184ceb31709d433342227879a2bd40b8d3311eae112d"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/10-电话独立大图标.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/10-电话独立大图标.png",
+      "sha256": "656d8cb9341c47849972ea1050b33caeefea4525ddf88f539750566ce68c4901"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/11-电话独立小图标.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/11-电话独立小图标.png",
+      "sha256": "bf83100848d037fac8c477c3e33f6603b7925446c17ba11f56507ce4bfdb0d28"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/12-背板长紫条.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/12-背板长紫条.png",
+      "sha256": "cc12512c3ea53792adfdfea7afd4a720fddb116eea34953116c1a2fe473ecf3a"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/13-底板长薄荷条.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/13-底板长薄荷条.png",
+      "sha256": "ee845f677ee028d3d3d998763ff17ec63a7952d263ea063f7a0e2cd082057a0c"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/14-彩条_48mm_lav.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/14-彩条_48mm_lav.png",
+      "sha256": "795ab9ddf9a4cf3cc43279fb01662fe30dab4aff11c223fa9b4300d55e9c4c18"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/15-彩条_48mm_yellow.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/15-彩条_48mm_yellow.png",
+      "sha256": "d0e16e69b85072f9be673335912b2311cedc90d3998277d5b9bddc7cfda262eb"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/16-彩条_48mm_coral.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/16-彩条_48mm_coral.png",
+      "sha256": "33d780a07f0557cfa4ecd9cfb718a5d373cff159bcbd77bb0a19eaa3ef86ed1d"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/17-彩条_38mm_lav.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/17-彩条_38mm_lav.png",
+      "sha256": "c1be6a8a177a589fd02f3fac1ad7fe8e658435b680db8fb5ba1e681e55963e79"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/18-彩条_38mm_yellow.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/18-彩条_38mm_yellow.png",
+      "sha256": "111985a922c2621f85198cabb7166d86579f473b422bc9dca5cf0690c89c0ed4"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/19-彩条_38mm_coral.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/19-彩条_38mm_coral.png",
+      "sha256": "4277de598d5d1f2b16052424f14ba0278feb576d983bdc9379f623775080fd4e"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/20-彩条_28mm_lav.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/20-彩条_28mm_lav.png",
+      "sha256": "a124417ba01f694e01e154d5acf8b2743c721a9c764a07f00587534095f01d58"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/21-彩条_28mm_yellow.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/21-彩条_28mm_yellow.png",
+      "sha256": "1a67c1152c396fb4defca05f75cb6e6c09b8acce1a7a80cdaa06f0bf36f9eec9"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/22-彩条_28mm_coral.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/22-彩条_28mm_coral.png",
+      "sha256": "5a585d752bf7558852fa9ab55fef31b44bcb9f1c751a6a1a4016e80b2b0dfadd"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/23-后部通风薄荷条.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/23-后部通风薄荷条.png",
+      "sha256": "3155d2aea5edf8477946475420af2a024789b7d610fe55fa1db660d0a935ce23"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/24-薄荷角贴左.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/24-薄荷角贴左.png",
+      "sha256": "e7e5faead35aaf2afdc25cccfa23f22b599c2472d469f215c7794b1f1cb7f619"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/25-薄荷角贴右.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/25-薄荷角贴右.png",
+      "sha256": "82c70118084d5381cddc61a1245737d90e6c06d32f382e7b4c138c8cba1f2967"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/26-珊瑚几何角贴.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/26-珊瑚几何角贴.png",
+      "sha256": "f7dddaabba5e4362494fdd3828807d0a6d05c65d20b177187151a9c1d3b813bc"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/27-紫色纸胶带贴.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/27-紫色纸胶带贴.png",
+      "sha256": "691ee04933dfd4dc98e71f78ec689c80bbf6c4bbd72a8ea44ed5c686af39a982"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/28-珊瑚纸胶带贴.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/28-珊瑚纸胶带贴.png",
+      "sha256": "981cc4ad721a6d73376b431b4eeeb9d03aa53e096122881d22bbf0d5e8034fd4"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/29-黄色声波.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/29-黄色声波.png",
+      "sha256": "6ff9c8e787c8374c1b52e0699d56f47f03fd4924b03d4d5bc8c7c54490816675"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/30-黄色声响三角组.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/30-黄色声响三角组.png",
+      "sha256": "f1231bb85a06925ad01e8a14c49cd03d6358d4a512768e39354c1ccd22f636f2"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/31-山丘组合_1.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/31-山丘组合_1.png",
+      "sha256": "3bf28cddf9cefb2bf02667b3e687efeed31bab9f443cccb8a58fd23d8e0b872b"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/32-山丘组合_2.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/32-山丘组合_2.png",
+      "sha256": "f6e80950799fa74ceb4600ca385bc8390505aab9470055e4316f2b5e58a142c5"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/33-完整侧面山丘.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/33-完整侧面山丘.png",
+      "sha256": "11319da7401900ec9266f1228650e3a069d5cc83334027e5a53030df8b6fca8b"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/34-深绿大树.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/34-深绿大树.png",
+      "sha256": "913fe759dd8c75d284dcd6d7c39a719c29ff623797de85f1f4ce688c14e12c22"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/35-深绿小树.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/35-深绿小树.png",
+      "sha256": "ca71b35e716a8b06c86648ca84393619179d9387ea32c09201c4890ef5583441"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/36-薄荷小树.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/36-薄荷小树.png",
+      "sha256": "eb0e7fada9cb5fb8607d3238365059f7bc8ad761b3a74e909f55e1e9e752c660"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/37-珊瑚云.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/37-珊瑚云.png",
+      "sha256": "2183708d1afd91c2b2833397341a2667fecc3c561c8d25e3770c9ee66f546b15"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/38-紫色云.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/38-紫色云.png",
+      "sha256": "da5651cddcc71933cfa13d693324d33c19989a57576d0841d1905d11604d63ca"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/39-薄荷大云.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/39-薄荷大云.png",
+      "sha256": "f5fd7d7cec0e868824603831c5b2a4b642b8fbd005e79045d074ca1dfe0d7569"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/40-薄荷小云.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/40-薄荷小云.png",
+      "sha256": "f4d8aec93522bf1ea5e4d71ad65551aba744c9b64ec62083fdfad2f3207b257d"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/41-黄色太阳.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/41-黄色太阳.png",
+      "sha256": "52ebd252a7f0f1fb59d50161561438b9c13168185d86b7f82110c9f315635ef3"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/42-珊瑚星星.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/42-珊瑚星星.png",
+      "sha256": "757bf8f70cbb2baf55db205dc2e7f68c325ffcd15fee65ab090318a63860b469"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/43-铆钉圆点_yellow.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/43-铆钉圆点_yellow.png",
+      "sha256": "35c5741b1f05e86c5b0308aa87cdc22062728124fd848440b211502e3e8f45e4"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/44-铆钉圆点_coral.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/44-铆钉圆点_coral.png",
+      "sha256": "faa3af530109cd8711c516eba9d14a24a6aac78838d65805c885e11f75401b9f"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/45-铆钉圆点_mint.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/45-铆钉圆点_mint.png",
+      "sha256": "503f509bd7f3e641eca5186309d3b21e794af095aacd029802e5fabdfa88db35"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/46-铆钉圆点_lav.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/46-铆钉圆点_lav.png",
+      "sha256": "d7e8674464485c94f10aef2a6ffdb3daa970a9db6e9554073cee9973e25c3df7"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/单个元素/47-铆钉圆点_green.png",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/单个元素/47-铆钉圆点_green.png",
+      "sha256": "1fdb21691f688b37f6c0488172bcd923429227e86a0ea881e297072fb24c3444"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter整面贴膜.pdf",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter整面贴膜.pdf",
+      "sha256": "10c7dc75c9e00cfd3a74df9cb84ab08bf53cfd29e75becf88dcf25617588eafc"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter整面贴膜-紧凑3页.pdf",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter整面贴膜-紧凑3页.pdf",
+      "sha256": "24d67c41898172133f99093fee3b816f4e090c09203c1bea08a8be00cd5f2abf"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter独立元素.pdf",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter独立元素.pdf",
+      "sha256": "5a20204e235795922233904c6e152784faf0f1ac3410f8e225149c7426dbdf79"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/先打印一页-135x133.52mm外框.pdf",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/先打印一页-135x133.52mm外框.pdf",
+      "sha256": "e35fc8c57ecd0e69529fb74fe2639fdece4547f537af12caec2692a70e28f463"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/打印说明.html",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/打印说明.html",
+      "sha256": "2416d9996a904c53b69bdb2d97aee0695ad268b175bf3f1ed747916137c94941"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/compact-source/compact_pdf.py",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/compact-source/compact_pdf.py",
+      "sha256": "eaa1c31617cbcb8d364174ee7fda6f060946932c6ac0283a58f483731ca6cc10"
+    },
+    {
+      "source_workspace_path": "EscapeTogether-Print-Scaled-74p18/compact-source/layout_verification.json",
+      "archive_path": "design/EscapeTogether-Print-Scaled-74p18/compact-source/layout_verification.json",
+      "sha256": "49e2ebd3a799b1d24e7784657791020e801600bb4ed1538cd23bb0000f104d30"
+    }
+  ]
+}

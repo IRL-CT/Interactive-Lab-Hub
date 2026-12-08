@@ -1,0 +1,295 @@
+# Escape Together
+
+**IDD Final Project · Fall 2026**
+
+**Jindi Chai (jc3892) and Sina Liu (sl3733)**
+
+![Our two finished cardboard game consoles](docs/images/748a9cdce152b62e2fba3f823def8d51.jpg)
+
+Escape Together is a game for two people, played with two small physical consoles and separate browser screens. Players use hand gestures, mouth movements, colored objects, light, joysticks, and recorded voice messages to finish three challenges together.
+
+We wanted both players to have a reason to talk and pay attention to each other. One person cannot control the whole game or see all the information. Sometimes the players divide control of the same character; sometimes one has a clue that only the other can use.
+
+This page follows our development from the first controller tests to the class show and the changes we made afterward. The rebuild section describes the code in this repository. Some screenshots show earlier versions, which are marked in their captions.
+
+**Quick links:** [Game code](escape-together/) · [Hardware prototype code](hardware-prototypes/) · [Cutting and decoration files](design/) · [Rebuild instructions](#rebuild-the-project) · [Testing and video](#testing-and-video) · [Team contributions](#team-contributions)
+
+## 1. Starting idea and project plan
+
+Our starting idea was a small cooperative escape game. We did not plan to build a whole escape room. Instead, we would make a shared screen experience and give each player physical controls. We chose three tasks that asked for different kinds of teamwork:
+
+- Match a face by adjusting its eyes and mouth.
+- Move through a path by sharing horizontal and vertical control.
+- Open an exit by sharing information that the other player cannot see.
+
+The first plan used rotary encoders, joysticks, and buttons. We later changed the inputs, but kept the idea of splitting control and information between two people.
+
+**Original hand-drawn concept sketches and notes:** ___
+
+### Timeline
+
+| Period | Plan and development |
+| --- | --- |
+| November 11–17 | Develop the cooperative game idea, divide the work, and check available hardware. |
+| November 18 | Test the button, encoder, and joystick on the Pi and show their readings in a browser. |
+| Late November | Build the browser prototypes, shared face controls, maze, and private picture puzzle. Develop the paper-style artwork alongside the interactions. |
+| Early December | Revise the physical interactions around cameras, color/light sensing, and recorded audio. Develop the compact cardboard enclosure. |
+| December 2 | Check the new button, microphone recording, speaker playback, and sensor readings. Two-player integration still needed more work at this point. |
+| December 4 | Test the functions of all three revised challenges on our physical setup. |
+| December 7 | Show the project in class. More than ten classmates try the game and give feedback. |
+| After the show | Improve the instructions and point out the physical controls needed for each game. The current code also has a shorter face/maze sequence. |
+| December 8–14 | Organize the code and design archive, finish this write-up, and edit the testing video for the December 14 deadline. |
+
+### Parts and fallback plan
+
+The final build needs two Pi stations, two sets of sensors and controls, USB cameras and audio devices, browser displays, and cardboard housings. The full parts list is in [Rebuild the project](#rebuild-the-project).
+
+Our original fallback was to finish the face and navigation games first and remove the third challenge if we ran out of time. Keyboard and mock inputs let us work on the interface while hardware integration was in progress. We ended up keeping all three games.
+
+For the current build, we kept recalibration and clearly marked manual sensor confirmation under the help controls. This helps recover from difficult lighting without restarting the whole maze. It is a fallback for a person's sensing task, not an automatic win for both players. The mock interface is still useful for development, but it does not test the real microphones, sensors, or two-Pi connection.
+
+## 2. First hardware prototype — November 18
+
+Sina first checked whether we could read the physical inputs and get their values into a browser. The early setup used a Raspberry Pi 5, a Pi Servo pHAT for its Qwiic connection, a Qwiic button, a seesaw rotary encoder, and a Qwiic joystick.
+
+We tested button press/release, encoder counts, and the joystick's horizontal, vertical, and press values. A Python server then sent the readings together over WebSocket to a simple browser page. This gave us a working input path before adding the game.
+
+The code from this stage is in [hardware-prototypes/](hardware-prototypes/). The rotary encoder and the optional VCNL4040 sensor belong to that earlier stage; the finished game does not need them.
+
+## 3. Building the screen prototypes
+
+I worked on the frontend and the feedback players would see while Sina worked on the hardware and backend. We used mock states to try the roles, success screens, error messages, and controls before every sensor was connected.
+
+### Face matching
+
+The early face prototype used simple eye and mouth values. It helped us check whether players could tell which part they controlled and when both parts matched the target.
+
+![Early face-matching visual test](docs/images/f0afebc738fb180ccb9311a3f3dfd485.png)
+
+*Early screen-only visual test of the target and current face.*
+
+We then gave the face a more playful paper style. Forest green, cream, yellow, coral, mint, and lilac became the colors used across the game and the physical boxes.
+
+### Shared navigation
+
+The first maze was a plain path with a moving point. That was enough to work on the shared control: A moves horizontally and B moves vertically. A diagonal section needs both people to coordinate.
+
+<table>
+  <tr>
+    <td><img src="docs/images/3e3ee45052afc40f1a8fdad4b3f0b8b8.png" alt="Early maze with a plain path" width="440"></td>
+    <td><img src="docs/images/5f6995bdcb01a3a567ca3574f320d090.png" alt="Later maze with trees and a paper landscape" width="440"></td>
+  </tr>
+  <tr><td>Early movement prototype.</td><td>Later paper landscape and checkpoint artwork.</td></tr>
+</table>
+
+We added trees, a house, checkpoints, and clouds to make it feel like a small storybook world. The clouds also gave us a way to hide the next part of the road. I adjusted their arrangement so they could overlap naturally instead of looking like separate rectangular patches.
+
+### Picture and voice puzzle
+
+The third game started with two different screens. The speaker had a private picture card, and the decoder had a picture key and a symbol lock. We kept those screens separate so the players needed each other's information.
+
+![Earlier speaker interface with its secret picture card and paper radio](docs/images/3a3b459de1189d020aa2f64dd5c54645.png)
+
+*An earlier speaker interface. The recording controls here were part of the frontend prototype; the final physical version uses the separate talk button.*
+
+The first layouts were too spread out and needed too much scrolling. I made the picture clues larger, brought the controls closer together, and changed the recording area into a paper radio. The decoder's lock became three large dials with a clear focus ring. These changes made it easier to connect the joystick movement to what was selected on screen.
+
+## 4. Revising the physical interactions — early December
+
+After the functional check-off feedback, we changed how people interacted with the game. We wanted the player's body and surroundings to have a larger role.
+
+| Game | Earlier idea | Revised interaction |
+| --- | --- | --- |
+| Face matching | Adjust the face using controllers. | A changes the spacing between thumb and index finger in front of a camera. B opens and closes their mouth in front of the other camera. |
+| Navigation | Steer together with two joystick axes. | Keep the shared steering, then add a task involving a real colored object and the light reaching the sensor. |
+| Exit puzzle | Exchange instructions and submit controller settings. | Record and send a spoken description with a physical button. The partner listens through their Pi speaker and sets the symbol lock. |
+
+On December 2, we had checked local recording and playback, the new button, and raw sensor readings. Those checks did not yet prove the whole two-player game worked. On December 4, we tested all three revised challenges together on the physical setup and confirmed that their interaction functions were working.
+
+### What the current games do
+
+**Game 1 — Face to face.** A's thumb–index spacing controls the eyes, and B's mouth opening controls the mouth. Each person first saves comfortable closed and open poses. Both need to match the target together for 1.2 seconds. The current version has one face match, followed by a success screen.
+
+**Game 2 — Guide together.** A steers left/right and B steers up/down. The road to the first checkpoint is already visible. At the checkpoint, A presents a yellow object to the color sensor and B covers the light window. Both tasks must be complete before the remaining fog clears. They then continue to the exit. Going off the road returns the piece to the latest checkpoint. The current live version has one sensing task and one recovery checkpoint.
+
+Earlier screenshots and the earlier check-off clip show red/light and yellow/dark sensing rounds. We later shortened the game. The current targets are defined in [game_server.py](escape-together/game_server.py).
+
+**Game 3 — Picture & voice.** B is the speaker first and A is the decoder. The speaker holds the separate button while talking and releases it to send the recording. The decoder presses their own button to listen, then uses left/right to choose a dial and up/down to change its symbol. The bird tells them whether to keep or reverse the picture order. A matching code opens after the joystick rests at neutral for 0.5 seconds; the separate button can also check it. After the first lock, both players confirm and swap roles.
+
+The game sends recorded audio. It does not use speech recognition to solve the clue. The players do the interpretation themselves, and each receives only their role's screen information.
+
+## 5. Making the console
+
+The electronics needed a home that was small enough to put on a desk and easy to understand. I first explored a simple rectangular box with a horizontal control surface.
+
+![Early compact rectangular console concept](docs/images/0b4c0eaf538bd1ddb359267133aebf5a.png)
+
+*Early layout concept. This drawing is not the final enclosure.*
+
+The basic box worked as a layout idea, but I wanted a more playful shape. I explored a small robot, a radio, and an old brick phone. We chose the phone direction because it also fit the push-to-talk interaction in Game 3.
+
+![AI-assisted brick-phone enclosure concept with component callouts](docs/images/exec-3057d211-526a-444e-8441-d894436fe696.png)
+
+*AI-assisted appearance exploration. The final build below changed the control positions and did not use the decorative antenna.*
+
+### Layout changes
+
+I went through several enclosure versions. The changes were mostly practical:
+
+- Remove the tall camera support. The camera already has a folding stand, so it can sit on the flat rear edge.
+- Make the control deck a real sloped surface, as shown in the phone concept.
+- Reduce empty space and keep the planned body under 20 cm on each side.
+- Use a simple six-part cardboard structure. Remove the extra reinforcing strips and bottom strap holes from the drawing.
+- Keep openings for the sensor, joystick, button, speaker, microphone, and cables.
+
+The final physical layout has the sensor window and button on the left, the joystick on the right, and the webcam above the speaker grille. This differs from the earlier concept's joystick-left layout.
+
+The component measurements used during the design were:
+
+| Component | Measurement supplied during development |
+| --- | --- |
+| Webcam body | 70 × 25 × 15 mm, excluding its folding stand |
+| APDS-9960 board | 18 × 30 mm |
+| Joystick cap | About 30 mm diameter |
+| Exposed button | About 15 × 12 mm |
+| Cardboard | V8 drawing assumes a nominal 4 mm thickness; check the actual stock before cutting |
+
+The Pi with its plugs and the oval speaker also need a dry fit inside the shell. Their complete installed measurements are still to add: **___**.
+
+### Cutting, fitting, and decoration
+
+The V8 source drawing uses a 190 × 180 × 155 mm body, with a 182 × 180 mm base panel. The cut sheet contains a base, two side profiles, one front piece with two folds, a rear top, and a removable back. Red lines are cuts; blue lines only mark folds.
+
+![V8 cutting layout and panel descriptions](docs/images/download-1.png)
+
+*Nominal V8 drawing. These labels describe the source file, not a measurement of the finished box.*
+
+We found a size mismatch when fitting the printed covering. I measured the actual cut base at about 135 × 140 mm, while the artwork was based on the larger drawing. The scale ruler was correct, so changing the ruler would not solve it. We reduced the decoration uniformly to 135/182, or about 74.18%. The resulting base covering is 135 × 133.52 mm, leaving a small uncovered depth margin rather than stretching the artwork.
+
+I also made a separate-elements version in case a full panel did not fit well. The decoration has extra color around the controls, and we cut the actual openings after placing it because the holes had been adjusted during fitting. Finally, the full-panel set was rearranged from six Letter pages onto three without changing its size.
+
+![Applying the printed decoration to the cut cardboard shell](docs/images/83f40b20a8f4b17b1135ad6505a15d8a.jpg)
+
+*Assembly with the printed covering. The phone icon, trees, mountains, and colored control frames connect the box to the screen artwork.*
+
+The original cut files and the later decoration scale are both archived. For a new build, measure the shell and the real components first. Scaling the whole cutting sheet also shrinks its holes, so the hardware openings need to be checked separately. A measured drawing of the final hand-adjusted openings is still to add: **___**.
+
+## 6. Class show, feedback, and the next changes
+
+At the December 7 final show, more than ten classmates tried our game. We received mostly positive feedback about the gameplay: people found it fun and thought it had some challenge. Two problems came up repeatedly:
+
+| Feedback from the show | What we changed |
+| --- | --- |
+| The whole experience felt long compared with other projects. | The current live sequence has one face match and one shared maze sensing task. We kept all three games and the role swap in the voice puzzle. |
+| Instructions were not clear enough. The original text was small and needed careful reading. | We added dedicated instruction screens with a picture of the machine and highlights showing which controls to use in that game. |
+
+After the show, we improved the instructions so people could connect the screen to the box in front of them. The homepage introduces the machine. Each game then has its own control guide, with a **How to play** button to open it again. Both players still have to confirm that they are ready.
+
+<table>
+  <tr>
+    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.32.38.png" alt="Machine introduction highlighting the webcam" width="440"></td>
+    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.37.10.png" alt="Game-specific guide highlighting the talk button" width="440"></td>
+  </tr>
+  <tr><td>Meet the machine before choosing a player.</td><td>A guide points to the control needed for this game.</td></tr>
+</table>
+
+I also made the interface more compact and kept important actions visible on the screen. In the voice game, the picture key and lock sit next to each other on a wide display. The speaker's pictures stay large, and the paper radio shows the recording state. The physical button light is another cue for the next action.
+
+<table>
+  <tr>
+    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.37.55.png" alt="Revised speaker screen with private picture clues and paper radio" width="440"></td>
+    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.37.27.png" alt="Revised decoder screen with picture key and three dials" width="440"></td>
+  </tr>
+  <tr><td>Speaker: describe the private pictures.</td><td>Decoder: listen and choose the symbols.</td></tr>
+</table>
+
+These are the two roles shown together for documentation. In the game, each person sees only their own role. We still need to record a follow-up playtest to see whether the revised instructions and shorter sequence solve the problems from the show.
+
+## Rebuild the project
+
+The [step-by-step rebuild guide](docs/REBUILD.md) contains the parts list, wiring, enclosure assembly, software installation, calibration, and troubleshooting.
+
+For **each station**, use a Raspberry Pi 5 with storage and power, a USB webcam, USB microphone, USB speaker, Qwiic joystick, Qwiic button, and APDS-9960, plus the compatible I²C adapter and cables. Build two cardboard shells and use two browser screens. Keep solid red/yellow/blue samples for calibration.
+
+The main files are organized as follows:
+
+| Folder | Contents |
+| --- | --- |
+| [escape-together/](escape-together/) | Current three-game implementation, frontend, runtime artwork, deployment scripts, and tests |
+| [hardware-prototypes/](hardware-prototypes/) | Earlier standalone input tests |
+| [design/](design/) | V8 SVG/DXF cutting files, editable generators, and Letter-size printable decoration |
+| [docs/images/](docs/images/) | Development screenshots, concept images, and build photographs |
+| [SOURCE.json](SOURCE.json) | Shared-code source commit and imported file records |
+
+Both Pis run the input software; Pi A also hosts the website. Players open `http://<PI_A_IP>:8080` on their separate screens. The original cutting geometry and the smaller decoration set have different dimensions, so follow the sizing notes in the guide before making a new shell.
+
+## Testing and video
+
+### What we tested
+
+| Stage | Check and result |
+| --- | --- |
+| November 18 hardware checks | Button, encoder, and joystick readings appeared in the browser. |
+| December 2 audio/input checks | Local microphone recording, speaker playback, hold/release recording, and raw sensor readings worked. Full shared gameplay still needed testing then. |
+| December 4 team test | We tested all three revised interactions on the physical setup and confirmed their functions were working. |
+| December 7 class show | More than ten classmates tried the game. They generally found it fun and challenging; the main issues were length and unclear/small instructions. |
+| After the show | Added dedicated control guides and improved the screen layout. A follow-up test of these changes is still to document. |
+
+The class feedback above summarizes the informal comments people gave us at the show.
+
+### Video and test records to finish
+
+| Still to add | Link or notes |
+| --- | --- |
+| Edited video of people testing the project | ___ |
+| Full game demo | ___ |
+| Exact participant count / number of pairs | ___ |
+| Detailed observations and completion times | ___ |
+| Follow-up test date and results after the instruction changes | ___ |
+
+We already have earlier functional clips linked in the shared project: [Game 1](https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link), [Game 2](https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link), and [Game 3](https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link). They show an earlier build and are separate from the unfinished class user-testing video.
+
+For the next test, we want a new pair to start without us explaining the controls first. We will check whether they can identify the right control, start together, finish each game, and understand the role swap. We also want to note where they stop to reread instructions and how long each game takes.
+
+| Follow-up check | What to watch for | Observation |
+| --- | --- | --- |
+| Machine introduction | Can both people find the camera, sensor, joystick, and button? | ___ |
+| Face game | Do they understand their separate controls and the shared hold? | ___ |
+| Maze | Do they find the yellow/covered-light task and coordinate the two axes? | ___ |
+| Voice game | Do they record, listen, use bird direction, and swap roles without help? | ___ |
+| Whole session | Are the new instructions clearer, and does the length feel reasonable? | ___ |
+
+### Software checks
+
+During the repository import, all 11 Node `.test.cjs` regression files passed. Python, JavaScript, shell, and JSON syntax were checked, and the copied files/images were checked by checksum. One deployment test fails on this Mac in both the original source and this copy; its legacy-process check assumes Linux paths. These checks do not replace testing the finished hardware.
+
+From `escape-together/`, with Node and the Python dependencies installed:
+
+```bash
+node --test tests/*.test.cjs
+python -m unittest discover -s tests -p 'live*.py'
+```
+
+Run the full Python suite on the Pi environment; it was not rerun for this write-up. Browser checks in `tests/` additionally need Playwright/Chromium.
+
+The latest button-light repair has software coverage, but the full in-game LED behavior still needs a physical recheck after that repair. The revised instructions and the current shorter game sequence also need the follow-up session described above.
+
+## What I learned
+
+The screen and the physical box had to be designed together. A clear button on a webpage was not enough if someone could not find its matching control on the console. The class feedback made this especially clear. Adding pictures of the actual machine and showing one game's controls at a time was a more useful change than adding another paragraph of text.
+
+The enclosure also taught me to check scale early. A drawing could look compact on screen and still produce a covering that did not fit the cut shell. Next time I would print one outline, compare it with the real part, and settle the control openings before printing all the colored panels.
+
+We also needed time for the whole two-player experience. Separate sensor tests helped us find problems, but they did not tell us whether players understood when to act together. I would leave more time for that full playthrough and a second test after changing the instructions.
+
+## Team contributions
+
+| Person | Main work |
+| --- | --- |
+| Jindi Chai | Frontend interaction, interface and visual design, enclosure development, cutting layout, and printable decoration |
+| Sina Liu | Hardware, sensor integration, backend, and network connection |
+| Both | Game flow and rules, integration decisions, and testing |
+
+**Group work distribution questionnaire:** ___
+
+We used AI tools during development for some coding help, appearance mockups, and drafting/translation. The marked concept rendering and the machine tutorial illustration are AI-assisted images. The photographs show our actual cardboard build; the screenshots show the implemented interface. Original hand-drawn concept notes and the unfinished testing video will be added in their sections above.

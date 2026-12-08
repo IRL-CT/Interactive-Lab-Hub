@@ -1,0 +1,110 @@
+{
+  "source_pdf": "/Users/jindichai/Documents/ChatGPT/IDD/EscapeTogether-Print-Scaled-74p18/实物缩放74.18pct-Letter整面贴膜.pdf",
+  "source_sha256": "10c7dc75c9e00cfd3a74df9cb84ab08bf53cfd29e75becf88dcf25617588eafc",
+  "pages_before": 6,
+  "pages_after": 3,
+  "placements": [
+    {
+      "name": "front_shell",
+      "source_page": 1,
+      "source_size_mm": [
+        135.0,
+        163.6086510989011
+      ],
+      "destination_page": 1,
+      "destination_bbox_mm": [
+        12,
+        18,
+        135.0,
+        163.6086510989011
+      ],
+      "rotation_degrees": 0,
+      "additional_scale": 1
+    },
+    {
+      "name": "top",
+      "source_page": 5,
+      "source_size_mm": [
+        135.0,
+        44.50549450549451
+      ],
+      "destination_page": 1,
+      "destination_bbox_mm": [
+        153,
+        18,
+        44.50549450549451,
+        135.0
+      ],
+      "rotation_degrees": 90,
+      "additional_scale": 1
+    },
+    {
+      "name": "left",
+      "source_page": 2,
+      "source_size_mm": [
+        133.51648351648353,
+        114.97252747252747
+      ],
+      "destination_page": 2,
+      "destination_bbox_mm": [
+        12,
+        18,
+        133.51648351648353,
+        114.97252747252747
+      ],
+      "rotation_degrees": 0,
+      "additional_scale": 1
+    },
+    {
+      "name": "right",
+      "source_page": 3,
+      "source_size_mm": [
+        133.51648351648353,
+        114.97252747252747
+      ],
+      "destination_page": 2,
+      "destination_bbox_mm": [
+        12,
+        137.97252747252747,
+        133.51648351648353,
+        114.97252747252747
+      ],
+      "rotation_degrees": 0,
+      "additional_scale": 1
+    },
+    {
+      "name": "back",
+      "source_page": 4,
+      "source_size_mm": [
+        135.0,
+        109.03846153846155
+      ],
+      "destination_page": 3,
+      "destination_bbox_mm": [
+        12,
+        18,
+        135.0,
+        109.03846153846155
+      ],
+      "rotation_degrees": 0,
+      "additional_scale": 1
+    },
+    {
+      "name": "bottom",
+      "source_page": 6,
+      "source_size_mm": [
+        135.0,
+        133.51648351648353
+      ],
+      "destination_page": 3,
+      "destination_bbox_mm": [
+        12,
+        132.03846153846155,
+        135.0,
+        133.51648351648353
+      ],
+      "rotation_degrees": 0,
+      "additional_scale": 1
+    }
+  ]
+}

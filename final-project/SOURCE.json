@@ -8,10 +8,12 @@
   "imported_on": "2026-12-08",
   "project": "Escape Together — shared team project",
   "directories": {
-    "README.md": "Empty placeholder for Jindi’s forthcoming project documentation.",
+    "README.md": "Project documentation: development process, current game, rebuild instructions and unfinished testing/video fields.",
     "escape-together/": "Current three-challenge game, frontend, runtime assets, deployment scripts and regression tests.",
     "hardware-prototypes/": "Earlier standalone input checks and combined browser hardware monitor.",
-    "docs/images/": "User-provided images for the forthcoming documentation; original names and updated ver. folder retained."
+    "docs/images/": "User-provided images for the forthcoming documentation; original names and updated ver. folder retained.",
+    "design/": "Jindi’s preserved V8 cutting drawings, printable decoration, editable generators and sizing records.",
+    "docs/REBUILD.md": "Step-by-step hardware, fabrication, software setup and code guide."
   },
   "local_adaptations": [
     {
