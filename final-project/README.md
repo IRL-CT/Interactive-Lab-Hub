@@ -16,37 +16,72 @@ This page follows our development from the first controller tests to the class s
 
 ## 1. Starting idea and project plan
 
-Our starting idea was a small cooperative escape game. We did not plan to build a whole escape room. Instead, we would make a shared screen experience and give each player physical controls. We chose three tasks that asked for different kinds of teamwork:
+### Big idea
 
-- Match a face by adjusting its eyes and mouth.
-- Move through a path by sharing horizontal and vertical control.
-- Open an exit by sharing information that the other player cannot see.
+We started with a two-player escape game in which both people had to work on the same problem. The room and puzzles would appear in a browser, while physical controllers would connect the players to it. We wanted a small game that could run on a desk, with one shared system for reading inputs, showing feedback, and checking progress across the challenges.
 
-The first plan used rotary encoders, joysticks, and buttons. We later changed the inputs, but kept the idea of splitting control and information between two people.
+Our [original project plan](docs/planning/original-project-plan.docx) proposed **one Raspberry Pi 5 and two Qwiic Twist rotary controllers**, one for each person. Each knob supported turning and pressing, so we hoped to reuse the same pair throughout the game. The [early game specification, version 0.1](docs/planning/early-game-specification.docx) developed the face and maze rules further and introduced joysticks for navigation.
+
+The first two games were the main goal. The third was an extra challenge we would add once the first two and the hardware connection were stable.
+
+| Challenge | Original plan | Final direction |
+| --- | --- | --- |
+| Face Calibration | Both knobs affect both the eyes and mouth. One raises the eyes and smile; the other raises the eyes but lowers the smile. Players have to adjust together to match a target face. | A's camera-tracked finger spacing controls the eyes, and B's camera-tracked mouth opening controls the mouth. They still need to match together. |
+| Coordinate Navigation | One person sets horizontal speed and the other sets vertical speed. The first plan used knobs; the early specification changed this to joysticks that stop movement when released. | Keep the shared joystick steering and add a color/light task that reveals the next part of the road. |
+| Exit Unlock | One player has private instructions; the other adjusts a controller and presses to submit. They exchange roles. The specification left the details open. | A picture-and-symbol puzzle with recorded clues, a separate talk button, speaker playback, and a role swap. |
+
+The cut-paper style was already part of the early specification. We wanted simple geometric faces, layered paper shapes, and a playful illustrated map. Later, I brought the same colors and shapes into the cardboard consoles.
 
 **Original hand-drawn concept sketches and notes:** ___
 
 ### Timeline
 
-| Period | Plan and development |
-| --- | --- |
-| November 11–17 | Develop the cooperative game idea, divide the work, and check available hardware. |
-| November 18 | Test the button, encoder, and joystick on the Pi and show their readings in a browser. |
-| Late November | Build the browser prototypes, shared face controls, maze, and private picture puzzle. Develop the paper-style artwork alongside the interactions. |
-| Early December | Revise the physical interactions around cameras, color/light sensing, and recorded audio. Develop the compact cardboard enclosure. |
-| December 2 | Check the new button, microphone recording, speaker playback, and sensor readings. Two-player integration still needed more work at this point. |
-| December 4 | Test the functions of all three revised challenges on our physical setup. |
-| December 7 | Show the project in class. More than ten classmates try the game and give feedback. |
-| After the show | Improve the instructions and point out the physical controls needed for each game. The current code also has a shorter face/maze sequence. |
-| December 8–14 | Organize the code and design archive, finish this write-up, and edit the testing video for the December 14 deadline. |
+The original schedule focused on getting the inputs working first, then building the games, testing with pairs, and refining the physical controls. The table keeps those planned stages alongside what developed later.
 
-### Parts and fallback plan
+| Period | Original planned work | Development and updates |
+| --- | --- | --- |
+| November 11–17 | Confirm the available modules, cables, and adapter. Try the cooperative interaction with simulated inputs. | The starting proposal used two rotary controllers and one Pi. We planned to confirm the kit before buying more parts. |
+| November 18–24 | Connect the controllers to the Pi and browser. Add calibration, feedback, success detection, and restart. Build the face game and begin navigation. | On November 18, button, encoder, and joystick readings were tested and displayed together in a browser. |
+| November 25–30 | Connect the games, add the exit challenge if the core was stable, and test with pairs of players. | We developed the browser prototypes and paper artwork while hardware integration continued. The third game became a private picture-and-symbol puzzle. |
+| December 1–6 | Fix issues from testing, secure the controls, check the full game, and prepare documentation and video. | We revised the inputs around cameras, color/light sensing, and recorded audio. Local audio/input checks were recorded on December 2; we tested all three revised interactions on the physical setup on December 4. |
+| December 7 | The original plan listed this as final submission. | The course schedule uses this date for the final presentation. More than ten classmates tried our game at the show. |
+| December 8–14 | Added to match the documentation deadline. | Improve the instructions based on class feedback, organize the code and design files, and finish the write-up and testing video for December 14. The edited video is still in progress. |
 
-The final build needs two Pi stations, two sets of sensors and controls, USB cameras and audio devices, browser displays, and cardboard housings. The full parts list is in [Rebuild the project](#rebuild-the-project).
+The detailed development process and the changes after the show are recorded in the sections below.
 
-Our original fallback was to finish the face and navigation games first and remove the third challenge if we ran out of time. Keyboard and mock inputs let us work on the interface while hardware integration was in progress. We ended up keeping all three games.
+### Parts needed
 
-For the current build, we kept recalibration and clearly marked manual sensor confirmation under the help controls. This helps recover from difficult lighting without restarting the whole maze. It is a fallback for a person's sensing task, not an automatic win for both players. The mock interface is still useful for development, but it does not test the real microphones, sensors, or two-Pi connection.
+The original parts list was small: two Qwiic Twist modules, one Pi 5 with power and storage, a compatible Qwiic adapter, at least two cables, two controller housings, and an existing computer/display. Cameras and microphones were not part of that plan.
+
+The revised interactions needed two complete stations. Each person now needs their own camera, microphone, speaker, sensor, joystick, and button because both people take active roles throughout the game.
+
+| Part | Original proposal, for the pair | Final build, for the pair |
+| --- | --- | --- |
+| Raspberry Pi 5, power supply, and storage | 1 set | 2 sets |
+| Main controls | 2 Qwiic Twist rotary modules | 2 Qwiic joysticks and 2 separate Qwiic buttons with LEDs |
+| I²C/Qwiic connection | 1 compatible adapter and at least 2 cables | A compatible adapter and enough cables for each station's local bus |
+| USB webcams | Not required | 2, for hand and mouth tracking |
+| APDS-9960 color/light sensors | Not required | 2, for A's color task and B's light task |
+| USB microphones and speakers | Not required | 2 microphones and 2 speakers |
+| Display | 1 existing computer/display | 2 separate browser views |
+| Housing | 2 controller housings and mounting materials | 2 cardboard consoles with printed decoration and hardware supports |
+| Color samples | Not required | A shared red/yellow/blue set for calibration; yellow is the final maze target |
+
+The Qwiic Twist modules were the proposed controls. The first hardware tests used a seesaw encoder, button, and joystick; the final game uses the joystick/button setup above. The full connection details, fabrication files, and installation steps are in the [rebuild guide](docs/REBUILD.md).
+
+### Fall-back plan
+
+Our original minimum was **two finished challenges: face matching and navigation**. If there was not enough time, we would simplify or remove the exit challenge and finish with an on-screen escape sequence. We ended up keeping all three.
+
+We also planned these backups:
+
+- If the Qwiic Twist modules were unavailable or unreliable, use rotary potentiometers with a compatible analog-to-digital converter.
+- Keep keyboard simulation available so frontend work could continue while the hardware was being connected.
+- If the connection to the display computer caused problems, try running the browser directly on a Pi with a connected display.
+
+The final hardware changed before we needed the potentiometer option. We kept mock inputs for development and added recalibration and a clearly marked manual confirmation option for difficult color/light readings. That confirmation only covers the individual player's sensing task; both players are still needed to continue.
+
+Across these changes, the goal stayed the same: each person contributes control or information that the other person needs.
 
 ## 2. First hardware prototype — November 18
 
