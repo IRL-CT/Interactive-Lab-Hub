@@ -93,7 +93,7 @@ class CameraTests(unittest.TestCase):
     def test_short_uncertain_color_gap_freezes_without_false_unlock(self):
         game=Game(GEOMETRY,{p:json.loads(json.dumps(REFS)) for p in 'AB'})
         game.views={'A':1,'B':1}
-        for p in 'AB': game.ingest(p,packet(rgb=(80,10,10) if p=='A' else (10,10,80)),0)
+        for p in 'AB': game.ingest(p,packet(rgb=(48,48,4) if p=='A' else (0,0,0)),0)
         game.start(0)
         arrive_checkpoint(game,0)
         for i in range(1,5): game.tick(.05,i*.05)

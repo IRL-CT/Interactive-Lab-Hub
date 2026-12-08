@@ -4,6 +4,8 @@
 
 **Final submission archive:** [All code, design assets and from-scratch reconstruction guide](ARCHIVE.md). Start here for the current three-game build, photographs, setup, operation and troubleshooting.
 
+**Maze checkpoint task:** Player A finds yellow; Player B covers the light-sensing window. Both must finish to clear the fog.
+
 **Entry flow:** Choose Player A or B, then Start new game or Choose challenge. New games begin at Game 1 after both players confirm; no saved-history resume option is shown.
 
 **Final short-play update:** Game 1 has one face match. Game 2 starts with navigation to one checkpoint; a shared sensor task there clears the remaining fog. Setup is automatic, and the calibration page appears only on request. Game 1 now has a matching celebration page with Continue and Play again. Game 3 retains its two role-swapping rounds.

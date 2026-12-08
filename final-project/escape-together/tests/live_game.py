@@ -31,7 +31,7 @@ class LiveGameTests(unittest.TestCase):
         self.game = Game(GEOMETRY, {p: json.loads(json.dumps(REFS)) for p in "AB"})
         self.game.views = {"A": 1, "B": 1}
 
-    def feed(self, now, seq=1, a=(80, 10, 10), b=(10, 10, 80)):
+    def feed(self, now, seq=1, a=(48, 48, 4), b=(0, 0, 0)):
         self.game.ingest("A", packet(seq, a), now)
         self.game.ingest("B", packet(seq, b), now)
 
@@ -109,12 +109,12 @@ class LiveGameTests(unittest.TestCase):
         self.assertEqual(self.game.snapshot("A", 1, .38)["publicState"]["navigation"]["scanProgress"], {"A": 1, "B": 1})
 
     def test_single_player_cannot_unlock_and_disconnect_resets_hold(self):
-        self.feed(0, b=(0, 0, 0))
+        self.feed(0, b=(100, 0, 0))
         self.game.start(0)
         arrive_checkpoint(self.game,0)
         for i in range(1, 50):
             now = i*.02
-            self.feed(now, i+1, b=(0, 0, 0))
+            self.feed(now, i+1, b=(100, 0, 0))
             self.game.tick(.02, now)
         self.assertTrue(self.game.done["A"])
         self.assertFalse(self.game.done["B"])

@@ -129,7 +129,7 @@ class DifficultyTests(unittest.TestCase):
         game=self.game(0)
         game.cleared=[0]
         for i in range(1,20):
-            for p in 'AB':game.ingest(p,packet(seq=i+1),i*.05)
+            for p in 'AB':game.ingest(p,packet(seq=i+1,rgb=(48,48,4) if p=='A' else (0,0,0)),i*.05)
             game.tick(.05,i*.05)
         self.assertEqual(game.cleared,[0])
         self.assertEqual(game.done,{'A':False,'B':False})
@@ -137,7 +137,7 @@ class DifficultyTests(unittest.TestCase):
         game.position={'x':275,'y':155};game.tick(.01,.95)
         self.assertEqual(game.phase,'COLOR_TASK')
         for i in range(20,29):
-            for p in 'AB':game.ingest(p,packet(seq=i+1),i*.05)
+            for p in 'AB':game.ingest(p,packet(seq=i+1,rgb=(48,48,4) if p=='A' else (0,0,0)),i*.05)
             game.tick(.05,i*.05)
         self.assertEqual(game.phase,'REVEAL')
         self.assertEqual(game.cleared,[0,1,2])

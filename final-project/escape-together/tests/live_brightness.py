@@ -10,7 +10,7 @@ class BrightnessTests(unittest.TestCase):
     def setUp(self):
         self.game=Game(GEOMETRY,{p:json.loads(json.dumps(REFS)) for p in 'AB'})
         self.game.views={'A':1,'B':1}
-    def feed(self,now,seq,clear,rgb=(80,10,10)):
+    def feed(self,now,seq,clear,rgb=(48,48,4)):
         self.game.ingest('A',packet(seq,rgb),now)
         b=packet(seq,(0,0,0));b['colorRaw']['clear']=clear
         self.game.ingest('B',b,now)
@@ -24,18 +24,27 @@ class BrightnessTests(unittest.TestCase):
         self.assertTrue(self.game.ready('B'))
         self.game.calibration['B'].pop('bright')
         self.assertFalse(self.game.ready('B'))
-    def test_one_cooperative_scan_requires_red_and_bright_then_no_second_scan(self):
-        self.feed(0,1,0);self.game.start(0);arrive_checkpoint(self.game,0)
-        for i in range(1,9):self.feed(i*.05,i+1,0);self.game.tick(.05,i*.05)
+    def test_one_cooperative_scan_requires_yellow_and_covered_light(self):
+        self.feed(0,1,100);self.game.start(0);arrive_checkpoint(self.game,0)
+        for i in range(1,9):self.feed(i*.05,i+1,100);self.game.tick(.05,i*.05)
         self.assertTrue(self.game.done['A']);self.assertFalse(self.game.done['B'])
         self.assertEqual(self.game.cleared,[0])
-        for i in range(10,18):self.feed(i*.05,i+1,100);self.game.tick(.05,i*.05)
+        for i in range(10,18):self.feed(i*.05,i+1,0);self.game.tick(.05,i*.05)
         self.assertEqual(self.game.cleared,[0,1,2])
         self.game.phase='NAVIGATE';self.game.wait_neutral=False
         self.game.position={'x':275,'y':155};self.game.tick(.01,.85)
         self.assertEqual(self.game.gate,0)
         self.assertEqual(self.game.checkpoint,1)
         self.assertEqual(self.game.phase,'NAVIGATE')
+    def test_red_does_not_pass_yellow_task_even_when_partner_covers_light(self):
+        self.feed(0,1,0,(80,10,10));self.game.start(0);arrive_checkpoint(self.game,0)
+        for i in range(1,9):self.feed(i*.05,i+1,0,(80,10,10));self.game.tick(.05,i*.05)
+        self.assertFalse(self.game.done['A'])
+        self.assertTrue(self.game.done['B'])
+        self.assertEqual(self.game.cleared,[0])
+        for i in range(10,18):self.feed(i*.05,i+1,0,(48,48,4));self.game.tick(.05,i*.05)
+        self.assertEqual(self.game.cleared,[0,1,2])
+
     def test_b_recalibration_preserves_progress_and_cancel_restores_light_refs(self):
         self.feed(1,1,100);self.game.start(1)
         self.game.cleared=[0];self.game.position={'x':200,'y':200}

@@ -97,7 +97,7 @@ const fs=require('node:fs');
   }
   const initial=await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation);
   assert.deepEqual(initial.clearedSegments,[0]);assert.equal(initial.phase,'NAVIGATE');
-  inputs([50,50,50],[0,0,0]);
+  inputs([50,50,50],[100,0,0]);
   const path=await pages[0].evaluate(()=>MapGeometryUtils.sampleSegment(MapGeometry.segments[0],100));
   let waypoint=0;
   for(let turn=0;turn<450;turn++){
@@ -113,10 +113,10 @@ const fs=require('node:fs');
   inputs(null,null,{A:{x:500,y:500},B:{x:500,y:500}});
   for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='color');
   assert.deepEqual(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation.clearedSegments),[0]);
-  inputs([80,10,10],null);
+  inputs([48,48,4],null);
   await pages[0].waitForFunction(()=>EscapeTogether.getLatest().publicState.navigation.gateCompleted.A);
   assert.deepEqual(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation.clearedSegments),[0],'One player lifted fog alone');
-  inputs(null,[100,0,0]);
+  inputs(null,[0,0,0]);
   await pages[0].waitForFunction(()=>document.querySelector('#fog-1').classList.contains('fog-reveal'));
   await pages[0].screenshot({path:'/tmp/escape-checkpoint-fog.png'});
   for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='navigate');

@@ -1,3 +1,12 @@
+# Final checkpoint targets: yellow and covered light
+
+At the maze checkpoint, Player A presents a yellow object and Player B covers the
+small light-sensing window with a hand. Yellow and dark must both be confirmed
+before the remaining fog disperses. Red or an uncovered/bright sensor does not
+satisfy the corresponding task. UI prompts, illustrated guides and game targets
+use the same yellow/dark pair. Calibration still keeps all reference colors and
+both bright/dark samples for accurate classification and optional recalibration.
+
 # Tutorial placement: homepage introduction, then game-specific controls
 
 The full four-card machine introduction is shown only on the homepage, before

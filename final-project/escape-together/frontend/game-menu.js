@@ -17,7 +17,7 @@
   dialog.id = 'game-menu';
   dialog.innerHTML = `<div class="game-menu-heading"><h2 id="game-menu-title">Choose your next challenge</h2><button id="game-menu-close" type="button" aria-label="Close game menu">✕</button></div>
     <p id="game-menu-description">Choose a game. It starts when both of you are ready. You can change games or start again together.</p>
-    <div class="game-choices"><button type="button" data-challenge="1"><b>01 · Face to face</b><span>Match the expression using your cameras.</span></button><button type="button" data-challenge="2"><b>02 · Guide together</b><span>Find colors and light, then steer as a team.</span></button><button type="button" data-challenge="3"><b>03 · Picture & voice</b><span>Describe the pictures and decode the symbol lock.</span></button></div>
+    <div class="game-choices"><button type="button" data-challenge="1"><b>01 · Face to face</b><span>Match the expression using your cameras.</span></button><button type="button" data-challenge="2"><b>02 · Guide together</b><span>Steer, then find yellow and cover the light window.</span></button><button type="button" data-challenge="3"><b>03 · Picture & voice</b><span>Describe the pictures and decode the symbol lock.</span></button></div>
     <div id="game-proposal-guide" hidden></div><section id="game-ready-panel" hidden><div class="ready-players"><p id="game-ready-A"></p><p id="game-ready-B"></p></div><p id="game-ready-message" role="status"></p><div class="ready-actions"><button id="game-ready-confirm" type="button">I’m ready</button><button id="game-ready-cancel" type="button">Cancel ready check</button></div></section>
     <p id="game-menu-status" role="status"></p>`;
   document.body.append(dialog);

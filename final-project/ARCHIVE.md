@@ -19,10 +19,10 @@ Two players use matching handmade tabletop consoles and separate browser views. 
 | Game | Player A | Player B | Completion |
 | --- | --- | --- | --- |
 | Face to face | Camera measures thumb–index spacing; controls one face feature | Camera measures mouth opening; controls the other feature | Match the original target face together for 1.2 seconds |
-| Guide together | Find a red object; steer left/right | Show light to the sensor; steer up/down | Navigate to one checkpoint; complete a shared environmental task to reveal the rest; reach the exit |
+| Guide together | Find a yellow object; steer left/right | Cover the light window; steer up/down | Navigate to one checkpoint; complete a shared environmental task to reveal the rest; reach the exit |
 | Picture & voice | First decodes the partner's private pictures; then describes | First describes private pictures; then decodes | Open two symbol locks, swapping jobs after the first |
 
-Game 1 keeps only the original eye/mouth face match: A's finger spacing changes the eyes and B's mouth opening changes the mouth. Game 2 has one shared red/bright task, one recovery checkpoint and two navigation legs. The road from the start to the checkpoint is visible immediately. The remaining road is fog-covered. At the checkpoint, both players must finish their own task to disperse that fog. Movement response is 1.6× before the checkpoint and 3.2× after it, equally on both axes. The canonical artwork retains three connected curved road pieces and two original marker anchors for legacy mock tests; only the first marker is active/visible in live play, and no second scan occurs.
+Game 1 keeps only the original eye/mouth face match: A's finger spacing changes the eyes and B's mouth opening changes the mouth. Game 2 has one shared yellow/dark task, one recovery checkpoint and two navigation legs. The road from the start to the checkpoint is visible immediately. The remaining road is fog-covered. At the checkpoint, both players must finish their own task to disperse that fog. Movement response is 1.6× before the checkpoint and 3.2× after it, equally on both axes. The canonical artwork retains three connected curved road pieces and two original marker anchors for legacy mock tests; only the first marker is active/visible in live play, and no second scan occurs.
 
 ## 2. Parts, enclosure and connections
 
@@ -119,7 +119,7 @@ A shows a whole hand, palm toward the camera, then saves comfortable pinched/spr
 
 The game opens directly on the first visible road. Saved controller/color/light references load automatically. If references are missing, the server observes stable fresh joystick samples for a neutral estimate and fills an initial direction/color/light profile. This is a quick initial estimate, not learned color recognition or a full directional sweep; it does not display a calibration wizard. Use the explicit **Recalibrate** controls if the estimated profile or old lighting references do not work in the current room. Automatic setup never overwrites an explicitly requested recalibration.
 
-After both players confirm entering, A steers left/right and B up/down toward the single checkpoint. The road beyond it and the exit remain behind fog. Reaching the checkpoint stops movement and opens the shared environmental task: A finds red and B uncovers the light window. One player finishing is not enough. When both succeed, the remaining fog fades and its paper clouds drift apart. Release both sticks, then continue along the revealed road to the exit. No second scan or checkpoint occurs. Wall collisions return to the latest checkpoint; release both sticks at the exit to finish.
+After both players confirm entering, A steers left/right and B up/down toward the single checkpoint. The road beyond it and the exit remain behind fog. Reaching the checkpoint stops movement and opens the shared environmental task: A finds yellow and B covers the light window. One player finishing is not enough. When both succeed, the remaining fog fades and its paper clouds drift apart. Release both sticks, then continue along the revealed road to the exit. No second scan or checkpoint occurs. Wall collisions return to the latest checkpoint; release both sticks at the exit to finish.
 
 **Recalibrate** is available under Controller settings & diagnostics at any time, and under Need a hand? during the sensing task. Only an explicit choice opens the calibration page. It pauses the game and preserves the position, first-road visibility, task progress and checkpoint; finish and resume, or cancel to restore the previous references. The detailed calibration samples remain neutral/right/down and background/red/yellow/blue for A, or neutral/right/down and bright/dark for B.
 
@@ -223,7 +223,7 @@ node tests/live-ui.cjs
 node tests/puzzle-ui.cjs
 ```
 
-The button repair passes **66 Python live tests**, including actual local WebSocket delivery to a simulated B controller, repeated unchanged pulse instructions and retry after a simulated bus error. Prior UI validation passed 11 Node regression files and 182 viewport/role/phase layouts, including delayed display-font loading. These test counts describe software simulation/browser coverage; they are not a claim of every physical peripheral being retested after the repair.
+The button repair passes **67 Python live tests**, including actual local WebSocket delivery to a simulated B controller, repeated unchanged pulse instructions and retry after a simulated bus error. Prior UI validation passed 11 Node regression files and 182 viewport/role/phase layouts, including delayed display-font loading. These test counts describe software simulation/browser coverage; they are not a claim of every physical peripheral being retested after the repair.
 
 Optional real-browser checks require Playwright and Chromium:
 

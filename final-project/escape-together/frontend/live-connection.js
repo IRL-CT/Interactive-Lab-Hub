@@ -137,7 +137,7 @@ function render(state){
  const segment=Number.isInteger(nav.segmentIndex)?nav.segmentIndex:nav.lastReachedCheckpoint;
  const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1.6,3.2][segment]||1.6;
  const difficulty=nav.difficulty||['Easy','Hard'][segment]||'Easy';
- $('map-caption').textContent=next==='color'?'At the checkpoint · show red and light to lift the fog':`Path ${segment+1} / ${nav.segmentCount||2} · ${['Gentle','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
+ $('map-caption').textContent=next==='color'?'At the checkpoint · show yellow and cover the light window':`Path ${segment+1} / ${nav.segmentCount||2} · ${['Gentle','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
  $('steering-guide').hidden=next==='color';$('steering-own').textContent=who==='A'?'← YOU →':'↑ YOU ↓';$('steering-partner').textContent=who==='A'?'↑ PARTNER ↓':'← PARTNER →';$('nav-phase-message').textContent=pub.notice;
  for(const p of ['A','B']){$('scan-progress-'+p).value=nav.gateCompleted[p]?1:nav.scanProgress?.[p]||0;$('color-card-'+p).classList.toggle('is-locked',nav.gateCompleted[p]);$('color-status-'+p).textContent=nav.gateCompleted[p]?(nav.manualConfirmed?.[p]?'✓ Manually confirmed':'✓ Color locked'):p===who?'Hold your object over the little window':'Partner is searching…';}
  if(nav.targets.B==='bright'||nav.targets.B==='dark'){

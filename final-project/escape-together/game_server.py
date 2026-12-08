@@ -23,7 +23,7 @@ from websockets.exceptions import ConnectionClosed, WebSocketException
 
 ROOT = Path(__file__).resolve().parent
 COLORS = ("red", "yellow", "blue", "empty")
-TARGETS = ({"A": "red", "B": "bright"},)
+TARGETS = ({"A": "yellow", "B": "dark"},)
 UNLOCKS = ((1, 2),)
 NAVIGATION_BASE_SPEED = 110
 NAVIGATION_MULTIPLIERS = (1.6, 3.2)
@@ -443,7 +443,7 @@ class Game:
                 self.done,self.holds = {p:False for p in 'AB'},{p:0.0 for p in 'AB'}
                 self.manual_confirmed = {p:False for p in 'AB'}
                 self.scan_misses = {p:0.0 for p in 'AB'}
-                self.phase,self.notice = 'COLOR_TASK','Checkpoint reached! Find red and show light together.'
+                self.phase,self.notice = 'COLOR_TASK','Checkpoint reached! Find yellow and cover the light window together.'
         target = self.geometry["exit"]
         if self.checkpoint == len(self.checkpoints) and len(self.paths)-1 in self.cleared and distance(point, (target["x"], target["y"])) <= 22 and neutral:
             self.exit_hold += dt

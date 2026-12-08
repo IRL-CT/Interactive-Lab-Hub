@@ -21,7 +21,7 @@ vm.createContext(context);for(const file of ['calibration-flow.js','live-connect
 const ws=FakeSocket.latest,saved=['neutral','right','down','empty','red','yellow','blue'];
 function snapshot(steps=[],phase='NAVIGATE',started=false,done=false,recalibrating=false,role='A'){
  const own={online:true,ready:role==='B'?steps.length===5:steps.length===7,steps,axes:[1,0],color:null,colorRaw:{r:50,g:30,b:20},joystick:{x:900,y:500},capturing:null,recalibrating};
- ws.onmessage({data:JSON.stringify({currentPlayer:role,phase,paused:recalibrating,partnerConnected:true,publicState:{started,hardware:{A:role==='A'?own:{...own,steps:saved,ready:true},B:role==='B'?own:{...own,steps:saved,ready:true}},notice:'Ready',navigation:{phase,gateIndex:0,gateCompleted:{A:done,B:done},targets:{A:'red',B:role==='B'?'bright':'blue'},lastReachedCheckpoint:0,scanProgress:{A:.5,B:0}}}})});
+ ws.onmessage({data:JSON.stringify({currentPlayer:role,phase,paused:recalibrating,partnerConnected:true,publicState:{started,hardware:{A:role==='A'?own:{...own,steps:saved,ready:true},B:role==='B'?own:{...own,steps:saved,ready:true}},notice:'Ready',navigation:{phase,gateIndex:0,gateCompleted:{A:done,B:done},targets:{A:'yellow',B:'dark'},lastReachedCheckpoint:0,scanProgress:{A:.5,B:0}}}})});
 }
 function notice(ok,message='Saved',busy=false){ws.onmessage({data:JSON.stringify({type:'notice',ok,message,busy})});}
 snapshot();assert.equal(body.dataset.flow,'navigate');assert.equal(nodes.get('live-setup').hidden,true);
@@ -31,7 +31,7 @@ notice(true);snapshot(['neutral']);assert.match(nodes.get('live-checklist').chil
 clock+=3000;intervals[0]();assert.deepEqual(sent.pop(),{type:'calibrate',step:'right'});notice(false,'Hold fully right');assert.equal(nodes.get('live-begin').textContent,'Retry this step');assert.equal(nodes.get('setup-message').className,'flow-feedback is-error');
 nodes.get('live-reset-colors').click();assert.deepEqual(sent.pop(),{type:'reset_calibration',scope:'colors'});
 snapshot(saved,'NAVIGATE',true,false,true);assert.equal(nodes.get('live-start').disabled,false);nodes.get('live-start').click();assert.deepEqual(sent.pop(),{type:'resume_calibration'});
-snapshot(saved,'COLOR_TASK',true);assert.equal(body.dataset.flow,'color');assert.equal(nodes.get('live-setup').hidden,true);assert.equal(nodes.get('level-2').hidden,false);assert.match(nodes.get('challenge-title').textContent,/RED/);assert.equal(nodes.get('steering-guide').hidden,true);
+snapshot(saved,'COLOR_TASK',true);assert.equal(body.dataset.flow,'color');assert.equal(nodes.get('live-setup').hidden,true);assert.equal(nodes.get('level-2').hidden,false);assert.match(nodes.get('challenge-title').textContent,/YELLOW/);assert.equal(nodes.get('steering-guide').hidden,true);
 nodes.get('live-manual-color').click();assert.deepEqual(sent.pop(),{type:'manual_confirm_color',gateIndex:0});
 nodes.get('live-color-recalibrate').click();assert.deepEqual(sent.pop(),{type:'reset_calibration',scope:'colors'});
 snapshot(['neutral','right','down'],'COLOR_TASK',true,false,true);assert.equal(body.dataset.flow,'setup');assert.match(nodes.get('live-start').textContent,/Resume/);assert.equal(nodes.get('live-start').disabled,true);
@@ -51,5 +51,5 @@ nodes.get('live-begin').click();clock+=4000;intervals[0]();assert.deepEqual(sent
 notice(true);snapshot(['neutral','right','down','bright'],'COLOR_TASK',false,false,false,'B');
 clock+=4000;intervals[0]();assert.deepEqual(sent.pop(),{type:'calibrate',step:'dark'});
 notice(true);snapshot(['neutral','right','down','bright','dark'],'COLOR_TASK',true,false,false,'B');
-assert.match(nodes.get('challenge-title').textContent,/light in/);assert.equal(nodes.get('color-target-B').textContent,'LIGHT / UNCOVER');
+assert.match(nodes.get('challenge-title').textContent,/Cover your sensor/);assert.equal(nodes.get('color-target-B').textContent,'DARK / COVER');
 console.log('B brightness UI PASS: five-step wizard, bright/dark capture, task label and light instructions');
