@@ -170,3 +170,25 @@ body.fixed-game main {
 @media(max-width:560px){.ready-players{grid-template-columns:1fr;gap:8px}}
 
 .fixed-game .camera-panel h2 {min-height:48px}
+
+/* Use desktop width for the decoder rather than stacking two tall paper boards. */
+.fixed-game main:has(#puzzle-connection) {grid-template-columns:240px minmax(0,1fr)}
+.fixed-game #level-3 {max-width:none;min-width:0}
+.fixed-game #l3-card {max-width:none;padding:16px 18px}
+.fixed-game #l3-decoder:not([hidden]) {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.fixed-game #l3-decoder .l3-reference {grid-column:1;grid-row:1;min-width:0;padding:12px}
+.fixed-game #l3-decoder .l3-mechanism {grid-column:2;grid-row:1;width:100%;min-width:0;margin:0;padding:16px 20px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.fixed-game #l3-decoder .l3-mechanism:before,.fixed-game #l3-decoder .l3-mechanism:after {width:22px;height:22px}
+.fixed-game #l3-decoder .l3-mechanism:before {left:1px}
+.fixed-game #l3-decoder .l3-mechanism:after {right:1px}
+.fixed-game #l3-decoder .l3-lock {width:100%;max-width:360px;gap:8px}
+.fixed-game #l3-decoder .l3-lock button {min-width:0;padding:6px;border-width:3px}
+.fixed-game #l3-decoder .l3-lock small {font-size:11px;letter-spacing:0}
+.fixed-game #l3-decoder .l3-mechanism-label {font-size:12px;padding:6px 12px;letter-spacing:.06em}
+.fixed-game #l3-decoder .l3-section-label {font-size:13px;padding:5px 12px}
+.fixed-game #l3-decoder .l3-chart {grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fixed-game #l3-decoder .l3-rule {font-size:12px;line-height:1.4;padding:7px;margin-top:7px}
+.fixed-game #l3-decoder #l3-audio {grid-column:1;grid-row:2;margin:0;min-width:0;line-height:1.4}
+.fixed-game #l3-decoder #l3-decoder-actions {grid-column:2;grid-row:2;min-width:0;justify-content:flex-end;align-items:start}
+.fixed-game #l3-decoder .l3-actions button {font-size:12px;padding:8px 10px;min-height:38px}
+.fixed-game #l3-menu-help {margin:7px 0;line-height:1.4}

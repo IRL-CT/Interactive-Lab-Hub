@@ -1,3 +1,20 @@
+# Desktop decoder layout repair
+
+Challenge 3's decoder now places the decoding chart and symbol lock side by side,
+with audio status and action buttons below. The connection panel uses a narrower left
+column and the game can use more desktop width. This applies to the decoder role on
+either player after the round swap. Speaker controls and gameplay handlers are unchanged.
+
+Viewport fitting reserves an edge gutter, measures overflowing content height, centers
+inside the visible viewport including zoom/pan offsets, and refits when display fonts
+finish loading. Asset version suffixes are bumped to refresh the updated layout.
+Validation: 238 browser viewport/role/phase combinations from 390px to 1920px wide,
+including the actual Chango font arriving after the first rendered decoder screen,
+side-by-side geometry, visible controls and working symbol clicks; Node regressions pass.
+
+Frontend-only update: pull `Fall2026` on Pi A and force-refresh both browser pages.
+No game or sensor service restart is required for this layout change.
+
 # Faster maze with fresh pre-game sensor calibration
 
 Maze movement now uses **1.6× / 2.4× / 3.2×** response across its three segments.

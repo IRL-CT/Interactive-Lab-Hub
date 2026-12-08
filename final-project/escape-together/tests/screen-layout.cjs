@@ -3,8 +3,10 @@
 //      node tests/screen-layout.cjs [http://127.0.0.1:8090]
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
+const fs = require('node:fs');
+const fontData = process.env.CHANGO_FONT_PATH ? fs.readFileSync(process.env.CHANGO_FONT_PATH).toString('base64') : null;
 const base = process.argv[2] || 'http://127.0.0.1:8090';
-const viewports = [[1440,900],[1366,768],[1280,720],[1024,600],[800,600],[390,844]];
+const viewports = [[1920,1080],[1440,900],[1366,768],[1280,720],[1024,600],[800,600],[390,844]];
 function snapshot(player='A') {
   return {stateVersion:1,currentPlayer:player,level:2,phase:'COLOR_TASK',partnerConnected:true,connection:'connected',paused:false,pauseReason:'',privateState:{objective:'Work together.'},publicState:{started:true,notice:'',hardware:Object.fromEntries(['A','B'].map(p=>[p,{online:true,ready:true,steps:['neutral','right','down',...(p==='A'?['empty','red','yellow','blue']:['bright','dark'])],axes:[0,0],color:'red',colorRaw:{r:80,g:10,b:10,clear:100},joystick:{x:512,y:512},capturing:false,recalibrating:false}])),navigation:{phase:'COLOR_TASK',gateIndex:0,targets:{A:'red',B:'bright'},gateCompleted:{A:false,B:false},scanProgress:{A:.5,B:.5},clearedSegments:[],lastReachedCheckpoint:0,position:{x:65,y:350}}}};
 }
@@ -36,7 +38,7 @@ async function bounds(page,label) {
     window.WebSocket=class {static OPEN=1;readyState=1;constructor(){window.testSocket=this;queueMicrotask(()=>this.onopen?.());}send(s){window.sent.push(JSON.parse(s));}};
    });
    await page.goto(`${base}/?token=test&${mode==='camera'?'camera=1':mode==='puzzle'?'chapter=3':''}`);
-   let version=0;
+   let version=0,fontLoaded=false;
    for(const [width,height] of viewports){
     await page.setViewportSize({width,height});
     let cameraBounds=null;
@@ -55,7 +57,14 @@ async function bounds(page,label) {
       s.publicState={puzzle:{roundId:phase==='swap'?1:0,roundToken:'r'+version,openedLocks:phase==='complete'?2:phase==='swap'?1:0,lockOpened:phase==='swap',audioId:null,recordingState:'IDLE',feedback:phase==='swap'?'Lock opened! Continue to swap roles.':''}};
       s.privateState={objective:'Describe and decode together.',role:phase==='speaker'?'speaker':'decoder',pttAvailable:true,pictures:['moon','wave','flame'],birdDirection:'left',chart:['moon','wave','flame','leaf','sun'].map((picture,i)=>({picture,symbol:['circle','diamond','triangle','square','star'][i]})),slots:['circle','diamond','triangle']};
      }
-     await emit(page,s);const label=`${mode} ${player} ${phase} ${width}x${height}`;
+     await emit(page,s);
+     if(mode==='puzzle'&&phase==='decoder'&&fontData&&!fontLoaded){
+      // Reproduce the actual display font arriving after the first fitted screen.
+      await page.evaluate(async data=>{const font=new FontFace('Chango',`url(data:font/woff2;base64,${data})`);document.fonts.add(font);await font.load();await document.fonts.ready;},fontData);
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+      fontLoaded=true;
+     }
+     const label=`${mode} ${player} ${phase} ${width}x${height}`;
      const scale=await bounds(page,label);checks++;
      if(mode==='map'&&phase.startsWith('NAVIGATE')) {
       const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
@@ -92,7 +101,11 @@ async function bounds(page,label) {
       if(width===1366&&phase==='ROUND3'&&player==='A')await page.screenshot({path:'/tmp/escape-face-round3.png'});
       if(phase==='CALIBRATE') {await page.locator('#camera-closed').click();assert.equal((await page.evaluate(()=>sent.at(-1))).type,'face_capture');}
      }
-     if(mode==='puzzle'&&phase==='decoder') {await page.locator('[data-l3-slot="0"]').click();assert.equal((await page.evaluate(()=>sent.at(-1))).action.type,'lock_edit');}
+     if(mode==='puzzle'&&phase==='decoder') {
+      const chart=await page.locator('.l3-reference').boundingBox(),lock=await page.locator('.l3-mechanism').boundingBox();
+      assert(chart.x+chart.width<=lock.x+1,label+' decoder boards overlap');
+      assert(Math.abs(chart.y-lock.y)<1,label+' decoder boards stacked vertically');
+      await page.locator('[data-l3-slot="0"]').click();assert.equal((await page.evaluate(()=>sent.at(-1))).action.type,'lock_edit');}
      if(mode==='puzzle'&&phase==='speaker') {await page.locator('#puzzle-ptt').hover();await page.mouse.down();await page.mouse.up();assert.deepEqual(await page.evaluate(()=>sent.slice(-2).map(x=>x.action.type)),['record','stop']);}
      if(width===1366)console.log(label+': scale '+scale.toFixed(2));
      if(width===1366&&((mode==='camera'&&phase==='MATCHING')||(mode==='map'&&phase==='COLOR_TASK')||(mode==='puzzle'&&phase==='decoder')))await page.screenshot({path:`/tmp/escape-${mode}-${player}.png`});
