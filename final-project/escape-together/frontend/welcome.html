@@ -8,9 +8,10 @@
 *{box-sizing:border-box}body{margin:0;background:#f3ecd9;color:#243d37;font-family:Arial,sans-serif}main{max-width:920px;margin:auto;padding:32px 24px}header{font-weight:800;letter-spacing:.14em;font-size:13px;border-bottom:1px solid #bac6ac;padding-bottom:20px}.eyebrow{letter-spacing:.16em;font-size:12px;font-weight:700;color:#52735d;margin-top:42px}h1{font-family:Georgia,serif;font-size:clamp(42px,7vw,70px);font-weight:400;letter-spacing:-.045em;line-height:1.04;margin:18px 0}p{line-height:1.65;color:#5e715d;max-width:620px}.players{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:28px 0}.players a{display:block;background:#fff8e7;border:1px solid #bdc7ab;border-radius:20px;padding:26px;color:inherit;text-decoration:none;box-shadow:4px 5px 0 #cbdac0;transition:transform .15s}.players a:hover{transform:translateY(-4px)}.players a:focus-visible{outline:3px solid #bf743f;outline-offset:5px}.letter{font-family:Georgia,serif;font-size:60px;color:#2c6755}.players a:nth-child(2) .letter{color:#b86a48}h2{font-size:21px;margin:8px 0}.hint{font-size:14px}.start{display:block;font-weight:700;margin-top:22px;color:#2c6755}footer{border-top:1px solid #bac6ac;padding-top:20px;font-size:12px;color:#73816c}.welcome-controls{margin:18px 0}@media(max-width:560px){.players{grid-template-columns:1fr;gap:16px}.eyebrow{margin-top:28px}.players a{padding:20px}.letter{font-size:42px}main{padding:24px 20px}}
 </style>
 
+<link rel="stylesheet" href="player-experience.css?v=4">
 </head>
 <body data-page="welcome">
-<main>
+<main inert>
 <header>ESCAPE TOGETHER</header>
 <div class="eyebrow">TWO PLAYERS · ONE TEAM</div>
 <h1>Better together.<br>Choose your player.</h1>
@@ -23,5 +24,6 @@
 <footer>Power on both controllers. Choose A on one screen and B on the other. You begin when both players are ready.</footer>
 </main>
 
+<script src="machine-guide.js?v=5"></script>
 </body>
 </html>

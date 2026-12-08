@@ -6,10 +6,7 @@ if(params.get('mock')==='1')return;
 const asset='assets/console-guide.webp';
 let marker=0,current=null,finish=null,basicIndex=0,kind='',chapter=1;
 const seenKey='escape-machine-tour-v1';
-// A manual refresh replays onboarding; normal in-game redirects keep it remembered.
-if(global.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload'){
- try{sessionStorage.removeItem(seenKey);}catch{}
-}
+const reloaded=global.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
 function seen(){try{return sessionStorage.getItem(seenKey)==='yes';}catch{return false;}}
 function remember(){try{sessionStorage.setItem(seenKey,'yes');}catch{}}
 function diagram(parts=[],labels={}){
@@ -53,11 +50,11 @@ function basicsTour(done=()=>{},force=false){
  kind='basics';basicIndex=0;finish=done;open();
 }
 function acknowledge(n){try{sessionStorage.setItem(seenKey+'-chapter-'+n,'yes');}catch{}}
-function chapterTour(n,done=()=>{},options={}){
- basicsTour(()=>{kind='chapter';chapter=n;finish=()=>{acknowledge(n);done();};open();},options.forceBasics===true);
+function chapterTour(n,done=()=>{}){
+ kind='chapter';chapter=n;finish=()=>{acknowledge(n);done();};open();
 }
 function joinTour(n,done){
- let ready=false;try{ready=seen()&&sessionStorage.getItem(seenKey+'-chapter-'+n)==='yes';}catch{}
+ let ready=false;try{ready=!reloaded&&sessionStorage.getItem(seenKey+'-chapter-'+n)==='yes';}catch{}
  if(ready)done();else chapterTour(n,done);
 }
 $('tutorial-close').onclick=()=>dialog.close();
@@ -89,7 +86,10 @@ function update(state){
 }
 global.MachineGuide={diagram,basics:basicsTour,chapter:chapterTour,join:joinTour,acknowledge,proposalView,update,basicsSeen:seen};
 if(document.body.dataset.page==='welcome'){
- const button=$('meet-machine');if(button)button.onclick=()=>basicsTour(()=>{},true);
- basicsTour();
+ const main=document.querySelector('main');
+ if(main)main.inert=true;
+ $('tutorial-close').hidden=true;
+ dialog.addEventListener('cancel',event=>event.preventDefault());
+ basicsTour(()=>{if(main)main.inert=false;},true);
 }
 })(window);

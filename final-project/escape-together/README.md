@@ -1,3 +1,13 @@
+# Tutorial placement: homepage introduction, then game-specific controls
+
+The full four-card machine introduction is shown only on the homepage, before
+Player A/B selection is enabled. Finishing it reveals the two player choices.
+The role lobby still offers Start new game or Choose challenge. Game entry,
+new game, in-game help and gameplay refresh show only the current game's control
+scene. Complete onboarding is never inserted into those game-specific flows.
+This is a frontend-only change; pull the source on Pi A and refresh the pages.
+The original camera palette and shared ready-check behavior are retained.
+
 # Fresh onboarding, stale-request recovery and original camera palette
 
 Start new game always shows the complete machine introduction and starts Game 1

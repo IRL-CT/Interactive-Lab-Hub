@@ -130,7 +130,7 @@
             history.replaceState(null,'',url);
             request(params.get('new')==='1'?{type:'new_game'}:{type:'select_challenge',challenge});
           };
-          if(window.MachineGuide)window.MachineGuide.chapter(challenge,go,{forceBasics:entryAction==='new_game'});else go();
+          if(window.MachineGuide)window.MachineGuide.chapter(challenge,go);else go();
         }
         return true;
       }
