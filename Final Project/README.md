@@ -219,8 +219,7 @@ TODO: _What did you revise in code, hardware, or design after testing, and why?_
 ---
 
 ## 6. Final Demo
-
-<video controls src="final_demo.mp4" title="Demo"></video>
+https://github.com/user-attachments/assets/42d2a225-2a47-4e6f-9a46-808104e0171c
 
 ![alt text](setup.jpeg)
 
