@@ -1,3 +1,5 @@
+> **Current final-design archive:** [Rebuild Escape Together from scratch](../ARCHIVE.md). This README preserves implementation history; the archive guide supersedes conflicting older setup/status notes.
+
 # Illustrated machine tutorial and button guidance
 
 New players meet the physical console in four short animated cards before entering a

@@ -1,3 +1,5 @@
+> **Historical setup notes.** This file records earlier Challenge-2-only releases. For the final three-game build, use [the final archive and reconstruction guide](../ARCHIVE.md).
+
 # Escape Together — real Challenge 2 connection
 
 This build connects **Challenge 2 only** to both physical Pi controllers. The original
