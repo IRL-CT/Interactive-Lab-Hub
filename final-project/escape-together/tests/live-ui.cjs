@@ -19,17 +19,18 @@ const document={body,hidden:false,createElement:element,getElementById:id=>nodes
 const context={document,window:{EscapeTogether:{receiveSnapshot:()=>true},scrollTo(){}},WebSocket:FakeSocket,location:{search:'?token=test',hostname:'localhost',protocol:'http:'},URLSearchParams,confirm:()=>true,setTimeout:()=>0,setInterval:fn=>intervals.push(fn),Date:TestDate};
 vm.createContext(context);for(const file of ['calibration-flow.js','live-connection.js'])vm.runInContext(fs.readFileSync('frontend/'+file,'utf8'),context);
 const ws=FakeSocket.latest,saved=['neutral','right','down','empty','red','yellow','blue'];
-function snapshot(steps=[],phase='COLOR_TASK',started=false,done=false,recalibrating=false,role='A'){
+function snapshot(steps=[],phase='NAVIGATE',started=false,done=false,recalibrating=false,role='A'){
  const own={online:true,ready:role==='B'?steps.length===5:steps.length===7,steps,axes:[1,0],color:null,colorRaw:{r:50,g:30,b:20},joystick:{x:900,y:500},capturing:null,recalibrating};
  ws.onmessage({data:JSON.stringify({currentPlayer:role,phase,paused:recalibrating,partnerConnected:true,publicState:{started,hardware:{A:role==='A'?own:{...own,steps:saved,ready:true},B:role==='B'?own:{...own,steps:saved,ready:true}},notice:'Ready',navigation:{phase,gateIndex:0,gateCompleted:{A:done,B:done},targets:{A:'red',B:role==='B'?'bright':'blue'},lastReachedCheckpoint:0,scanProgress:{A:.5,B:0}}}})});
 }
 function notice(ok,message='Saved',busy=false){ws.onmessage({data:JSON.stringify({type:'notice',ok,message,busy})});}
-snapshot();assert.equal(body.dataset.flow,'setup');assert.equal(nodes.get('level-2').hidden,true);
+snapshot();assert.equal(body.dataset.flow,'navigate');assert.equal(nodes.get('live-setup').hidden,true);
+snapshot([],'NAVIGATE',false,false,true);assert.equal(body.dataset.flow,'setup');assert.equal(nodes.get('level-2').hidden,true);
 nodes.get('live-begin').click();clock=2000;intervals[0]();assert.deepEqual(sent.pop(),{type:'calibrate',step:'neutral'});assert.doesNotMatch(nodes.get('live-checklist').children[0].textContent,/✓/);
 notice(true);snapshot(['neutral']);assert.match(nodes.get('live-checklist').children[0].textContent,/✓/);assert.equal(nodes.get('live-x').value,900);
 clock+=3000;intervals[0]();assert.deepEqual(sent.pop(),{type:'calibrate',step:'right'});notice(false,'Hold fully right');assert.equal(nodes.get('live-begin').textContent,'Retry this step');assert.equal(nodes.get('setup-message').className,'flow-feedback is-error');
 nodes.get('live-reset-colors').click();assert.deepEqual(sent.pop(),{type:'reset_calibration',scope:'colors'});
-snapshot(saved);assert.equal(nodes.get('live-start').disabled,false);nodes.get('live-start').click();assert.deepEqual(sent.pop(),{type:'start'});
+snapshot(saved,'NAVIGATE',true,false,true);assert.equal(nodes.get('live-start').disabled,false);nodes.get('live-start').click();assert.deepEqual(sent.pop(),{type:'resume_calibration'});
 snapshot(saved,'COLOR_TASK',true);assert.equal(body.dataset.flow,'color');assert.equal(nodes.get('live-setup').hidden,true);assert.equal(nodes.get('level-2').hidden,false);assert.match(nodes.get('challenge-title').textContent,/RED/);assert.equal(nodes.get('steering-guide').hidden,true);
 nodes.get('live-manual-color').click();assert.deepEqual(sent.pop(),{type:'manual_confirm_color',gateIndex:0});
 nodes.get('live-color-recalibrate').click();assert.deepEqual(sent.pop(),{type:'reset_calibration',scope:'colors'});
@@ -39,7 +40,7 @@ snapshot(saved,'COLOR_TASK',true,false,true);assert.equal(nodes.get('live-start'
 snapshot(saved,'REVEAL',true,true);assert.equal(body.dataset.flow,'reveal');assert.equal(nodes.get('live-success').hidden,true);
 snapshot(saved,'NAVIGATE',true,true);assert.equal(body.dataset.flow,'navigate');assert.equal(nodes.get('steering-guide').hidden,false);assert.match(nodes.get('steering-own').textContent,/YOU/);
 snapshot(saved,'COMPLETE',true,true);assert.equal(body.dataset.flow,'complete');assert.equal(nodes.get('live-success').hidden,false);assert.equal(nodes.get('level-2').hidden,true);
-nodes.get('live-play-again').click();assert.deepEqual(sent.pop(),{type:'restart'});snapshot();assert.equal(body.dataset.flow,'setup');assert.doesNotMatch(nodes.get('live-checklist').children[0].textContent,/✓/);
+nodes.get('live-play-again').click();assert.deepEqual(sent.pop(),{type:'restart'});snapshot();assert.equal(body.dataset.flow,'navigate');assert.doesNotMatch(nodes.get('live-checklist').children[0].textContent,/✓/);
 ws.onclose({code:1006});assert.equal(nodes.get('live-begin').disabled,true);
 console.log('Live UI PASS: automatic capture/checkmarks/retry, setup → color → reveal → navigation → success, reset and disconnect');
 

@@ -1,3 +1,16 @@
+# Final sequence and matching success screens
+
+Game 1 ends on a celebration screen with Continue to Challenge 2 and Play again,
+matching Game 2's paper styling. Both actions use the shared ready barrier.
+Game 2 begins with the first road visible and the remaining roads under fog. Steer
+to the single checkpoint, then A shows red and B shows light. Only both completing
+their task triggers fog dispersal and opens the final road. No opening sensor task.
+
+The opening calibration screen is removed. Existing references load automatically;
+missing values receive an automatic initial profile from stable input/defaults.
+This estimate may need adjustment for a particular mounting or room. Only explicitly
+choosing Recalibrate shows the guided page; it preserves current game progress.
+
 # Short final playthrough
 
 Game 1 now ends after the original eye/mouth face match. Game 2 now has one shared

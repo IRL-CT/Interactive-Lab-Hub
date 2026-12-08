@@ -24,7 +24,7 @@ from websockets.exceptions import ConnectionClosed, WebSocketException
 ROOT = Path(__file__).resolve().parent
 COLORS = ("red", "yellow", "blue", "empty")
 TARGETS = ({"A": "red", "B": "bright"},)
-UNLOCKS = ((0, 1, 2),)
+UNLOCKS = ((1, 2),)
 NAVIGATION_BASE_SPEED = 110
 NAVIGATION_MULTIPLIERS = (1.6, 3.2)
 NAVIGATION_DIFFICULTY = ('Easy', 'Hard')
@@ -92,8 +92,8 @@ class Game:
         self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
         self.manual_confirmed = {p: False for p in "AB"}
         self.scan_misses = {p: 0.0 for p in "AB"}
-        self.cleared, self.started = [], False
-        self.phase, self.notice, self.exit_hold = "COLOR_TASK", "Calibrate both controllers, then start.", 0.0
+        self.cleared, self.started = [0], False
+        self.phase, self.notice, self.exit_hold = "NAVIGATE", "Guide the piece to the checkpoint together.", 0.0
         self.wait_neutral = True
         self.reveal_until = 0.0
 
@@ -191,9 +191,9 @@ class Game:
     def reset_calibration(self, player, scope):
         if scope not in ("colors", "all"):
             raise ValueError("Unknown reset scope")
-        if self.started and not self.recalibrating[player]:
+        if not self.recalibrating[player]:
             self.calibration_backup[player] = json.loads(json.dumps(self.calibration[player]))
-        self.recalibrating[player] = self.started
+        self.recalibrating[player] = True
         # Freeze play without touching position, gates, revealed roads or completed scans.
         self.capturing[player] = None
         self.calibration_epoch[player] += 1
@@ -290,6 +290,35 @@ class Game:
         threshold = min(0.20, min(distance(refs[best], refs[c]) for c in COLORS if c != best) * 0.49)
         return best if best != "empty" and distance(value, refs[best]) <= threshold else None
 
+    def automatic_setup(self, now):
+        """Keep learned references; fill missing values without an opening wizard.
+
+        Defaults are an initial profile, not learned object samples. Players can
+        explicitly recalibrate when their mounting or room needs different values.
+        """
+        changed = False
+        for player in 'AB':
+            if self.recalibrating[player] or self.capturing[player] or not self.fresh(player,now) or not self.color_fresh(player,now):
+                continue
+            cfg = self.calibration[player]
+            if not all(k in cfg for k in ('neutral','right','down')):
+                samples = [sample['joystick'] for sample in self.history[player]
+                           if now-sample['time']<=.35 and sample['joystick']]
+                if len(samples)<3 or any(max(v[axis] for v in samples)-min(v[axis] for v in samples)>20 for axis in ('x','y')):
+                    continue
+                neutral = {axis:statistics.median(v[axis] for v in samples) for axis in ('x','y')}
+                for key,value in {'neutral':neutral,
+                    'right':{'x':min(1023,neutral['x']+400) if neutral['x']<800 else max(0,neutral['x']-400),'y':neutral['y']},
+                    'down':{'x':neutral['x'],'y':max(0,neutral['y']-400) if neutral['y']>200 else min(1023,neutral['y']+400)}}.items():
+                    if key not in cfg:cfg[key]=value;changed=True
+            if player=='B' and not all(k in cfg for k in ('bright','dark')):
+                cfg.update(bright=max(20,min(65000,self.inputs[player]['colorRaw']['clear'])),dark=0)
+                changed=True
+            defaults = {'red':[.8,.1,.1],'yellow':[.48,.48,.04],'blue':[.1,.1,.8],'empty':[1/3]*3} if player=='A' else {'bright':max(20,min(65000,self.inputs[player]['colorRaw']['clear'])),'dark':0}
+            for key,value in defaults.items():
+                if key not in cfg:cfg[key]=value;changed=True
+        return changed
+
     def check_start(self, now):
         if self.updating(now):
             raise ValueError("Installing an update. Please wait a moment.")
@@ -304,7 +333,7 @@ class Game:
     def start(self, now):
         self.check_start(now)
         self.started = True
-        self.notice = "Find and scan your target color."
+        self.notice = "Guide the piece to the checkpoint together."
 
     def inside(self, point, ids):
         clearance = self.geometry["pathWidth"] / 2 - self.geometry["playerRadius"]
@@ -321,7 +350,7 @@ class Game:
         if self.updating(now):
             return "Installing an update. Your controllers will reconnect automatically."
         if not self.started:
-            return "Complete calibration, then press Start challenge."
+            return "Connecting controllers. Let go of both sticks."
         if any(self.recalibrating.values()):
             players = ", ".join(p for p in "AB" if self.recalibrating[p])
             return f"Player {players} recalibrating. Position, checkpoint and scan progress are saved."
@@ -409,13 +438,12 @@ class Game:
             target = self.checkpoints[self.checkpoint]
             if distance(point, (target["x"], target["y"])) <= 18:
                 self.checkpoint += 1
-                if self.checkpoint < len(TARGETS):
-                    self.gate = self.checkpoint
-                    self.done, self.holds = {p: False for p in "AB"}, {p: 0.0 for p in "AB"}
-                    self.manual_confirmed = {p: False for p in "AB"}
-                    self.phase, self.notice = "COLOR_TASK", "Checkpoint reached! Scan your final colors."
-                else:
-                    self.notice = "Final checkpoint reached. Keep guiding the piece to the exit."
+                self.position = {'x':target['x'],'y':target['y']}
+                self.gate = 0
+                self.done,self.holds = {p:False for p in 'AB'},{p:0.0 for p in 'AB'}
+                self.manual_confirmed = {p:False for p in 'AB'}
+                self.scan_misses = {p:0.0 for p in 'AB'}
+                self.phase,self.notice = 'COLOR_TASK','Checkpoint reached! Find red and show light together.'
         target = self.geometry["exit"]
         if self.checkpoint == len(self.checkpoints) and len(self.paths)-1 in self.cleared and distance(point, (target["x"], target["y"])) <= 22 and neutral:
             self.exit_hold += dt
@@ -997,6 +1025,8 @@ async def run(args):
                     if session['challenge']==2 and not session['proposal'] and not game.started and not any(game.recalibrating.values()):
                         # Selecting/restarting already required both players' consent.
                         # Once saved setup and live inputs are ready, no extra setup/start screen.
+                        if game.automatic_setup(now):
+                            save_calibration()
                         try:
                             game.start(now)
                         except ValueError:

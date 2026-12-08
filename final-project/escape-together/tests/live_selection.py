@@ -34,7 +34,8 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                 while True:
                     seq += 1
                     await ws.send(json.dumps({'type':'hardware_input', 'seq':seq, 'joystickValid':True,
-                        'joystick':{'x':500,'y':500,'pressed':False}, 'sensorValid':True,
+                        'joystick':{**json.loads(input_path.read_text()).get('_joystick',{}).get(role,{'x':500,'y':500}),'pressed':False}, 'sensorValid':True,
+                        'camera':{'valid':True,'value':.65 if role=='A' else .55,'ageMs':0,'status':'Tracking'},
                         'colorRaw':json.loads(input_path.read_text())[role], 'colorAgeMs':0}))
                     await asyncio.sleep(.04)
             except (ConnectionClosed, FileNotFoundError):

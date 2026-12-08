@@ -19,10 +19,10 @@ Two players use matching handmade tabletop consoles and separate browser views. 
 | Game | Player A | Player B | Completion |
 | --- | --- | --- | --- |
 | Face to face | Camera measures thumb–index spacing; controls one face feature | Camera measures mouth opening; controls the other feature | Match the original target face together for 1.2 seconds |
-| Guide together | Find a red object; steer left/right | Show light to the sensor; steer up/down | One shared environmental task reveals the whole route; reach the exit via one checkpoint |
+| Guide together | Find a red object; steer left/right | Show light to the sensor; steer up/down | Navigate to one checkpoint; complete a shared environmental task to reveal the rest; reach the exit |
 | Picture & voice | First decodes the partner's private pictures; then describes | First describes private pictures; then decodes | Open two symbol locks, swapping jobs after the first |
 
-Game 1 keeps only the original eye/mouth face match: A's finger spacing changes the eyes and B's mouth opening changes the mouth. Game 2 has one shared red/bright task, one recovery checkpoint and two navigation legs. Both players must finish their own task to reveal the entire road. Movement response is 1.6× before the checkpoint and 3.2× after it, equally on both axes. The canonical artwork retains three connected curved road pieces and two original marker anchors for legacy mock tests; only the first marker is active/visible in live play, and no second scan occurs.
+Game 1 keeps only the original eye/mouth face match: A's finger spacing changes the eyes and B's mouth opening changes the mouth. Game 2 has one shared red/bright task, one recovery checkpoint and two navigation legs. The road from the start to the checkpoint is visible immediately. The remaining road is fog-covered. At the checkpoint, both players must finish their own task to disperse that fog. Movement response is 1.6× before the checkpoint and 3.2× after it, equally on both axes. The canonical artwork retains three connected curved road pieces and two original marker anchors for legacy mock tests; only the first marker is active/visible in live play, and no second scan occurs.
 
 ## 2. Parts, enclosure and connections
 
@@ -113,13 +113,15 @@ The first visit shows four illustrated, animated control cards. Choosing a game 
 
 ### Game 1
 
-A shows a whole hand, palm toward the camera, then saves comfortable pinched/spread poses. B saves closed/open mouth poses while facing the camera. Hold each pose still while saving. Both inputs must be tracked and near their target together until the progress bar fills. The first successful shared match completes Game 1; there are no additional faces. Use comfortable ranges rather than exaggerated movements.
+A shows a whole hand, palm toward the camera, then saves comfortable pinched/spread poses. B saves closed/open mouth poses while facing the camera. Hold each pose still while saving. Both inputs must be tracked and near their target together until the progress bar fills. The first successful shared match completes Game 1; there are no additional faces. A dedicated celebration page matches Game 2, with Continue to Challenge 2 and Play again. Either action still requires both players to agree. Use comfortable ranges rather than exaggerated movements.
 
 ### Game 2
 
-Follow the guided neutral → right → down stick setup when needed. A then captures background/empty, red, yellow and blue samples under the current lighting. B captures uncovered/bright and covered/dark samples. These references are learned once and saved. On later entries/restarts the server automatically loads the saved references, waits for both players and fresh controller input, then starts without another calibration/start screen. Use Recalibrate only when needed. A first installation with missing references still needs the guided setup; the software cannot learn named colors from an unknown object automatically.
+The game opens directly on the first visible road. Saved controller/color/light references load automatically. If references are missing, the server observes stable fresh joystick samples for a neutral estimate and fills an initial direction/color/light profile. This is a quick initial estimate, not learned color recognition or a full directional sweep; it does not display a calibration wizard. Use the explicit **Recalibrate** controls if the estimated profile or old lighting references do not work in the current room. Automatic setup never overwrites an explicitly requested recalibration.
 
-Both confirm entering the game. A holds red near the sensor and B uncovers theirs. Both tasks must finish before the entire road appears. A steers horizontally and B vertically; use small pushes and return to neutral to stop. Reach the single checkpoint and continue to the exit; there is no second sensor task. Wall collisions return the piece to its last checkpoint; faster motion still checks the entire displacement for collisions. Release both sticks at the exit to finish.
+After both players confirm entering, A steers left/right and B up/down toward the single checkpoint. The road beyond it and the exit remain behind fog. Reaching the checkpoint stops movement and opens the shared environmental task: A finds red and B uncovers the light window. One player finishing is not enough. When both succeed, the remaining fog fades and its paper clouds drift apart. Release both sticks, then continue along the revealed road to the exit. No second scan or checkpoint occurs. Wall collisions return to the latest checkpoint; release both sticks at the exit to finish.
+
+**Recalibrate** is available under Controller settings & diagnostics at any time, and under Need a hand? during the sensing task. Only an explicit choice opens the calibration page. It pauses the game and preserves the position, first-road visibility, task progress and checkpoint; finish and resume, or cancel to restore the previous references. The detailed calibration samples remain neutral/right/down and background/red/yellow/blue for A, or neutral/right/down and bright/dark for B.
 
 The sensor reads light reflected into its window; use a broad solid color at a consistent close distance. Do not assume it recognizes arbitrary materials under arbitrary lighting. **Need a hand?** contains a clearly manual per-player confirmation fallback and setup help; it cannot confirm the partner's task.
 
@@ -218,7 +220,7 @@ node tests/live-ui.cjs
 node tests/puzzle-ui.cjs
 ```
 
-The button repair passes **64 Python live tests**, including actual local WebSocket delivery to a simulated B controller, repeated unchanged pulse instructions and retry after a simulated bus error. Prior UI validation passed 11 Node regression files and 182 viewport/role/phase layouts, including delayed display-font loading. These test counts describe software simulation/browser coverage; they are not a claim of every physical peripheral being retested after the repair.
+The button repair passes **66 Python live tests**, including actual local WebSocket delivery to a simulated B controller, repeated unchanged pulse instructions and retry after a simulated bus error. Prior UI validation passed 11 Node regression files and 182 viewport/role/phase layouts, including delayed display-font loading. These test counts describe software simulation/browser coverage; they are not a claim of every physical peripheral being retested after the repair.
 
 Optional real-browser checks require Playwright and Chromium:
 
@@ -246,7 +248,7 @@ CHROMIUM_PATH=/path/to/chromium node tests/screen-layout.cjs http://127.0.0.1:80
 | Layout appears stale | Force-refresh both browser pages; retain font-load/viewport fitting scripts |
 | Cannot play from a public URL | The physical Pi endpoints are private LAN addresses; use the archive for review, or provide routed access for live hardware |
 
-A final physical acceptance test should check: the single shared face match, automatic reuse of saved maze setup, the single shared scan and checkpoint, optional recalibration, B recording cue, hold/release audio, listener playback cue, role swap, reconnect, restart agreement and no required vertical scrolling. Record the actual results rather than assuming simulation proves physical success.
+A final physical acceptance test should check: the single shared face match, automatic reuse of saved maze setup, navigation before the checkpoint, one shared scan at the checkpoint, animated fog dispersal, optional recalibration and both Game 1 success-page actions, B recording cue, hold/release audio, listener playback cue, role swap, reconnect, restart agreement and no required vertical scrolling. Record the actual results rather than assuming simulation proves physical success.
 
 ## 10. Development history and evidence
 

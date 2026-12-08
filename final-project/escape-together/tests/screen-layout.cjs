@@ -51,6 +51,7 @@ async function bounds(page,label) {
      } else if(mode==='map'){
       const segment=phase==='NAVIGATE_2'?1:phase==='NAVIGATE_3'?2:0;
       s.phase=phase.startsWith('NAVIGATE')?'NAVIGATE':phase;s.publicState.navigation.phase=s.phase;s.publicState.started=phase!=='SETUP';
+      if(phase==='SETUP')s.publicState.hardware[player].recalibrating=true;
       Object.assign(s.publicState.navigation,{segmentIndex:segment,segmentCount:2,checkpointCount:1,colorRoundCount:1,movementMultiplier:[1.6,3.2][segment],difficulty:['Easy','Hard'][segment],lastReachedCheckpoint:segment});
      } else {
       s.level=phase==='complete'?'COMPLETE':3;s.phase=phase==='complete'?'COMPLETE':'DESCRIBE_AND_DECODE';
@@ -79,7 +80,13 @@ async function bounds(page,label) {
       assert(a.x+a.width<b.x||a.y+a.height<b.y,label+' completion buttons overlap');
       if(width===1366&&player==='A')await page.screenshot({path:'/tmp/escape-success-fixed.png'});
      }
-     if(mode==='camera'){
+     if(mode==='camera'&&phase==='COMPLETE'){
+      assert(await page.locator('#camera-success').isVisible(),label+' success page missing');
+      assert.equal(await page.locator('#level-1').isVisible(),false);
+      await page.locator('#camera-play-again').click();assert.equal((await page.evaluate(()=>sent.at(-1))).type,'face_restart');
+      if(width===1366&&player==='A')await page.screenshot({path:'/tmp/escape-face-success.png'});
+     }
+     if(mode==='camera'&&phase!=='COMPLETE'){
       const left=await page.locator('.camera-panel').boundingBox(),right=await page.locator('.faces').boundingBox();assert(left.x+left.width<=right.x+1,label+' columns overlap');
       const button=await page.locator('#camera-closed').boundingBox();
       if(cameraBounds&&cameraBounds.round===s.cameraState.roundIndex)for(const key of ['x','y','width','height'])assert(Math.abs(button[key]-cameraBounds[key])<1,label+' moved capture button');

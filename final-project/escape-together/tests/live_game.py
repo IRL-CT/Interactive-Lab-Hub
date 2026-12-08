@@ -19,6 +19,13 @@ def packet(seq=1, rgb=(80, 10, 10), x=500, y=500):
             "sensorValid": True, "colorAgeMs": 0}
 
 
+def arrive_checkpoint(game,now):
+    game.wait_neutral=False
+    game.position={'x':275,'y':155}
+    game.tick(0,now)
+    assert game.phase=='COLOR_TASK'
+
+
 class LiveGameTests(unittest.TestCase):
     def setUp(self):
         self.game = Game(GEOMETRY, {p: json.loads(json.dumps(REFS)) for p in "AB"})
@@ -51,6 +58,7 @@ class LiveGameTests(unittest.TestCase):
     def test_both_colors_hold_reveal_neutral_pause_and_failure(self):
         self.feed(0)
         self.game.start(0)
+        arrive_checkpoint(self.game,0)
         for i in range(1, 55):
             now = i*.02
             self.feed(now, i+1)
@@ -61,7 +69,7 @@ class LiveGameTests(unittest.TestCase):
         self.game.ingest("B", packet(100, y=900), 1.1)
         self.game.tick(.05, 1.1)
         self.assertTrue(self.game.wait_neutral)
-        self.assertEqual(self.game.position, GEOMETRY["start"])
+        self.assertEqual(self.game.position, {"x":275,"y":155})
         self.assertEqual(self.game.cleared, [0, 1, 2])
         self.game.tick(.05, 2)
         self.assertTrue(self.game.pause_reason(2))
@@ -73,7 +81,7 @@ class LiveGameTests(unittest.TestCase):
         self.game.cleared, self.game.wait_neutral, self.game.phase = [0], False, "NAVIGATE"
         self.game.position = {"x": 275, "y": 155}
         self.game.tick(.02, 1)
-        self.assertEqual((self.game.gate, self.game.checkpoint, self.game.phase), (0, 1, "NAVIGATE"))
+        self.assertEqual((self.game.gate, self.game.checkpoint, self.game.phase), (0, 1, "COLOR_TASK"))
         self.game.cleared, self.game.phase = [0, 1], "NAVIGATE"
         self.game.position = {"x": 550, "y": 165}
         self.game.tick(.02, 1)
@@ -85,30 +93,32 @@ class LiveGameTests(unittest.TestCase):
             self.game.tick(.02, 1+i*.02)
         self.assertEqual(self.game.phase, "COMPLETE")
         self.game.reset()
-        self.assertEqual(self.game.cleared, [])
+        self.assertEqual(self.game.cleared, [0])
         self.assertTrue(self.game.ready("A"))
         self.assertFalse(self.game.started)
 
     def test_reveal_is_visible_before_navigation_and_has_scan_progress(self):
         self.feed(0)
         self.game.start(0)
+        arrive_checkpoint(self.game,0)
         for i in range(1, 20):
             self.feed(i*.02, i+1)
             self.game.tick(.02, i*.02)
         self.assertEqual(self.game.phase, "REVEAL")
-        self.assertEqual(self.game.position, GEOMETRY["start"])
+        self.assertEqual(self.game.position, {"x":275,"y":155})
         self.assertEqual(self.game.snapshot("A", 1, .38)["publicState"]["navigation"]["scanProgress"], {"A": 1, "B": 1})
 
     def test_single_player_cannot_unlock_and_disconnect_resets_hold(self):
         self.feed(0, b=(0, 0, 0))
         self.game.start(0)
+        arrive_checkpoint(self.game,0)
         for i in range(1, 50):
             now = i*.02
             self.feed(now, i+1, b=(0, 0, 0))
             self.game.tick(.02, now)
         self.assertTrue(self.game.done["A"])
         self.assertFalse(self.game.done["B"])
-        self.assertEqual(self.game.cleared, [])
+        self.assertEqual(self.game.cleared, [0])
         self.game.holds["B"] = .6
         self.game.views["B"] = 0
         self.game.tick(.02, 1)
@@ -154,6 +164,7 @@ class LiveGameTests(unittest.TestCase):
     def test_recalibration_preserves_checkpoint_roads_position_and_locked_tasks(self):
         self.feed(1)
         self.game.start(1)
+        arrive_checkpoint(self.game,1)
         self.game.checkpoint, self.game.gate = 1, 0
         self.game.cleared = [0]
         self.game.position = {"x": 275, "y": 155}
@@ -189,11 +200,12 @@ class LiveGameTests(unittest.TestCase):
     def test_manual_confirmation_is_own_current_task_and_cannot_skip_rounds(self):
         self.feed(1, a=(50,50,50), b=(50,50,50))
         self.game.start(1)
+        arrive_checkpoint(self.game,1)
         with self.assertRaises(ValueError):
             self.game.manual_confirm("A", 1, 1)
         self.game.manual_confirm("A", 0, 1)
         self.game.tick(.02, 1)
-        self.assertEqual(self.game.cleared, [])
+        self.assertEqual(self.game.cleared, [0])
         self.assertTrue(self.game.done["A"])
         self.assertFalse(self.game.done["B"])
         self.game.manual_confirm("B", 0, 1)
@@ -206,6 +218,7 @@ class LiveGameTests(unittest.TestCase):
     def test_one_scan_one_checkpoint_and_exit_completion(self):
         self.feed(1)
         self.game.start(1)
+        arrive_checkpoint(self.game,1)
         for player in 'AB':self.game.manual_confirm(player,0,1)
         self.game.tick(.02,1)
         self.assertEqual(self.game.cleared,[0,1,2])

@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from face_challenge import FaceChallenge, FACE_ROUNDS
 from game_server import Game
-from live_game import GEOMETRY, REFS, packet
+from live_game import GEOMETRY, REFS, packet, arrive_checkpoint
 
 
 class CameraTests(unittest.TestCase):
@@ -95,6 +95,7 @@ class CameraTests(unittest.TestCase):
         game.views={'A':1,'B':1}
         for p in 'AB': game.ingest(p,packet(rgb=(80,10,10) if p=='A' else (10,10,80)),0)
         game.start(0)
+        arrive_checkpoint(game,0)
         for i in range(1,5): game.tick(.05,i*.05)
         self.assertAlmostEqual(game.holds['A'],.2)
         game.ingest('A',packet(2,rgb=(50,50,50)),.21)

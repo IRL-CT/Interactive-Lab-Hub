@@ -13,3 +13,11 @@
 
 /* The live maze has one recovery checkpoint; older mock fixtures retain their markers. */
 .fixed-game #checkpoint-zone-2,.fixed-game #checkpoint-label-2{display:none!important}
+
+/* Fog clouds drift apart while the route backing fades; map coordinates stay fixed. */
+.fog-layer.fog-reveal .paper-cloud{animation:cloud-drift-left .65s ease-out forwards}
+.fog-layer.fog-reveal .paper-cloud:nth-child(2n){animation-name:cloud-drift-right}
+@keyframes cloud-drift-left{from{translate:0 0;opacity:.8}to{translate:-25px -20px;opacity:0}}
+@keyframes cloud-drift-right{from{translate:0 0;opacity:.8}to{translate:25px -20px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.fog-layer.fog-reveal .paper-cloud{animation:none}}
+.paper-confetti,.paper-confetti *{pointer-events:none}

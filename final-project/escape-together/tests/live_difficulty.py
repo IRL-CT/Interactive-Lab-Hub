@@ -103,3 +103,43 @@ class DifficultyTests(unittest.TestCase):
         self.assertEqual(game.cleared,[0,1,2])
         game.cancel_calibration('B')
         self.assertEqual(game.calibration,saved)
+
+    def test_missing_setup_is_filled_automatically_but_explicit_recalibration_is_never_overwritten(self):
+        game=Game(GEOMETRY)
+        game.views={'A':1,'B':1}
+        self.assertFalse(game.automatic_setup(0))
+        for i in range(4):
+            for p in 'AB':game.ingest(p,packet(seq=i+1),i*.05)
+        self.assertTrue(game.automatic_setup(.15))
+        self.assertTrue(all(game.ready(p) for p in 'AB'))
+        game.start(.15)
+        self.assertEqual(game.phase,'NAVIGATE')
+        self.assertEqual(game.cleared,[0])
+        saved=json.loads(json.dumps(game.calibration))
+        self.assertFalse(game.automatic_setup(.15))
+        self.assertEqual(game.calibration,saved)
+        game.reset_calibration('A','colors')
+        self.assertFalse(game.automatic_setup(.15))
+        self.assertFalse(game.ready('A'))
+        self.assertNotIn('red',game.calibration['A'])
+        game.cancel_calibration('A')
+        self.assertEqual(game.calibration,saved)
+
+    def test_sensor_tasks_are_ignored_before_checkpoint_and_only_then_lift_remaining_fog(self):
+        game=self.game(0)
+        game.cleared=[0]
+        for i in range(1,20):
+            for p in 'AB':game.ingest(p,packet(seq=i+1),i*.05)
+            game.tick(.05,i*.05)
+        self.assertEqual(game.cleared,[0])
+        self.assertEqual(game.done,{'A':False,'B':False})
+        with self.assertRaises(ValueError):game.manual_confirm('A',0,.95)
+        game.position={'x':275,'y':155};game.tick(.01,.95)
+        self.assertEqual(game.phase,'COLOR_TASK')
+        for i in range(20,29):
+            for p in 'AB':game.ingest(p,packet(seq=i+1),i*.05)
+            game.tick(.05,i*.05)
+        self.assertEqual(game.phase,'REVEAL')
+        self.assertEqual(game.cleared,[0,1,2])
+        self.assertTrue(game.wait_neutral)
+        self.assertGreater(game.reveal_until,1.4)

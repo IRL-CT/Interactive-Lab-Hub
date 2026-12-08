@@ -110,7 +110,7 @@ function render(state){
  $('live-invert-horizontal').hidden=false;
  $('live-invert-horizontal').textContent=own.invertHorizontal?'Left/right reversed · restore calibrated direction':'Reverse left/right';
  $('live-invert-horizontal').disabled=busy||Boolean(own.capturing);
- const next=!pub.started||ownRecal?'setup':state.phase==='COMPLETE'?'complete':nav.phase==='COLOR_TASK'?'color':nav.phase==='REVEAL'?'reveal':'navigate';
+ const next=ownRecal?'setup':state.phase==='COMPLETE'?'complete':nav.phase==='COLOR_TASK'?'color':nav.phase==='REVEAL'?'reveal':'navigate';
  document.body.dataset.flow=next;panel.hidden=next!=='setup';complete.hidden=next!=='complete';level.hidden=next==='setup'||next==='complete';
  $('live-status').textContent=`Player ${who} · Your controller ${own.online?'connected':'disconnected'} · Partner ${partner.online&&state.partnerConnected?'connected':'not connected'}`;
  $('partner-ready').textContent=own.ready&&partner.ready?'Both controllers are ready. Let’s play!':own.ready?'You’re ready. Waiting for your partner to finish calibration.':'Finish your calibration to begin.';
@@ -131,13 +131,13 @@ function render(state){
  $('scan-help').hidden=next!=='color';
  $('live-manual-color').disabled=ownDone||state.paused||busy||Boolean(own.capturing);
  $('live-color-recalibrate').disabled=busy||Boolean(own.capturing);
- $('challenge-kicker').textContent=`02 / ${next==='color'?'FIND THE COLORS':next==='reveal'?'PATH UNLOCKED':'MOVE TOGETHER'} · ONE SHARED TASK`;
- $('challenge-title').textContent=next==='color'?(ownDone?'Your color is locked.':`Find something ${String(nav.targets[who]).toUpperCase()}.`):next==='reveal'?'A new path is open!':'Guide the piece together.';
- $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold an object of that color over the little window until it lights up.'):next==='reveal'?'Release both joysticks. Get ready to move together.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
+ $('challenge-kicker').textContent=`02 / ${next==='color'?'FIND IT TOGETHER':next==='reveal'?'PATH UNLOCKED':'MOVE TOGETHER'} · ONE SHARED TASK`;
+ $('challenge-title').textContent=next==='color'?(ownDone?'Your color is locked.':`Find something ${String(nav.targets[who]).toUpperCase()}.`):next==='reveal'?'The fog is lifting!':'Guide the piece together.';
+ $('challenge-detail').textContent=next==='color'?(ownDone?'Nice find! Wait for your partner to finish their scan.':'Look around your room. Hold an object of that color over the little window until it lights up.'):next==='reveal'?'The rest of the path is open. Release both joysticks, then continue.':who==='A'?'You steer LEFT and RIGHT. Your partner steers UP and DOWN.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
  const segment=Number.isInteger(nav.segmentIndex)?nav.segmentIndex:nav.lastReachedCheckpoint;
  const multiplier=Number.isFinite(nav.movementMultiplier)?nav.movementMultiplier:[1.6,3.2][segment]||1.6;
  const difficulty=nav.difficulty||['Easy','Hard'][segment]||'Easy';
- $('map-caption').textContent=next==='color'?'Show red and light to reveal the whole path':`Path ${segment+1} / ${nav.segmentCount||2} · ${['Gentle','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
+ $('map-caption').textContent=next==='color'?'At the checkpoint · show red and light to lift the fog':`Path ${segment+1} / ${nav.segmentCount||2} · ${['Gentle','Extra quick'][segment]} · ${segment?'Tiny pushes work best':'Stay on the paper path'}`;
  $('steering-guide').hidden=next==='color';$('steering-own').textContent=who==='A'?'← YOU →':'↑ YOU ↓';$('steering-partner').textContent=who==='A'?'↑ PARTNER ↓':'← PARTNER →';$('nav-phase-message').textContent=pub.notice;
  for(const p of ['A','B']){$('scan-progress-'+p).value=nav.gateCompleted[p]?1:nav.scanProgress?.[p]||0;$('color-card-'+p).classList.toggle('is-locked',nav.gateCompleted[p]);$('color-status-'+p).textContent=nav.gateCompleted[p]?(nav.manualConfirmed?.[p]?'✓ Manually confirmed':'✓ Color locked'):p===who?'Hold your object over the little window':'Partner is searching…';}
  if(nav.targets.B==='bright'||nav.targets.B==='dark'){
@@ -148,7 +148,7 @@ function render(state){
   $('color-progress').textContent=`Shared task: ${(nav.gateCompleted.A?50:0)+(nav.gateCompleted.B?50:0)}% · A color · B light`;
   $('nav-objective').textContent=next==='color'?'A finds the color; B changes the light. Both are needed.':$('nav-objective').textContent;
   if(who==='B'){
-   $('challenge-title').textContent=next==='color'?(ownDone?'Your light task is locked.':bright?'Let the light in.':'Cover your sensor.'):next==='reveal'?'A new path is open!':'Guide the piece together.';
+   $('challenge-title').textContent=next==='color'?(ownDone?'Your light task is locked.':bright?'Let the light in.':'Cover your sensor.'):next==='reveal'?'The fog is lifting!':'Guide the piece together.';
    $('challenge-detail').textContent=next==='color'?(ownDone?'Wait for A to finish their color.':bright?'Uncover the little window or shine a light on it. Hold until the bar fills.':'Cover the little window with your hand. Hold it there until the bar fills.'):next==='reveal'?'Release both joysticks to move together.':'You steer UP and DOWN. Your partner steers LEFT and RIGHT.';
   }
  }

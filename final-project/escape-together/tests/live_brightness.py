@@ -4,7 +4,7 @@ import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from game_server import Game
-from live_game import GEOMETRY,REFS,packet
+from live_game import GEOMETRY,REFS,packet,arrive_checkpoint
 
 class BrightnessTests(unittest.TestCase):
     def setUp(self):
@@ -25,10 +25,10 @@ class BrightnessTests(unittest.TestCase):
         self.game.calibration['B'].pop('bright')
         self.assertFalse(self.game.ready('B'))
     def test_one_cooperative_scan_requires_red_and_bright_then_no_second_scan(self):
-        self.feed(0,1,0);self.game.start(0)
+        self.feed(0,1,0);self.game.start(0);arrive_checkpoint(self.game,0)
         for i in range(1,9):self.feed(i*.05,i+1,0);self.game.tick(.05,i*.05)
         self.assertTrue(self.game.done['A']);self.assertFalse(self.game.done['B'])
-        self.assertEqual(self.game.cleared,[])
+        self.assertEqual(self.game.cleared,[0])
         for i in range(10,18):self.feed(i*.05,i+1,100);self.game.tick(.05,i*.05)
         self.assertEqual(self.game.cleared,[0,1,2])
         self.game.phase='NAVIGATE';self.game.wait_neutral=False

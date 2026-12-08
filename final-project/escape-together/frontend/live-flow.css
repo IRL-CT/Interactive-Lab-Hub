@@ -45,6 +45,6 @@ body.live-mode{background:#f3ecd9;color:#243d37}.live-mode main{max-width:1120px
 /* Give both completion actions the same button shape, including the link. */
 .success-actions{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:20px auto 4px}
 .live-mode .success-actions .flow-primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:13px 24px;border:1px solid #275e50;border-radius:10px;background:#275e50;color:#fff9e9;font:700 14px Arial,Helvetica,sans-serif;text-decoration:none;line-height:1.3;text-align:center;cursor:pointer}
-.live-mode .success-actions #live-play-again{background:#fffaf0;color:#275e50}
+.live-mode .success-actions #live-play-again,.live-mode .success-actions #camera-play-again{background:#fffaf0;color:#275e50}
 .live-mode .success-actions a:focus-visible{outline:3px solid #dc8d45;outline-offset:4px}
 @media(max-width:480px){.success-actions{gap:10px}.live-mode .success-actions .flow-primary{width:100%;max-width:320px}}

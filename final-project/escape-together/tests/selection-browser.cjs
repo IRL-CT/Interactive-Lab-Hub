@@ -34,6 +34,13 @@ const fs=require('node:fs');
    assert.equal(page.url(),oldUrl,'One ready player switched alone');
    await confirmOther(other);await settled(n);
   }
+  for(const page of pages)await page.waitForSelector('#camera-success:not([hidden])');
+  assert(await pages[0].locator('#camera-success-next').isVisible());
+  await pages[0].screenshot({path:'/tmp/escape-face-success.png'});
+  await pages[0].locator('#camera-play-again').click();
+  assert(await pages[0].locator('#camera-success').isVisible(),'Replay started without partner consent');
+  await confirmOther(pages[1]);
+  for(const page of pages)await page.waitForSelector('#camera-success:not([hidden])');
   await choose(pages[0],pages[1],3);
   assert.match(await pages[0].locator('#role-title').textContent(),/You choose/);
   assert.match(await pages[1].locator('#role-title').textContent(),/You describe/);
@@ -52,13 +59,52 @@ const fs=require('node:fs');
   await pages[0].locator('#game-restart').click();
   await confirmOther(pages[1]);
   for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&!EscapeTogether.getLatest().session.proposal,cameraVersion);
-  await choose(pages[0],pages[1],2);
+  for(const page of pages)await page.waitForSelector('#camera-success:not([hidden])');
+  await pages[0].locator('#camera-success-next').click();
+  await finishTutorial(pages[0]);
+  await pages[0].waitForFunction(()=>EscapeTogether.getLatest().session.proposal?.ready.A);
+  assert(await pages[0].locator('#camera-success').isVisible(),'Continued without partner consent');
+  await confirmOther(pages[1]);await settled(2);
   for(const page of pages){
-   await page.waitForFunction(()=>document.body.dataset.flow==='color'&&!EscapeTogether.getLatest().session.proposal);
+   await page.waitForFunction(()=>document.body.dataset.flow==='navigate'&&!EscapeTogether.getLatest().session.proposal);
    const own=await page.evaluate(()=>EscapeTogether.getLatest().publicState.hardware[EscapeTogether.getLatest().currentPlayer]);
    assert(own.ready,'Saved calibration was discarded');
    assert(await page.locator('#live-setup').isHidden(),'Unnecessary setup screen shown');
   }
+  const inputFile=process.argv[3];
+  function inputs(a,b,axes){
+   const values=JSON.parse(fs.readFileSync(inputFile,'utf8'));
+   if(a)values.A={r:a[0],g:a[1],b:a[2],clear:a.reduce((x,y)=>x+y,0)};
+   if(b)values.B={r:b[0],g:b[1],b:b[2],clear:b.reduce((x,y)=>x+y,0)};
+   if(axes)values._joystick=axes;
+   fs.writeFileSync(inputFile,JSON.stringify(values));
+  }
+  const initial=await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation);
+  assert.deepEqual(initial.clearedSegments,[0]);assert.equal(initial.phase,'NAVIGATE');
+  inputs([50,50,50],[0,0,0]);
+  const path=await pages[0].evaluate(()=>MapGeometryUtils.sampleSegment(MapGeometry.segments[0],100));
+  let waypoint=0;
+  for(let turn=0;turn<450;turn++){
+   const nav=await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation);
+   if(nav.phase==='COLOR_TASK')break;
+   const pos=nav.position;
+   while(waypoint<path.length-1&&Math.hypot(path[waypoint].x-pos.x,path[waypoint].y-pos.y)<10)waypoint++;
+   const dx=path[waypoint].x-pos.x,dy=path[waypoint].y-pos.y,d=Math.max(1,Math.hypot(dx,dy));
+   const raw=v=>Math.round(Math.sign(v)*(.18+.82*Math.abs(v))*400);
+   inputs(null,null,{A:{x:500+raw(dx/d),y:500},B:{x:500,y:500-raw(dy/d)}});
+   await pages[0].waitForTimeout(35);
+  }
+  inputs(null,null,{A:{x:500,y:500},B:{x:500,y:500}});
+  for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='color');
+  assert.deepEqual(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation.clearedSegments),[0]);
+  inputs([80,10,10],null);
+  await pages[0].waitForFunction(()=>EscapeTogether.getLatest().publicState.navigation.gateCompleted.A);
+  assert.deepEqual(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation.clearedSegments),[0],'One player lifted fog alone');
+  inputs(null,[100,0,0]);
+  await pages[0].waitForFunction(()=>document.querySelector('#fog-1').classList.contains('fog-reveal'));
+  await pages[0].screenshot({path:'/tmp/escape-checkpoint-fog.png'});
+  for(const page of pages)await page.waitForFunction(()=>document.body.dataset.flow==='navigate');
+  assert.deepEqual(await pages[0].evaluate(()=>EscapeTogether.getLatest().publicState.navigation.clearedSegments),[0,1,2]);
   const mapVersion=await pages[1].evaluate(()=>EscapeSession.version());
   await pages[1].locator('#game-restart').click();
   await pages[0].waitForSelector('#game-ready-cancel:not([disabled])');
@@ -66,7 +112,7 @@ const fs=require('node:fs');
   for(const page of pages)await page.waitForFunction(()=>!EscapeTogether.getLatest().session.proposal);
   assert.equal(await pages[1].evaluate(()=>EscapeSession.version()),mapVersion,'Cancel restarted the game');
   await pages[1].locator('#game-restart').click();await confirmOther(pages[0]);
-  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&document.body.dataset.flow==='color'&&!EscapeTogether.getLatest().session.proposal,mapVersion);
+  for(const page of pages)await page.waitForFunction(v=>EscapeSession.version()>v&&document.body.dataset.flow==='navigate'&&!EscapeTogether.getLatest().session.proposal,mapVersion);
   await choose(pages[0],pages[1],3);
   for(const page of pages){
    assert.equal(await page.evaluate(()=>scrollY),0);

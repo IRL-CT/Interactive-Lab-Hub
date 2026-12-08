@@ -4,7 +4,7 @@
 
 **Final submission archive:** [All code, design assets and from-scratch reconstruction guide](ARCHIVE.md). Start here for the current three-game build, photographs, setup, operation and troubleshooting.
 
-**Final short-play update:** Game 1 has one face match. Game 2 has one shared sensor task and one checkpoint; saved calibration loads automatically, with optional recalibration. Game 3 retains its two role-swapping rounds.
+**Final short-play update:** Game 1 has one face match. Game 2 starts with navigation to one checkpoint; a shared sensor task there clears the remaining fog. Setup is automatic, and the calibration page appears only on request. Game 1 now has a matching celebration page with Continue and Play again. Game 3 retains its two role-swapping rounds.
 
 **December 5 update:** Our team tested all three revised challenges on the physical setup on December 4 and confirmed that their interaction functions were working.
 
