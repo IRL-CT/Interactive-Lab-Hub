@@ -219,9 +219,7 @@ The original cut files and the later decoration scale are both archived. For a n
 
 ![Classmates trying Escape Together at the final show](docs/images/class-final-show.jpg)
 
-*Classmates trying the face-matching challenge with our two consoles at the final show.*
-
-At the December 7 final show, more than ten classmates tried our game. We received mostly positive feedback about the gameplay: people found it fun and thought it had some challenge. Two problems came up repeatedly:
+At the December 7 final show, more than ten classmates, TAs and guest tried our game. We received mostly positive feedback about the gameplay: people found it fun and thought it had some challenge. Two problems came up repeatedly:
 
 | Feedback from the show | What we changed |
 | --- | --- |
