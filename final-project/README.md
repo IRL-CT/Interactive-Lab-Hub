@@ -12,7 +12,7 @@ We wanted both players to have a reason to talk and pay attention to each other.
 
 This page follows our development from the first controller tests to the class show and the changes we made afterward. The rebuild section describes the code in this repository. Some screenshots show earlier versions, which are marked in their captions.
 
-**Quick links:** [Game code](escape-together/) · [Hardware prototype code](hardware-prototypes/) · [Cutting and decoration files](design/) · [Rebuild instructions](#rebuild-the-project) · [Testing and video](#testing-and-video) · [Team contributions](#team-contributions)
+**Quick links:** [Game code](escape-together/) · [Hardware prototype code](hardware-prototypes/) · [Cutting and decoration files](design/) · [Rebuild instructions](#rebuild-the-project) · [Final demo video](#final-demo-video) · [Team contributions](#team-contributions)
 
 ## 1. Starting idea and project plan
 
@@ -139,6 +139,14 @@ After the functional check-off feedback, we changed how people interacted with t
 
 On December 2, we had checked local recording and playback, the new button, and raw sensor readings. Those checks did not yet prove the whole two-player game worked. On December 4, we tested all three revised challenges together on the physical setup and confirmed that their interaction functions were working.
 
+### Early functional demos
+
+These clips show the version we had at this stage. We kept developing the game afterward, so some details differ from the current build.
+
+- [Game 1 — Camera-based face matching](https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link)
+- [Game 2 — Environmental sensing and shared navigation](https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link)
+- [Game 3 — Recorded clues and symbol decoding](https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link)
+
 ### What the current games do
 
 **Game 1 — Face to face.** A's thumb–index spacing controls the eyes, and B's mouth opening controls the mouth. Each person first saves comfortable closed and open poses. Both need to match the target together for 1.2 seconds. The current version has one face match, followed by a success screen.
@@ -240,7 +248,7 @@ I also made the interface more compact and kept important actions visible on the
   <tr><td>Speaker: describe the private pictures.</td><td>Decoder: listen and choose the symbols.</td></tr>
 </table>
 
-These are the two roles shown together for documentation. In the game, each person sees only their own role. We still need to record a follow-up playtest to see whether the revised instructions and shorter sequence solve the problems from the show.
+These are the two roles shown together for documentation. In the game, each person sees only their own role.
 
 ## Rebuild the project
 
@@ -260,64 +268,21 @@ The main files are organized as follows:
 
 Both Pis run the input software; Pi A also hosts the website. Players open `http://<PI_A_IP>:8080` on their separate screens. The original cutting geometry and the smaller decoration set have different dimensions, so follow the sizing notes in the guide before making a new shell.
 
-## Testing and video
+## Final demo video
 
-### What we tested
-
-| Stage | Check and result |
-| --- | --- |
-| November 18 hardware checks | Button, encoder, and joystick readings appeared in the browser. |
-| December 2 audio/input checks | Local microphone recording, speaker playback, hold/release recording, and raw sensor readings worked. Full shared gameplay still needed testing then. |
-| December 4 team test | We tested all three revised interactions on the physical setup and confirmed their functions were working. |
-| December 7 class show | More than ten classmates tried the game. They generally found it fun and challenging; the main issues were length and unclear/small instructions. |
-| After the show | Added dedicated control guides and improved the screen layout. A follow-up test of these changes is still to document. |
-
-The class feedback above summarizes the informal comments people gave us at the show.
-
-### Video and test records to finish
-
-| Still to add | Link or notes |
-| --- | --- |
-| Edited video of people testing the project | ___ |
-| Full game demo | ___ |
-| Exact participant count / number of pairs | ___ |
-| Detailed observations and completion times | ___ |
-| Follow-up test date and results after the instruction changes | ___ |
-
-We already have earlier functional clips linked in the shared project: [Game 1](https://drive.google.com/file/d/1mr078OeYBXeStPmTRLa-mWrzfRJytQTQ/view?usp=drive_link), [Game 2](https://drive.google.com/file/d/1cH4r75Y2pPNw4Ljd9IzT7jYMzqusoBoX/view?usp=drive_link), and [Game 3](https://drive.google.com/file/d/1UJ8b4unrLdFs79X3wIqciEyLnslUMDQ4/view?usp=drive_link). They show an earlier build and are separate from the unfinished class user-testing video.
-
-For the next test, we want a new pair to start without us explaining the controls first. We will check whether they can identify the right control, start together, finish each game, and understand the role swap. We also want to note where they stop to reread instructions and how long each game takes.
-
-| Follow-up check | What to watch for | Observation |
-| --- | --- | --- |
-| Machine introduction | Can both people find the camera, sensor, joystick, and button? | ___ |
-| Face game | Do they understand their separate controls and the shared hold? | ___ |
-| Maze | Do they find the yellow/covered-light task and coordinate the two axes? | ___ |
-| Voice game | Do they record, listen, use bird direction, and swap roles without help? | ___ |
-| Whole session | Are the new instructions clearer, and does the length feel reasonable? | ___ |
-
-### Software checks
-
-During the repository import, all 11 Node `.test.cjs` regression files passed. Python, JavaScript, shell, and JSON syntax were checked, and the copied files/images were checked by checksum. One deployment test fails on this Mac in both the original source and this copy; its legacy-process check assumes Linux paths. These checks do not replace testing the finished hardware.
-
-From `escape-together/`, with Node and the Python dependencies installed:
-
-```bash
-node --test tests/*.test.cjs
-python -m unittest discover -s tests -p 'live*.py'
-```
-
-Run the full Python suite on the Pi environment; it was not rerun for this write-up. Browser checks in `tests/` additionally need Playwright/Chromium.
-
-The latest button-light repair has software coverage, but the full in-game LED behavior still needs a physical recheck after that repair. The revised instructions and the current shorter game sequence also need the follow-up session described above.
+**Video link:** ___
 
 ## What I learned
 
-The screen and the physical box had to be designed together. A clear button on a webpage was not enough if someone could not find its matching control on the console. The class feedback made this especially clear. Adding pictures of the actual machine and showing one game's controls at a time was a more useful change than adding another paragraph of text.
+Working with physical devices turned out to involve more things than I expected. We had a lot of trouble getting reliable color readings from the APDS-9960. I suspect our case did not let enough light reach the sensor, and the readings may also have varied because of the sensor itself. We did not fully work out how much each factor affected it. If we had thought about these problems earlier, we could have tested the sensor inside a simple case before making color detection part of the game, or designed a task that was less sensitive to the lighting.
 
-The enclosure also taught me to check scale early. A drawing could look compact on screen and still produce a covering that did not fit the cut shell. Next time I would print one outline, compare it with the real part, and settle the control openings before printing all the colored panels.
+The case also took much more time and effort than I expected. The dimensions had to account for the boards, plugs, wires, and the way people would use the controls. Once we cut and assembled a part, changing it often meant making it again. I learned to be more careful with measurements and to leave time for fitting the actual hardware before finishing the outside.
 
-We also needed time for the whole two-player experience. Separate sensor tests helped us find problems, but they did not tell us whether players understood when to act together. I would leave more time for that full playthrough and a second test after changing the instructions.
+I also learned how much instructions matter. At the class show, we spent a lot of time explaining what to do because the original instructions were small and easy to miss. Clear, short instructions can save a lot of that explanation and let players learn the rules as they play. That is why we added separate instruction screens that point to the controls needed for each game.
+
+One question I am still thinking about is how to balance gameplay, visuals, and physical interaction in a game that needs a screen. We wanted the screen to make the puzzles fun and easy to follow, while also giving players a reason to move their bodies and interact with things around them. I do not think we have a perfect answer yet. This final version is the best solution we have reached so far, and there is still a lot we could improve.
+
+Overall, I am happy with what we made. We built the networked two-player puzzle game we started out wanting to make, with separate stations and tasks that require people to share information and work together. Seeing classmates play it and enjoy the challenge made the time we spent on it feel worthwhile.
 
 ## Team contributions
 
