@@ -32,8 +32,6 @@ The first two games were the main goal. The third was an extra challenge we woul
 
 The cut-paper style was already part of the early specification. We wanted simple geometric faces, layered paper shapes, and a playful illustrated map. Later, I brought the same colors and shapes into the cardboard consoles.
 
-**Original hand-drawn concept sketches and notes:** ___
-
 ### Timeline
 
 The original schedule focused on getting the inputs working first, then building the games, testing with pairs, and refining the physical controls. The table keeps those planned stages alongside what developed later.
@@ -117,7 +115,7 @@ The first maze was a plain path with a moving point. That was enough to work on 
   <tr><td>Early movement prototype.</td><td>Later paper landscape and checkpoint artwork.</td></tr>
 </table>
 
-We added trees, a house, checkpoints, and clouds to make it feel like a small storybook world. The clouds also gave us a way to hide the next part of the road. I adjusted their arrangement so they could overlap naturally instead of looking like separate rectangular patches.
+I wanted the map to feel like a place the players were exploring together. I used simple paper shapes and a warm color palette to connect it with the face game. The landscape gives the route some context, while clear start, checkpoint, and exit markers help players follow their progress. The aim was to keep it playful and make the shared goal easy to see.
 
 ### Picture and voice puzzle
 
@@ -210,6 +208,10 @@ I also made a separate-elements version in case a full panel did not fit well. T
 The original cut files and the later decoration scale are both archived. For a new build, measure the shell and the real components first. Scaling the whole cutting sheet also shrinks its holes, so the hardware openings need to be checked separately. A measured drawing of the final hand-adjusted openings is still to add: **___**.
 
 ## 6. Class show, feedback, and the next changes
+
+![Classmates trying Escape Together at the final show](docs/images/class-final-show.jpg)
+
+*Classmates trying the face-matching challenge with our two consoles at the final show.*
 
 At the December 7 final show, more than ten classmates tried our game. We received mostly positive feedback about the gameplay: people found it fun and thought it had some challenge. Two problems came up repeatedly:
 
@@ -327,4 +329,4 @@ We also needed time for the whole two-player experience. Separate sensor tests h
 
 **Group work distribution questionnaire:** ___
 
-We used AI tools during development for some coding help, appearance mockups, and drafting/translation. The marked concept rendering and the machine tutorial illustration are AI-assisted images. The photographs show our actual cardboard build; the screenshots show the implemented interface. Original hand-drawn concept notes and the unfinished testing video will be added in their sections above.
+We used AI tools during development for some coding help, appearance mockups, and drafting/translation. The marked concept rendering and the machine tutorial illustration are AI-assisted images. The photographs show our actual cardboard build; the screenshots show the implemented interface. The testing video is still being edited.
