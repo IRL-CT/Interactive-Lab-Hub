@@ -217,7 +217,7 @@ At the December 7 final show, more than ten classmates tried our game. We receiv
 
 | Feedback from the show | What we changed |
 | --- | --- |
-| The whole experience felt long compared with other projects. | The current live sequence has one face match and one shared maze sensing task. We kept all three games and the role swap in the voice puzzle. |
+| The whole experience felt long compared with other projects. | We added separate entry and exit options for each challenge, so players can leave or switch challenges at any time. This lets them choose what to play based on their interests and available time, without getting stuck on a challenge that feels too long or too difficult. |
 | Instructions were not clear enough. The original text was small and needed careful reading. | We added dedicated instruction screens with a picture of the machine and highlights showing which controls to use in that game. |
 
 After the show, we improved the instructions so people could connect the screen to the box in front of them. The homepage introduces the machine. Each game then has its own control guide, with a **How to play** button to open it again. Both players still have to confirm that they are ready.
