@@ -292,6 +292,5 @@ Overall, I am happy with what we made. We built the networked two-player puzzle 
 | Sina Liu | Hardware, sensor integration, backend, and network connection |
 | Both | Game flow and rules, integration decisions, and testing |
 
-**Group work distribution questionnaire:** ___
 
 We used AI tools during development for some coding help, appearance mockups, and drafting/translation. The marked concept rendering and the machine tutorial illustration are AI-assisted images. The photographs show our actual cardboard build; the screenshots show the implemented interface. The testing video is still being edited.
