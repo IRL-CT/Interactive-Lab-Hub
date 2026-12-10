@@ -171,7 +171,7 @@ The basic box worked as a layout idea, but I wanted a more playful shape. I expl
 
 ![AI-assisted brick-phone enclosure concept with component callouts](docs/images/exec-3057d211-526a-444e-8441-d894436fe696.png)
 
-*AI-assisted appearance exploration. The final build below changed the control positions and did not use the decorative antenna.*
+*AI-assisted appearance exploration.*
 
 ### Layout changes
 
@@ -203,15 +203,11 @@ The V8 source drawing uses a 190 × 180 × 155 mm body, with a 182 × 180 mm bas
 
 ![V8 cutting layout and panel descriptions](docs/images/download-1.png)
 
-*Nominal V8 drawing. These labels describe the source file, not a measurement of the finished box.*
-
 We found a size mismatch when fitting the printed covering. I measured the actual cut base at about 135 × 140 mm, while the artwork was based on the larger drawing. The scale ruler was correct, so changing the ruler would not solve it. We reduced the decoration uniformly to 135/182, or about 74.18%. The resulting base covering is 135 × 133.52 mm, leaving a small uncovered depth margin rather than stretching the artwork.
 
 I also made a separate-elements version in case a full panel did not fit well. The decoration has extra color around the controls, and we cut the actual openings after placing it because the holes had been adjusted during fitting. Finally, the full-panel set was rearranged from six Letter pages onto three without changing its size.
 
 ![Applying the printed decoration to the cut cardboard shell](docs/images/83f40b20a8f4b17b1135ad6505a15d8a.jpg)
-
-*Assembly with the printed covering. The phone icon, trees, mountains, and colored control frames connect the box to the screen artwork.*
 
 The original cut files and the later decoration scale are both archived. For a new build, measure the shell and the real components first. Scaling the whole cutting sheet also shrinks its holes, so the hardware openings need to be checked separately. A measured drawing of the final hand-adjusted openings is still to add: **___**.
 
@@ -266,7 +262,7 @@ The new camera reminder comes before the challenge. The face-matching goal stays
   </tr>
   <tr>
     <td valign="top" width="50%"><img src="docs/images/0a331a5a8af98a117d2464374b81fd44.png" alt="Before: face game with calibration and written instructions" width="440"><p><strong>Play:</strong> Calibration, instructions, and face matching shared the same screen.</p></td>
-    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.33.48.png" alt="After: face challenge following its camera reminder" width="440"><p><strong>2. Start the face challenge.</strong> After the reminder and ready check, players calibrate their poses if needed and match the face together.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.33.48.png" alt="After: face challenge following its camera reminder" width="440"><p>We removed or simplified test buttons and text that players did not need, making the interface cleaner.</p></td>
   </tr>
   </tbody>
 </table>
@@ -288,11 +284,11 @@ The reminder introduces the sensor window and joystick together. We wanted playe
   </tr>
   <tr>
     <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.16.51.png" alt="Before: sensing task with instructions and a small maze" width="440"><p><strong>2. Complete the sensing task.</strong> Players followed the text prompts for the object and light.</p></td>
-    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.36.44.png" alt="After: maze sensing screen with illustrated console guidance" width="440"><p><strong>3. Play with the controls identified.</strong> The sensing screen includes a picture of the console and shorter action prompts.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.36.44.png" alt="After: maze sensing screen with illustrated console guidance" width="440"><p>We rewrote the game prompts to make the steps easier to follow and removed the test buttons.</p></td>
   </tr>
   <tr>
     <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.17.10.png" alt="Before: shared maze navigation" width="440"><p><strong>3. Steer together.</strong> A controls horizontal movement and B controls vertical movement.</p></td>
-    <td valign="top" width="50%"><p><strong>Continue the shared challenge.</strong> Players steer together and use the sensor window when the checkpoint task appears. The screenshots above show the reminder, setup, and sensing screens; shared navigation keeps the same split between A and B.</p></td>
+    <td valign="top" width="50%"><p>The game map and interaction stayed largely the same.</p></td>
   </tr>
   </tbody>
 </table>
@@ -312,7 +308,7 @@ The reminder changes with the player’s role. The speaker learns the talk-butto
   </tr>
   <tr>
     <td valign="top" width="50%"><img src="docs/images/3a3b459de1189d020aa2f64dd5c54645.png" alt="Before: earlier speaker layout with picture card and radio" width="440"><p><strong>Speaker view:</strong> Earlier picture-card and recording layout.</p></td>
-    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.37.55.png" alt="After: speaker challenge with console illustration and clear recording control" width="440"><p><strong>2. Speaker plays.</strong> Keep the private pictures clear and show the physical talk action beside them.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.37.55.png" alt="After: speaker challenge with console illustration and clear recording control" width="440"><p>We adjusted the layout and added a picture of the console in the left sidebar to guide players.</p></td>
   </tr>
   <tr>
     <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.11.24.png" alt="Before: decoder chart above the symbol lock" width="440"><p><strong>Decoder view:</strong> The picture key sat above the dials in a taller layout.</p></td>
@@ -322,8 +318,6 @@ The reminder changes with the player’s role. The speaker learns the talk-butto
 </table>
 
 The role views are shown together here for comparison. During play, each person sees only their own clues or picture key. After the first lock, they confirm and swap roles.
-
-*These screenshots show the interface during this revision. Some still show an earlier face count or sensing task; Section 4 describes the current game rules.*
 
 ## Rebuild the project
 
