@@ -126,8 +126,9 @@ function render(next) {
 
   if (finished) {
     const baskets = next.score === 1 ? 'basket' : 'baskets';
+    const rank = result.tied ? `Tied for #${result.rank}` : `Rank #${result.rank}`;
     setText(roundTitle, `${next.name} · ${next.score} ${baskets}`);
-    setText(roundDetail, result.tied ? `Tied for #${result.rank}` : `Rank #${result.rank}`);
+    setText(roundDetail, result.best_score > next.score ? `Personal best ${result.best_score} · ${rank}` : rank);
   } else if (active) {
     setText(roundTitle, countdown ? 'Get ready' : next.name);
     setText(roundDetail, countdown ? next.name : 'Round in progress');

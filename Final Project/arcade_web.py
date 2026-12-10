@@ -114,19 +114,21 @@ class Arcade:
 
         current.motor_stop.set()
         with closing(self.connect()) as db, db:
-            player_id, = db.execute('''
+            db.execute('''
                 INSERT INTO scores (name, score, netid) VALUES (?, ?, ?)
                 ON CONFLICT (netid) DO UPDATE SET name = excluded.name, score = excluded.score
-                RETURNING id
-            ''', (current.name, current.score, current.netid)).fetchone()
+                WHERE excluded.score > scores.score
+            ''', (current.name, current.score, current.netid))
+            player_id, best_score = db.execute('SELECT id, score FROM scores WHERE netid = ?',
+                                               (current.netid,)).fetchone()
             rank, tied = db.execute('''
                 SELECT 1 + COUNT(CASE WHEN score > ? THEN 1 END),
                        COUNT(CASE WHEN score = ? THEN 1 END) > 1
                 FROM scores
-            ''', (current.score, current.score)).fetchone()
+            ''', (best_score, best_score)).fetchone()
             leaders = leaderboard(db)
 
-        current.result = {'id': player_id, 'rank': rank, 'tied': bool(tied)}
+        current.result = {'id': player_id, 'rank': rank, 'tied': bool(tied), 'best_score': best_score}
         self.leaders = leaders
 
     def tick(self):
