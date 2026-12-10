@@ -219,9 +219,7 @@ The original cut files and the later decoration scale are both archived. For a n
 
 ![Classmates trying Escape Together at the final show](docs/images/class-final-show.jpg)
 
-*Classmates trying the face-matching challenge with our two consoles at the final show.*
-
-At the December 7 final show, more than ten classmates tried our game. We received mostly positive feedback about the gameplay: people found it fun and thought it had some challenge. Two problems came up repeatedly:
+At the December 7 final show, more than ten classmates, TAs and guest tried our game. We received mostly positive feedback about the gameplay: people found it fun and thought it had some challenge. Two problems came up repeatedly:
 
 | Feedback from the show | What we changed |
 | --- | --- |
@@ -369,6 +367,5 @@ Overall, I am happy with what we made. We built the networked two-player puzzle 
 | Sina Liu | Hardware, sensor integration, backend, and network connection |
 | Both | Game flow and rules, integration decisions, and testing |
 
-**Group work distribution questionnaire:** ___
 
 We used AI tools during development for some coding help, appearance mockups, and drafting/translation. The marked concept rendering and the machine tutorial illustration are AI-assisted images. The photographs show our actual cardboard build; the screenshots show the implemented interface. The testing video is still being edited.
