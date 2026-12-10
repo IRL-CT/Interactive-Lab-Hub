@@ -43,7 +43,7 @@ The original schedule focused on getting the inputs working first, then building
 | November 25–30 | Connect the games, add the exit challenge if the core was stable, and test with pairs of players. | We developed the browser prototypes and paper artwork while hardware integration continued. The third game became a private picture-and-symbol puzzle. |
 | December 1–6 | Fix issues from testing, secure the controls, check the full game, and prepare documentation and video. | We revised the inputs around cameras, color/light sensing, and recorded audio. Local audio/input checks were recorded on December 2; we tested all three revised interactions on the physical setup on December 4. |
 | December 7 | The original plan listed this as final submission. | The course schedule uses this date for the final presentation. More than ten classmates tried our game at the show. |
-| December 8–14 | Added to match the documentation deadline. | Improve the instructions based on class feedback, organize the code and design files, and finish the write-up and testing video for December 14. The edited video is still in progress. |
+| December 8–14 | Wrap up the work | Improve the instructions based on class feedback, organize the code and design files, and finish the write-up and testing video for December 14. |
 
 The detailed development process and the changes after the show are recorded in the sections below.
 
