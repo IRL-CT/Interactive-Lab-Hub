@@ -12,7 +12,7 @@ We wanted both players to have a reason to talk and pay attention to each other.
 
 This page follows our development from the first controller tests to the class show and the changes we made afterward. The rebuild section describes the code in this repository. Some screenshots show earlier versions, which are marked in their captions.
 
-**Quick links:** [Game code](escape-together/) · [Hardware prototype code](hardware-prototypes/) · [Cutting and decoration files](design/) · [Rebuild instructions](#rebuild-the-project) · [Final demo video](#final-demo-video) · [Team contributions](#team-contributions)
+**Quick links:** [Game code](escape-together/) · [Hardware prototype code](hardware-prototypes/) · [Cutting and decoration files](design/) · [After the show](#7-changes-after-the-show) · [Rebuild instructions](#rebuild-the-project) · [Final demo video](#final-demo-video) · [Team contributions](#team-contributions)
 
 ## 1. Starting idea and project plan
 
@@ -215,7 +215,7 @@ I also made a separate-elements version in case a full panel did not fit well. T
 
 The original cut files and the later decoration scale are both archived. For a new build, measure the shell and the real components first. Scaling the whole cutting sheet also shrinks its holes, so the hardware openings need to be checked separately. A measured drawing of the final hand-adjusted openings is still to add: **___**.
 
-## 6. Class show, feedback, and the next changes
+## 6. Class show and feedback
 
 ![Classmates trying Escape Together at the final show](docs/images/class-final-show.jpg)
 
@@ -228,27 +228,104 @@ At the December 7 final show, more than ten classmates tried our game. We receiv
 | The whole experience felt long compared with other projects. | We added separate entry and exit options for each challenge, so players can leave or switch challenges at any time. This lets them choose what to play based on their interests and available time, without getting stuck on a challenge that feels too long or too difficult. |
 | Instructions were not clear enough. The original text was small and needed careful reading. | We added dedicated instruction screens with a picture of the machine and highlights showing which controls to use in that game. |
 
-After the show, we improved the instructions so people could connect the screen to the box in front of them. The homepage introduces the machine. Each game then has its own control guide, with a **How to play** button to open it again. Both players still have to confirm that they are ready.
+## 7. Changes after the show
+
+We changed the starting flow so players could learn the box before trying to solve a puzzle. The new order is:
+
+**Meet the machine → Choose a challenge → See that game’s controls → Play.**
+
+The opening tutorial explains the box once. The shorter reminder before each challenge then shows only the controls needed for that game. Players can reopen it with **How to play**, and both people confirm when they are ready. They can also leave or choose another challenge to suit their time and interests.
+
+### First, a short tutorial for the box
+
+We added these four cards before player selection. Each uses a picture of our console and points to one part of it, so players can find the real control while reading.
 
 <table>
   <tr>
-    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.32.38.png" alt="Machine introduction highlighting the webcam" width="440"></td>
-    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.37.10.png" alt="Game-specific guide highlighting the talk button" width="440"></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.32.38.png" alt="Opening tutorial card 1: webcam and hand or mouth movement" width="440"><p><strong>1. Meet your machine.</strong> Find the camera and learn how hand and mouth movements are used.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.32.50.png" alt="Opening tutorial card 2: joystick" width="440"><p><strong>2. Tilt the stick.</strong> Learn where the joystick is and how to move it.</p></td>
   </tr>
-  <tr><td>Meet the machine before choosing a player.</td><td>A guide points to the control needed for this game.</td></tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.32.55.png" alt="Opening tutorial card 3: color and light sensor window" width="440"><p><strong>3. Find the little window.</strong> See where to present an object or change the light.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.32.59.png" alt="Opening tutorial card 4: talk button and audio" width="440"><p><strong>4. Hold. Talk. Let go.</strong> Learn how the button is used to record and send a message.</p></td>
+  </tr>
 </table>
 
-I also made the interface more compact and kept important actions visible on the screen. In the voice game, the picture key and lock sit next to each other on a wide display. The speaker's pictures stay large, and the paper radio shows the recording state. The physical button light is another cue for the next action.
+After the introduction, players choose their role and the game they want to try.
+
+<img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.33.08.png" alt="Challenge selection after the opening machine tutorial" width="440">
+
+### Game 1 — Face to face
+
+The new camera reminder comes before the challenge. The face-matching goal stays the same; players get the explanation before they have to follow the moving face.
 
 <table>
+  <thead><tr><th width="50%">Before</th><th width="50%">After</th></tr></thead>
+  <tbody>
   <tr>
-    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.37.55.png" alt="Revised speaker screen with private picture clues and paper radio" width="440"></td>
-    <td><img src="docs/images/updated%20ver./截屏2026-12-07%2021.37.27.png" alt="Revised decoder screen with picture key and three dials" width="440"></td>
+    <td valign="top" width="50%"><p><strong>Before starting:</strong> Players read the small instructions beside the game. There was no separate screen pointing out the camera.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.33.29.png" alt="After: face-game reminder highlights the camera" width="440"><p><strong>1. See this game’s controls.</strong> The reminder points to the camera and explains A’s hand input and B’s mouth input.</p></td>
   </tr>
-  <tr><td>Speaker: describe the private pictures.</td><td>Decoder: listen and choose the symbols.</td></tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/0a331a5a8af98a117d2464374b81fd44.png" alt="Before: face game with calibration and written instructions" width="440"><p><strong>Play:</strong> Calibration, instructions, and face matching shared the same screen.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.33.48.png" alt="After: face challenge following its camera reminder" width="440"><p><strong>2. Start the face challenge.</strong> After the reminder and ready check, players calibrate their poses if needed and match the face together.</p></td>
+  </tr>
+  </tbody>
 </table>
 
-These are the two roles shown together for documentation. In the game, each person sees only their own role.
+### Game 2 — Guide together
+
+The reminder introduces the sensor window and joystick together. We wanted players to know where to scan, cover the light, and steer before seeing the task on screen.
+
+<table>
+  <thead><tr><th width="50%">Before</th><th width="50%">After</th></tr></thead>
+  <tbody>
+  <tr>
+    <td valign="top" width="50%"><p><strong>Before starting:</strong> The flow went into setup and written instructions. Players had to work out which parts of the box they needed.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.34.10.png" alt="After: maze ready screen highlights joystick and sensor" width="440"><p><strong>1. Check the tools and get ready.</strong> The reminder shows the sensor window and joystick before both players confirm.</p></td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.15.04.png" alt="Before: maze calibration page" width="440"><p><strong>1. Calibrate.</strong> The earlier flow opened with the setup page.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.35.24.png" alt="After: maze calibration screen when recalibration is needed" width="440"><p><strong>2. Set up if needed.</strong> This screenshot shows the revised calibration page. The current code loads saved references first; players can choose Recalibrate when needed.</p></td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.16.51.png" alt="Before: sensing task with instructions and a small maze" width="440"><p><strong>2. Complete the sensing task.</strong> Players followed the text prompts for the object and light.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.36.44.png" alt="After: maze sensing screen with illustrated console guidance" width="440"><p><strong>3. Play with the controls identified.</strong> The sensing screen includes a picture of the console and shorter action prompts.</p></td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.17.10.png" alt="Before: shared maze navigation" width="440"><p><strong>3. Steer together.</strong> A controls horizontal movement and B controls vertical movement.</p></td>
+    <td valign="top" width="50%"><p><strong>Continue the shared challenge.</strong> Players steer together and use the sensor window when the checkpoint task appears. The screenshots above show the reminder, setup, and sensing screens; shared navigation keeps the same split between A and B.</p></td>
+  </tr>
+  </tbody>
+</table>
+
+These screenshots record the interface revision and still show the earlier red/light task. The current live checkpoint uses yellow for A and covered light for B, as described above.
+
+### Game 3 — Picture & voice
+
+The reminder changes with the player’s role. The speaker learns the talk-button action, while the decoder learns how to listen and use the joystick. After that, each person enters their own puzzle screen.
+
+<table>
+  <thead><tr><th width="50%">Before</th><th width="50%">After</th></tr></thead>
+  <tbody>
+  <tr>
+    <td valign="top" width="50%"><p><strong>Before starting:</strong> Each role read its instructions on the puzzle screen. The player had to connect those instructions to the controls on the box.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.37.10.png" alt="After: speaker reminder highlights the talk button" width="440"><p><strong>1. Speaker reminder.</strong> Point out the talk button and explain hold, talk, and release.</p><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.37.16.png" alt="After: shared ready check before the voice game" width="440"><p><strong>Ready check.</strong> Both people confirm before the challenge starts.</p></td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/3a3b459de1189d020aa2f64dd5c54645.png" alt="Before: earlier speaker layout with picture card and radio" width="440"><p><strong>Speaker view:</strong> Earlier picture-card and recording layout.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.37.55.png" alt="After: speaker challenge with console illustration and clear recording control" width="440"><p><strong>2. Speaker plays.</strong> Keep the private pictures clear and show the physical talk action beside them.</p></td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%"><img src="docs/images/%E6%88%AA%E5%B1%8F2026-12-07%2021.11.24.png" alt="Before: decoder chart above the symbol lock" width="440"><p><strong>Decoder view:</strong> The picture key sat above the dials in a taller layout.</p></td>
+    <td valign="top" width="50%"><img src="docs/images/updated%20ver./%E6%88%AA%E5%B1%8F2026-12-07%2021.37.27.png" alt="After: decoder chart and lock side by side" width="440"><p><strong>2. Decoder plays.</strong> Put the picture key beside the lock, keep the focused dial clear, and make the listen action easy to find.</p></td>
+  </tr>
+  </tbody>
+</table>
+
+The role views are shown together here for comparison. During play, each person sees only their own clues or picture key. After the first lock, they confirm and swap roles.
+
+*These screenshots show the interface during this revision. Some still show an earlier face count or sensing task; Section 4 describes the current game rules.*
 
 ## Rebuild the project
 
