@@ -103,6 +103,10 @@ The early face prototype used simple eye and mouth values. It helped us check wh
 
 We then gave the face a more playful paper style. Forest green, cream, yellow, coral, mint, and lilac became the colors used across the game and the physical boxes.
 
+I tried a dark dashboard-style screen before moving toward the paper layout. The study below shows that change and four expressions made from the same face. Keeping the face shape consistent let us change the eyes and mouth while keeping the character recognizable.
+
+<img src="docs/images/e9390f48e80881febc0ffb24cf51f989.png" alt="Early interface studies comparing a dark dashboard, a cut-paper layout, and four facial expressions" width="620">
+
 ### Shared navigation
 
 The first maze was a plain path with a moving point. That was enough to work on the shared control: A moves horizontally and B moves vertically. A diagonal section needs both people to coordinate.
@@ -202,6 +206,14 @@ The Pi with its plugs and the oval speaker also need a dry fit inside the shell.
 The V8 source drawing uses a 190 × 180 × 155 mm body, with a 182 × 180 mm base panel. The cut sheet contains a base, two side profiles, one front piece with two folds, a rear top, and a removable back. Red lines are cuts; blue lines only mark folds.
 
 ![V8 cutting layout and panel descriptions](docs/images/download-1.png)
+
+I arranged the panels into a cutting layout, with the control openings, speaker holes, and fold lines included. This let us work out how the flat pieces would become the sloped box.
+
+![Panel outlines and openings arranged in the cutting file](docs/images/675add10baa99295187b094ff371b14b.png)
+
+We then assembled the two white cardboard shells and fitted the cameras, sensors, buttons, and joysticks before adding the decoration. The photo below shows this stage, with tape holding some of the panels in place while we checked the fit and control positions.
+
+![Two assembled white cardboard consoles with hardware fitted before adding the printed decoration](docs/images/console-assembly-before-decoration.jpg)
 
 We found a size mismatch when fitting the printed covering. I measured the actual cut base at about 135 × 140 mm, while the artwork was based on the larger drawing. The scale ruler was correct, so changing the ruler would not solve it. We reduced the decoration uniformly to 135/182, or about 74.18%. The resulting base covering is 135 × 133.52 mm, leaving a small uncovered depth margin rather than stretching the artwork.
 

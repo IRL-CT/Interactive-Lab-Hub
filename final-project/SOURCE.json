@@ -687,6 +687,10 @@
     {
       "path": "final-project/docs/images/class-final-show.jpg",
       "sha256": "21e917d1e8ef1fc2b1d408d3747f349a13dbf3e9c029a7b39985434d09a082ce"
+    },
+    {
+      "path": "final-project/docs/images/console-assembly-before-decoration.jpg",
+      "sha256": "889383b0c19a70106d603eb8ab2564169d5dd10119e49645a16f1c519969d933"
     }
   ]
 }
