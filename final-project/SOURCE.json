@@ -1,0 +1,692 @@
+{
+  "source_repository": "https://github.com/SinaL0123/Interactive-Lab-Hub",
+  "source_branch": "Fall2026",
+  "source_commit": "d7099e4bbf8282b3c03a02cf512b9d506d1e670c",
+  "source_directory": "final-project",
+  "destination_repository": "https://github.com/JindiChai/Interactive-Lab-Hub",
+  "destination_branch": "Fall2026",
+  "imported_on": "2026-12-08",
+  "project": "Escape Together — shared team project",
+  "directories": {
+    "README.md": "Project documentation: development process, current game, rebuild instructions and unfinished testing/video fields.",
+    "escape-together/": "Current three-challenge game, frontend, runtime assets, deployment scripts and regression tests.",
+    "hardware-prototypes/": "Earlier standalone input checks and combined browser hardware monitor.",
+    "docs/images/": "User-provided images for the forthcoming documentation; original names and updated ver. folder retained.",
+    "design/": "Jindi’s preserved V8 cutting drawings, printable decoration, editable generators and sizing records.",
+    "docs/REBUILD.md": "Step-by-step hardware, fabrication, software setup and code guide."
+  },
+  "local_adaptations": [
+    {
+      "path": "final-project/escape-together/deploy/install.sh",
+      "change": "Use JindiChai as the repository owner for installation; game code and canonical subdirectory unchanged."
+    },
+    {
+      "path": "final-project/escape-together/deploy/setup_pair.sh",
+      "change": "Fetch the installer from JindiChai’s repository instead of SinaL0123’s."
+    }
+  ],
+  "excluded_from_source": [
+    "Historical Markdown write-ups and plans",
+    "version-history/",
+    "EscapeTogether-Final.zip and checksum",
+    "Submission archive builder"
+  ],
+  "code_files": [
+    {
+      "source_path": "final-project/escape-together/.gitignore",
+      "destination_path": "final-project/escape-together/.gitignore",
+      "source_sha256": "627997bbded3c321b4850eea48cdfbbec6fb11856f2e02a430488287e013c098",
+      "copied_sha256": "627997bbded3c321b4850eea48cdfbbec6fb11856f2e02a430488287e013c098"
+    },
+    {
+      "source_path": "final-project/escape-together/audio_wav.py",
+      "destination_path": "final-project/escape-together/audio_wav.py",
+      "source_sha256": "d957883e230641902cff1e6a99065073d3b3201a5f0d2f364a1a2dae8f3cd2e0",
+      "copied_sha256": "d957883e230641902cff1e6a99065073d3b3201a5f0d2f364a1a2dae8f3cd2e0"
+    },
+    {
+      "source_path": "final-project/escape-together/backup/original-playable.html",
+      "destination_path": "final-project/escape-together/backup/original-playable.html",
+      "source_sha256": "1d7975643197582fd2314edd4c7600beef7a1b8b201e75ab8acd47cd10813e90",
+      "copied_sha256": "1d7975643197582fd2314edd4c7600beef7a1b8b201e75ab8acd47cd10813e90"
+    },
+    {
+      "source_path": "final-project/escape-together/camera_feed.py",
+      "destination_path": "final-project/escape-together/camera_feed.py",
+      "source_sha256": "32e1d21bd1fa3bacb416dfe4963311147bae43f3b49c5a40115581de0e53e62d",
+      "copied_sha256": "32e1d21bd1fa3bacb416dfe4963311147bae43f3b49c5a40115581de0e53e62d"
+    },
+    {
+      "source_path": "final-project/escape-together/camera_worker.py",
+      "destination_path": "final-project/escape-together/camera_worker.py",
+      "source_sha256": "3f23677243d79bf4e240e1c4579e77a0a29f8d0626358a4e5555990b33a0536c",
+      "copied_sha256": "3f23677243d79bf4e240e1c4579e77a0a29f8d0626358a4e5555990b33a0536c"
+    },
+    {
+      "source_path": "final-project/escape-together/deploy/auto_update.py",
+      "destination_path": "final-project/escape-together/deploy/auto_update.py",
+      "source_sha256": "df2eb992810f042dc08b9ce0fe9b93b4ae2c328517fc452c169429c621070eae",
+      "copied_sha256": "df2eb992810f042dc08b9ce0fe9b93b4ae2c328517fc452c169429c621070eae"
+    },
+    {
+      "source_path": "final-project/escape-together/deploy/install.sh",
+      "destination_path": "final-project/escape-together/deploy/install.sh",
+      "source_sha256": "ae22242236b7bb8501b8f1834b8dc658b87d8fa704f0213acc26fe0278c987ac",
+      "copied_sha256": "3cbe5f288a6773d74f11e9b5f0cfb227ca1a9213567718b0e216c6df527344a6"
+    },
+    {
+      "source_path": "final-project/escape-together/deploy/setup_pair.sh",
+      "destination_path": "final-project/escape-together/deploy/setup_pair.sh",
+      "source_sha256": "e750d3bfb55bab5f7636e955f739037d32374838fc7eae98e8b51d933352a23d",
+      "copied_sha256": "f65cafb3081cb2036292a44df80cd71ac87d358860e643bfb09493441d2feb33"
+    },
+    {
+      "source_path": "final-project/escape-together/deploy/stop_legacy.py",
+      "destination_path": "final-project/escape-together/deploy/stop_legacy.py",
+      "source_sha256": "9319a3b423b03cb341dd94b12e7b77e562c5e32091efaa816b9965a4ddd28ccb",
+      "copied_sha256": "9319a3b423b03cb341dd94b12e7b77e562c5e32091efaa816b9965a4ddd28ccb"
+    },
+    {
+      "source_path": "final-project/escape-together/face_challenge.py",
+      "destination_path": "final-project/escape-together/face_challenge.py",
+      "source_sha256": "a7c837372f1a7daa258896ccd02cdb6a4804ef1113d105f7d9cae86f5e40b50f",
+      "copied_sha256": "a7c837372f1a7daa258896ccd02cdb6a4804ef1113d105f7d9cae86f5e40b50f"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/app.js",
+      "destination_path": "final-project/escape-together/frontend/app.js",
+      "source_sha256": "5454113261e63e07601156fb1d01ac7999a748e3c425a344b81015c8751bdbab",
+      "copied_sha256": "5454113261e63e07601156fb1d01ac7999a748e3c425a344b81015c8751bdbab"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/assets/console-guide.webp",
+      "destination_path": "final-project/escape-together/frontend/assets/console-guide.webp",
+      "source_sha256": "1ebfb801067619d3ea1e3e33e2dbc21fd7b68e77cf5d2c4aff75e036d1bc4985",
+      "copied_sha256": "1ebfb801067619d3ea1e3e33e2dbc21fd7b68e77cf5d2c4aff75e036d1bc4985"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/calibration-flow.js",
+      "destination_path": "final-project/escape-together/frontend/calibration-flow.js",
+      "source_sha256": "3d852ebb60a0b0a242be5a0ad63aae6af1715f286554ef17cf0db928ff941a43",
+      "copied_sha256": "3d852ebb60a0b0a242be5a0ad63aae6af1715f286554ef17cf0db928ff941a43"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/calibration.js",
+      "destination_path": "final-project/escape-together/frontend/calibration.js",
+      "source_sha256": "fa9e392619efe1e8c364042086d7b9844d0a377c874bbb154fd50e1496fefb84",
+      "copied_sha256": "fa9e392619efe1e8c364042086d7b9844d0a377c874bbb154fd50e1496fefb84"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/camera-live.js",
+      "destination_path": "final-project/escape-together/frontend/camera-live.js",
+      "source_sha256": "0a3e7493bf303ab63984a4bca7304166f7a63dc553983df13dc9beaca405bc7e",
+      "copied_sha256": "0a3e7493bf303ab63984a4bca7304166f7a63dc553983df13dc9beaca405bc7e"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/game-menu.js",
+      "destination_path": "final-project/escape-together/frontend/game-menu.js",
+      "source_sha256": "6b41b73622fc1e7946eec689e1ff96b5ef5e1ec08625684de6979af22544eb03",
+      "copied_sha256": "6b41b73622fc1e7946eec689e1ff96b5ef5e1ec08625684de6979af22544eb03"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/geometry-utils.js",
+      "destination_path": "final-project/escape-together/frontend/geometry-utils.js",
+      "source_sha256": "0a32c61b766ea5fec872196b8d5ff309baa6db287c77fd5304f6c28023d03818",
+      "copied_sha256": "0a32c61b766ea5fec872196b8d5ff309baa6db287c77fd5304f6c28023d03818"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/index.html",
+      "destination_path": "final-project/escape-together/frontend/index.html",
+      "source_sha256": "450c95150626136db339737fb7636e0294a8566acc292a6cd9b5bab370d5373b",
+      "copied_sha256": "450c95150626136db339737fb7636e0294a8566acc292a6cd9b5bab370d5373b"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/joystick-menu.js",
+      "destination_path": "final-project/escape-together/frontend/joystick-menu.js",
+      "source_sha256": "d62c1810323d7acd8921959fbfbabc78b9388717db206e8349d97e525eceb3a8",
+      "copied_sha256": "d62c1810323d7acd8921959fbfbabc78b9388717db206e8349d97e525eceb3a8"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/level3-view.js",
+      "destination_path": "final-project/escape-together/frontend/level3-view.js",
+      "source_sha256": "7f94c10b46e930f6cf3eb0a2cd9a9a6c87eebb75142a0c2a047a90b73ab4fc0e",
+      "copied_sha256": "7f94c10b46e930f6cf3eb0a2cd9a9a6c87eebb75142a0c2a047a90b73ab4fc0e"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/light-test.html",
+      "destination_path": "final-project/escape-together/frontend/light-test.html",
+      "source_sha256": "6fba5f7ef2e1d0bbc854d7a09c34700263d60d66ce7caefd92549ae162a28542",
+      "copied_sha256": "6fba5f7ef2e1d0bbc854d7a09c34700263d60d66ce7caefd92549ae162a28542"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/light-test.js",
+      "destination_path": "final-project/escape-together/frontend/light-test.js",
+      "source_sha256": "7259484472a985ab7a64a1d34bba9651310608c958b07e3f0fb4ecc552b6d973",
+      "copied_sha256": "7259484472a985ab7a64a1d34bba9651310608c958b07e3f0fb4ecc552b6d973"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/live-connection.js",
+      "destination_path": "final-project/escape-together/frontend/live-connection.js",
+      "source_sha256": "7fe61b567f1cb22b343e6861cf86d61f53596f016b873693a8d396a88e5afc91",
+      "copied_sha256": "7fe61b567f1cb22b343e6861cf86d61f53596f016b873693a8d396a88e5afc91"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/live-flow.css",
+      "destination_path": "final-project/escape-together/frontend/live-flow.css",
+      "source_sha256": "f9ba9dc423de88674c2b812bb9c12d971894180bd664987835717e2d84533344",
+      "copied_sha256": "f9ba9dc423de88674c2b812bb9c12d971894180bd664987835717e2d84533344"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/lobby.html",
+      "destination_path": "final-project/escape-together/frontend/lobby.html",
+      "source_sha256": "4ddd58beeabd8d25c33d55bc5873f6c4a4b6a2220ba3b89ae8682c06ad43ecab",
+      "copied_sha256": "4ddd58beeabd8d25c33d55bc5873f6c4a4b6a2220ba3b89ae8682c06ad43ecab"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/lobby.js",
+      "destination_path": "final-project/escape-together/frontend/lobby.js",
+      "source_sha256": "c0b0bbabd5383fe66b7f0eb4721339715036a5b6b6b7213cc61a2595d22befda",
+      "copied_sha256": "c0b0bbabd5383fe66b7f0eb4721339715036a5b6b6b7213cc61a2595d22befda"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/machine-guide.js",
+      "destination_path": "final-project/escape-together/frontend/machine-guide.js",
+      "source_sha256": "007ef857abcd726a00c7f57d09f4c4ed7ad3dbe9887b596acbd5bb5b9a7ec30c",
+      "copied_sha256": "007ef857abcd726a00c7f57d09f4c4ed7ad3dbe9887b596acbd5bb5b9a7ec30c"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/map-data.js",
+      "destination_path": "final-project/escape-together/frontend/map-data.js",
+      "source_sha256": "23b18abaed888fe6c7457d5a25af5efd09c1479c9a5bf17fa16ac92f2efbc62b",
+      "copied_sha256": "23b18abaed888fe6c7457d5a25af5efd09c1479c9a5bf17fa16ac92f2efbc62b"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/map.svg",
+      "destination_path": "final-project/escape-together/frontend/map.svg",
+      "source_sha256": "0f01b7f6677d019d89b5919f78afe1ca3e0328903639e8acbc61c20fcaf03570",
+      "copied_sha256": "0f01b7f6677d019d89b5919f78afe1ca3e0328903639e8acbc61c20fcaf03570"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/mock-provider.js",
+      "destination_path": "final-project/escape-together/frontend/mock-provider.js",
+      "source_sha256": "94565b29a8b5383fdf094072d3097464d723a056e1b05508f2f80373d26a2a18",
+      "copied_sha256": "94565b29a8b5383fdf094072d3097464d723a056e1b05508f2f80373d26a2a18"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/mock-puzzle.js",
+      "destination_path": "final-project/escape-together/frontend/mock-puzzle.js",
+      "source_sha256": "a6b2a517d0233c1f9f111ccc695aa5170746291d86402b3d866df3acf86a9c42",
+      "copied_sha256": "a6b2a517d0233c1f9f111ccc695aa5170746291d86402b3d866df3acf86a9c42"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/player-experience.css",
+      "destination_path": "final-project/escape-together/frontend/player-experience.css",
+      "source_sha256": "d325df3f41ee9ca54c26ac4094b43f78e07a2dd8f349769c0d6b404fd1106252",
+      "copied_sha256": "d325df3f41ee9ca54c26ac4094b43f78e07a2dd8f349769c0d6b404fd1106252"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/playtest-simulator.js",
+      "destination_path": "final-project/escape-together/frontend/playtest-simulator.js",
+      "source_sha256": "d226151fb718519b3d0d7a82d0a071a4833c807f9964ccabcde6858e83cafed3",
+      "copied_sha256": "d226151fb718519b3d0d7a82d0a071a4833c807f9964ccabcde6858e83cafed3"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/puzzle-live.js",
+      "destination_path": "final-project/escape-together/frontend/puzzle-live.js",
+      "source_sha256": "73ec0711f92fae0e7d240b01d65127a335c7d8f6f4888607666cbd4d079c92f3",
+      "copied_sha256": "73ec0711f92fae0e7d240b01d65127a335c7d8f6f4888607666cbd4d079c92f3"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/screen-layout.css",
+      "destination_path": "final-project/escape-together/frontend/screen-layout.css",
+      "source_sha256": "f533f47f7eb6042bffe5ccc3278c7996b6bcdf61ffb469428983939407b75460",
+      "copied_sha256": "f533f47f7eb6042bffe5ccc3278c7996b6bcdf61ffb469428983939407b75460"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/screen-layout.js",
+      "destination_path": "final-project/escape-together/frontend/screen-layout.js",
+      "source_sha256": "137a3982fdbe2dcd8540b38255247364b9fbc83198062b324b92f96fbad2d8c5",
+      "copied_sha256": "137a3982fdbe2dcd8540b38255247364b9fbc83198062b324b92f96fbad2d8c5"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/state-adapter.js",
+      "destination_path": "final-project/escape-together/frontend/state-adapter.js",
+      "source_sha256": "469be271f39dc243cfd2b988d1f4f1c4027ae507494fb02dd39e51ebea5a0576",
+      "copied_sha256": "469be271f39dc243cfd2b988d1f4f1c4027ae507494fb02dd39e51ebea5a0576"
+    },
+    {
+      "source_path": "final-project/escape-together/frontend/welcome.html",
+      "destination_path": "final-project/escape-together/frontend/welcome.html",
+      "source_sha256": "91aa1eb67dab2519601522fd2c44d6b09bd33f258e4b53595666cdc617494099",
+      "copied_sha256": "91aa1eb67dab2519601522fd2c44d6b09bd33f258e4b53595666cdc617494099"
+    },
+    {
+      "source_path": "final-project/escape-together/game_server.py",
+      "destination_path": "final-project/escape-together/game_server.py",
+      "source_sha256": "9671d9c518b8497a96b3d4fd0030e5f271884e2a2dd885af1c9398611674665c",
+      "copied_sha256": "9671d9c518b8497a96b3d4fd0030e5f271884e2a2dd885af1c9398611674665c"
+    },
+    {
+      "source_path": "final-project/escape-together/map-geometry.json",
+      "destination_path": "final-project/escape-together/map-geometry.json",
+      "source_sha256": "9119a7bed5115dfd92d427e53f3f69c6e0ffb5fe8e50845cc19639a6f1fe76d1",
+      "copied_sha256": "9119a7bed5115dfd92d427e53f3f69c6e0ffb5fe8e50845cc19639a6f1fe76d1"
+    },
+    {
+      "source_path": "final-project/escape-together/pi_audio.py",
+      "destination_path": "final-project/escape-together/pi_audio.py",
+      "source_sha256": "e9e3f811bca29b819972f5c7668a930eac2603c97a0de97bb27d980e05a0bd51",
+      "copied_sha256": "e9e3f811bca29b819972f5c7668a930eac2603c97a0de97bb27d980e05a0bd51"
+    },
+    {
+      "source_path": "final-project/escape-together/puzzle_game.py",
+      "destination_path": "final-project/escape-together/puzzle_game.py",
+      "source_sha256": "2b8cd59c4e0dab2fde2814792ae09b1eea0c7019fa58d56c2c5605bcb7c778dc",
+      "copied_sha256": "2b8cd59c4e0dab2fde2814792ae09b1eea0c7019fa58d56c2c5605bcb7c778dc"
+    },
+    {
+      "source_path": "final-project/escape-together/requirements-sensors.txt",
+      "destination_path": "final-project/escape-together/requirements-sensors.txt",
+      "source_sha256": "c6013c3efc14f43d787af89a8e23ddf67a9badb1eddeed0a2de940b710eeee45",
+      "copied_sha256": "c6013c3efc14f43d787af89a8e23ddf67a9badb1eddeed0a2de940b710eeee45"
+    },
+    {
+      "source_path": "final-project/escape-together/sensor_server.py",
+      "destination_path": "final-project/escape-together/sensor_server.py",
+      "source_sha256": "22cfd7459c1e70e3b3d4671e2c8d0a5e4274cf515e07a4c506a255606a7cff35",
+      "copied_sha256": "22cfd7459c1e70e3b3d4671e2c8d0a5e4274cf515e07a4c506a255606a7cff35"
+    },
+    {
+      "source_path": "final-project/escape-together/start_game.sh",
+      "destination_path": "final-project/escape-together/start_game.sh",
+      "source_sha256": "535a0e75ae088331e7404df8e68ed21a0a53dc4a5839e4b229ac50faaa7dc35c",
+      "copied_sha256": "535a0e75ae088331e7404df8e68ed21a0a53dc4a5839e4b229ac50faaa7dc35c"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/backup.test.cjs",
+      "destination_path": "final-project/escape-together/tests/backup.test.cjs",
+      "source_sha256": "7227bce43755adc3ff13c023f444506c554a20543d6ca0774fe725ca414eef2c",
+      "copied_sha256": "7227bce43755adc3ff13c023f444506c554a20543d6ca0774fe725ca414eef2c"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/brightness.test.cjs",
+      "destination_path": "final-project/escape-together/tests/brightness.test.cjs",
+      "source_sha256": "84e0f407b78828d4fa14796ea7980470c0ef273da66bd13aeabbaddd91886bc0",
+      "copied_sha256": "84e0f407b78828d4fa14796ea7980470c0ef273da66bd13aeabbaddd91886bc0"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/calibration-flow.test.cjs",
+      "destination_path": "final-project/escape-together/tests/calibration-flow.test.cjs",
+      "source_sha256": "ae930a455bda98ec688a8d8fa8e82699d69d0af30a59511ec9d7226f91cca68a",
+      "copied_sha256": "ae930a455bda98ec688a8d8fa8e82699d69d0af30a59511ec9d7226f91cca68a"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/camera-browser.cjs",
+      "destination_path": "final-project/escape-together/tests/camera-browser.cjs",
+      "source_sha256": "dcf432074fe6567a0c987d2d06c23d3c1b6077264bd4ba6d2295e0984cc09adb",
+      "copied_sha256": "dcf432074fe6567a0c987d2d06c23d3c1b6077264bd4ba6d2295e0984cc09adb"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/camera-ui.cjs",
+      "destination_path": "final-project/escape-together/tests/camera-ui.cjs",
+      "source_sha256": "43cfa3f9e9c2987761b955c3e1d529cd5453e14068e948b0c048cef9045a8f1e",
+      "copied_sha256": "43cfa3f9e9c2987761b955c3e1d529cd5453e14068e948b0c048cef9045a8f1e"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live-browser.cjs",
+      "destination_path": "final-project/escape-together/tests/live-browser.cjs",
+      "source_sha256": "11090d4277f9a98531190c2e088da418dc3d99cc05d43196d9680fedbba37b05",
+      "copied_sha256": "11090d4277f9a98531190c2e088da418dc3d99cc05d43196d9680fedbba37b05"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live-ui.cjs",
+      "destination_path": "final-project/escape-together/tests/live-ui.cjs",
+      "source_sha256": "43933f7911e365e0bbb79ef0d93e57fd3cdc6eccc96db896f942d3c4d8b9ddb6",
+      "copied_sha256": "43933f7911e365e0bbb79ef0d93e57fd3cdc6eccc96db896f942d3c4d8b9ddb6"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_brightness.py",
+      "destination_path": "final-project/escape-together/tests/live_brightness.py",
+      "source_sha256": "a960129cfeee57c4ab138c11e9dfc1f48b92221bf2e35dbf88bc713f5c180904",
+      "copied_sha256": "a960129cfeee57c4ab138c11e9dfc1f48b92221bf2e35dbf88bc713f5c180904"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_button_guidance.py",
+      "destination_path": "final-project/escape-together/tests/live_button_guidance.py",
+      "source_sha256": "46241d20a5582853da536e4cc0ea35d712d9ea6fd64e010a38830926a40f8c1a",
+      "copied_sha256": "46241d20a5582853da536e4cc0ea35d712d9ea6fd64e010a38830926a40f8c1a"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_camera.py",
+      "destination_path": "final-project/escape-together/tests/live_camera.py",
+      "source_sha256": "0f382a3c7618a8b0710e20a826a5bac97b532b1e530a4d6be71af4c1b3a3b9ae",
+      "copied_sha256": "0f382a3c7618a8b0710e20a826a5bac97b532b1e530a4d6be71af4c1b3a3b9ae"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_confirmation.py",
+      "destination_path": "final-project/escape-together/tests/live_confirmation.py",
+      "source_sha256": "7677b00e39c602b2eebcba472dee7f3d2faaad0c84c7c3499a62fe0c7ad5c454",
+      "copied_sha256": "7677b00e39c602b2eebcba472dee7f3d2faaad0c84c7c3499a62fe0c7ad5c454"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_deploy.py",
+      "destination_path": "final-project/escape-together/tests/live_deploy.py",
+      "source_sha256": "67bdcd4be7c7943993a9731d2d7f3f55a7e6fa298bb9c361fb296f4f105273f2",
+      "copied_sha256": "67bdcd4be7c7943993a9731d2d7f3f55a7e6fa298bb9c361fb296f4f105273f2"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_difficulty.py",
+      "destination_path": "final-project/escape-together/tests/live_difficulty.py",
+      "source_sha256": "9c8c2ba5a32644f62b434fd81ce6c4524a4a89c54075f3e96a120934acc6678d",
+      "copied_sha256": "9c8c2ba5a32644f62b434fd81ce6c4524a4a89c54075f3e96a120934acc6678d"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_direction.py",
+      "destination_path": "final-project/escape-together/tests/live_direction.py",
+      "source_sha256": "cf724b67202f864f3c288b876d42647ab327c8d5a830242155747c7e74a9fa0b",
+      "copied_sha256": "cf724b67202f864f3c288b876d42647ab327c8d5a830242155747c7e74a9fa0b"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_game.py",
+      "destination_path": "final-project/escape-together/tests/live_game.py",
+      "source_sha256": "2d722bf8307d4cc0d042d9c589f6b46f3a8d9874d796507e98bf1664466f736d",
+      "copied_sha256": "2d722bf8307d4cc0d042d9c589f6b46f3a8d9874d796507e98bf1664466f736d"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_network.py",
+      "destination_path": "final-project/escape-together/tests/live_network.py",
+      "source_sha256": "a857339fd2df0211b0d546ad7b1a55273684fd4d0678412e528ee454cf846ad0",
+      "copied_sha256": "a857339fd2df0211b0d546ad7b1a55273684fd4d0678412e528ee454cf846ad0"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_pi_audio.py",
+      "destination_path": "final-project/escape-together/tests/live_pi_audio.py",
+      "source_sha256": "33360cf9556934bd697b9aec69a2bb673436642fa2551730a1d26009383da26a",
+      "copied_sha256": "33360cf9556934bd697b9aec69a2bb673436642fa2551730a1d26009383da26a"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_pi_playback.py",
+      "destination_path": "final-project/escape-together/tests/live_pi_playback.py",
+      "source_sha256": "e99ebd395d792c4e83f35ab860365ea1e7d64e1b193261ea041d09fdb72af035",
+      "copied_sha256": "e99ebd395d792c4e83f35ab860365ea1e7d64e1b193261ea041d09fdb72af035"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_puzzle.py",
+      "destination_path": "final-project/escape-together/tests/live_puzzle.py",
+      "source_sha256": "37f9033d7e034eb8c30f4e140ebfef0192d037e09ffa840853047156dba35243",
+      "copied_sha256": "37f9033d7e034eb8c30f4e140ebfef0192d037e09ffa840853047156dba35243"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_selection.py",
+      "destination_path": "final-project/escape-together/tests/live_selection.py",
+      "source_sha256": "946b85de99fb5c229b0c3cd57d3e64178a0b85ae1b6cabb510452f867d90b1fa",
+      "copied_sha256": "946b85de99fb5c229b0c3cd57d3e64178a0b85ae1b6cabb510452f867d90b1fa"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/live_wav.py",
+      "destination_path": "final-project/escape-together/tests/live_wav.py",
+      "source_sha256": "c2f1ace2f16d8a032e4f151f52e71300725f8a8f20cc7b839a9fbee6d7d96cd9",
+      "copied_sha256": "c2f1ace2f16d8a032e4f151f52e71300725f8a8f20cc7b839a9fbee6d7d96cd9"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/map.test.cjs",
+      "destination_path": "final-project/escape-together/tests/map.test.cjs",
+      "source_sha256": "fb38921ba9fa3ffe9e366fda954ed913d39b2bb6f7c543d57a2cd56d818a8019",
+      "copied_sha256": "fb38921ba9fa3ffe9e366fda954ed913d39b2bb6f7c543d57a2cd56d818a8019"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/phase0.test.cjs",
+      "destination_path": "final-project/escape-together/tests/phase0.test.cjs",
+      "source_sha256": "7635503811ec056d61fd1bb1f42ce9a63e922046f47c1c7ce03bfb55d3ea06de",
+      "copied_sha256": "7635503811ec056d61fd1bb1f42ce9a63e922046f47c1c7ce03bfb55d3ea06de"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/phase1.test.cjs",
+      "destination_path": "final-project/escape-together/tests/phase1.test.cjs",
+      "source_sha256": "606f27fb42f88803fdb15f26304ff7af43bb4f3367cedb067a43b49a76271bab",
+      "copied_sha256": "606f27fb42f88803fdb15f26304ff7af43bb4f3367cedb067a43b49a76271bab"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/phase2.test.cjs",
+      "destination_path": "final-project/escape-together/tests/phase2.test.cjs",
+      "source_sha256": "0d52125ad72526b63a1b8be9ab8167e4eb2554abc70924f694e0d98ca60c7e55",
+      "copied_sha256": "0d52125ad72526b63a1b8be9ab8167e4eb2554abc70924f694e0d98ca60c7e55"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/phase3-ui.test.cjs",
+      "destination_path": "final-project/escape-together/tests/phase3-ui.test.cjs",
+      "source_sha256": "5de9195cc18d9ecf2f6eac00be20ce8c0be8fb444a5d5fc50819327fe5ee579f",
+      "copied_sha256": "5de9195cc18d9ecf2f6eac00be20ce8c0be8fb444a5d5fc50819327fe5ee579f"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/phase3.test.cjs",
+      "destination_path": "final-project/escape-together/tests/phase3.test.cjs",
+      "source_sha256": "efe0f324151a2338e2fe1982125b30cd7e04437a58605b599564164456aedeb3",
+      "copied_sha256": "efe0f324151a2338e2fe1982125b30cd7e04437a58605b599564164456aedeb3"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/playtest-ui.test.cjs",
+      "destination_path": "final-project/escape-together/tests/playtest-ui.test.cjs",
+      "source_sha256": "0a2316cca66d7b765d5b53b0c50eb4bf127804992917ad7d748bde7583b9fd11",
+      "copied_sha256": "0a2316cca66d7b765d5b53b0c50eb4bf127804992917ad7d748bde7583b9fd11"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/playtest.test.cjs",
+      "destination_path": "final-project/escape-together/tests/playtest.test.cjs",
+      "source_sha256": "c61cbd14ac7318c93aa9063b841a1cef14b8fddcf52ffba21eebc3aea1abbc9a",
+      "copied_sha256": "c61cbd14ac7318c93aa9063b841a1cef14b8fddcf52ffba21eebc3aea1abbc9a"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/puzzle-ui.cjs",
+      "destination_path": "final-project/escape-together/tests/puzzle-ui.cjs",
+      "source_sha256": "5c74d4dd67af2d23b7bb43324376c343026f05da341f03a0e05b6ebec21ca72c",
+      "copied_sha256": "5c74d4dd67af2d23b7bb43324376c343026f05da341f03a0e05b6ebec21ca72c"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/screen-layout.cjs",
+      "destination_path": "final-project/escape-together/tests/screen-layout.cjs",
+      "source_sha256": "d016d4d53666b007259e416ffc0e6c9d1a7b80e83b29e9cb2ee0a0291320591b",
+      "copied_sha256": "d016d4d53666b007259e416ffc0e6c9d1a7b80e83b29e9cb2ee0a0291320591b"
+    },
+    {
+      "source_path": "final-project/escape-together/tests/selection-browser.cjs",
+      "destination_path": "final-project/escape-together/tests/selection-browser.cjs",
+      "source_sha256": "58ac1211131bdad046782e44d0e499491278e1a497fe30b7851c00e5872d5cf9",
+      "copied_sha256": "58ac1211131bdad046782e44d0e499491278e1a497fe30b7851c00e5872d5cf9"
+    },
+    {
+      "source_path": "final-project/escape-together/tools/build-map.cjs",
+      "destination_path": "final-project/escape-together/tools/build-map.cjs",
+      "source_sha256": "6d270ecaa3ae7251cc4252ff7bb5cbb791b110a96bbaeca0afff3727e02f43f6",
+      "copied_sha256": "6d270ecaa3ae7251cc4252ff7bb5cbb791b110a96bbaeca0afff3727e02f43f6"
+    },
+    {
+      "source_path": "final-project/button_server.py",
+      "destination_path": "final-project/hardware-prototypes/button_server.py",
+      "source_sha256": "5057db31db27424d6d87c8ee6c701c1228379ff4bb3e58c4a4bd431a00906ad4",
+      "copied_sha256": "5057db31db27424d6d87c8ee6c701c1228379ff4bb3e58c4a4bd431a00906ad4"
+    },
+    {
+      "source_path": "final-project/button_test.html",
+      "destination_path": "final-project/hardware-prototypes/button_test.html",
+      "source_sha256": "e677d9957c0a1eff8f0348a117a7512f1d8201ed20ebc2dd02b28dab46520a81",
+      "copied_sha256": "e677d9957c0a1eff8f0348a117a7512f1d8201ed20ebc2dd02b28dab46520a81"
+    },
+    {
+      "source_path": "final-project/test_button.py",
+      "destination_path": "final-project/hardware-prototypes/test_button.py",
+      "source_sha256": "1b704c14cfc774e5af6b9dd7e1e9508d02ae3af8dab6f857e648027f45e87447",
+      "copied_sha256": "1b704c14cfc774e5af6b9dd7e1e9508d02ae3af8dab6f857e648027f45e87447"
+    },
+    {
+      "source_path": "final-project/test_encoder.py",
+      "destination_path": "final-project/hardware-prototypes/test_encoder.py",
+      "source_sha256": "bf9978dee761fb619acbaab249957f2ce80d12a0eb9299cc5364900e0a298689",
+      "copied_sha256": "bf9978dee761fb619acbaab249957f2ce80d12a0eb9299cc5364900e0a298689"
+    },
+    {
+      "source_path": "final-project/test_joystick.py",
+      "destination_path": "final-project/hardware-prototypes/test_joystick.py",
+      "source_sha256": "80f907092e9852199cfe9d0fcccc0279d69d4b633594f2b72fe9889e6089cbbb",
+      "copied_sha256": "80f907092e9852199cfe9d0fcccc0279d69d4b633594f2b72fe9889e6089cbbb"
+    },
+    {
+      "source_path": "final-project/requirements.txt",
+      "destination_path": "final-project/hardware-prototypes/requirements.txt",
+      "source_sha256": "67f9514bce774ba0a0cf6fc325e33306fcd6aa83493677f5eac649473309aaa5",
+      "copied_sha256": "67f9514bce774ba0a0cf6fc325e33306fcd6aa83493677f5eac649473309aaa5"
+    },
+    {
+      "source_path": "final-project/.gitignore",
+      "destination_path": "final-project/.gitignore",
+      "source_sha256": "2bd0930f0a997f4e0a51575ec1022b2c3c80b28f34b1d17c1020eda99976fdaf",
+      "copied_sha256": "2bd0930f0a997f4e0a51575ec1022b2c3c80b28f34b1d17c1020eda99976fdaf"
+    }
+  ],
+  "documentation_images": [
+    {
+      "path": "final-project/docs/images/0a331a5a8af98a117d2464374b81fd44.png",
+      "sha256": "ad00dbc78f613c0de87529bc5da9b2e0cc5e195e23b72cbcf0ddb2e1a0e043b2"
+    },
+    {
+      "path": "final-project/docs/images/0b4c0eaf538bd1ddb359267133aebf5a.png",
+      "sha256": "d6909f4a034bc2d482bb038b2a5efd00e997995123899de7e63cd63550230770"
+    },
+    {
+      "path": "final-project/docs/images/3a3b459de1189d020aa2f64dd5c54645.png",
+      "sha256": "fc7896c59c0dfc93434dd239342d0c18f193e7742b71b58ac412428fa33db307"
+    },
+    {
+      "path": "final-project/docs/images/3e3ee45052afc40f1a8fdad4b3f0b8b8.png",
+      "sha256": "9d625d9182be4574bbc19b85c8cbee597c3491663d9b9c3d85bec63465b34e7c"
+    },
+    {
+      "path": "final-project/docs/images/5f6995bdcb01a3a567ca3574f320d090.png",
+      "sha256": "7d59a43676963605a2688b82aab51b3380ea751fadd28c4bca7a01e5dd095512"
+    },
+    {
+      "path": "final-project/docs/images/675add10baa99295187b094ff371b14b.png",
+      "sha256": "21e74d40b5f0775da3264268fb002679c24caadca5aef2be5594330f5aa70449"
+    },
+    {
+      "path": "final-project/docs/images/748a9cdce152b62e2fba3f823def8d51.jpg",
+      "sha256": "cd8e3f631b11c7c64b17629b5ae2dbd74df90cd6f96f83411072cff286a3c113"
+    },
+    {
+      "path": "final-project/docs/images/83f40b20a8f4b17b1135ad6505a15d8a.jpg",
+      "sha256": "16ad99ccb9ed89d72d14eb130228b09294297a0be9035d762cadb03885d1eabb"
+    },
+    {
+      "path": "final-project/docs/images/970b7ad802034d44c8c7b7a7e23c5c57.png",
+      "sha256": "1d1ee5f1210db64d1bb780682fe25dc877a0f6919c7dfe1cb3c032c0bf7f2c2c"
+    },
+    {
+      "path": "final-project/docs/images/download-1.png",
+      "sha256": "854f2147c38704e5dec1671edb5a0ffe2b00def106dbf316507576e12bbcd4e9"
+    },
+    {
+      "path": "final-project/docs/images/download.png",
+      "sha256": "15ff8e7ec271b3b42f5f9a1772fb9e1edee05492b842d193c72e8213e34a92b2"
+    },
+    {
+      "path": "final-project/docs/images/e9390f48e80881febc0ffb24cf51f989.png",
+      "sha256": "61d86090d24b616535dbb1366202774dee2920b8895bb9a3117579676b105306"
+    },
+    {
+      "path": "final-project/docs/images/exec-3057d211-526a-444e-8441-d894436fe696.png",
+      "sha256": "14b790c298d0de7a2b24cdb6be405e6bef33bfe8fb8a28146395a24ed60cc7da"
+    },
+    {
+      "path": "final-project/docs/images/f0afebc738fb180ccb9311a3f3dfd485.png",
+      "sha256": "82bfa859f5a2b9c1bcb2825ab31101f2626b6305b3d2db0404312037614790f5"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.32.38.png",
+      "sha256": "7815fd771ebcb29a7d55b3fba553d8a410d34ce56f7578bfb1b16395ef381f48"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.32.50.png",
+      "sha256": "c0b47948dedb4d53fb549180bcd52ae3cebd0cc5979dde0bae01feea023bc7f8"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.32.55.png",
+      "sha256": "15e0c3728cad36735762866f7832999b23f76c7ab602f10c277a39e1d5a3262a"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.32.59.png",
+      "sha256": "50f4d35bdf10f48aa5a8d84984bd73a002dc34630257e697300dcbe3d39d2e52"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.33.08.png",
+      "sha256": "5aa62e3ce1371a92d6395786c9e56fdcbeb11347d2bfb5db058402beb4e6de35"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.33.29.png",
+      "sha256": "e789d8555a238853e5f46d2483d7800fe16e08512573d257810f8f1976d85169"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.33.48.png",
+      "sha256": "d29872425f219c4e97101050bdae82cf58c806c195f18c974958b4e128096afd"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.34.10.png",
+      "sha256": "6816c10f701624caf0da19baf142e296f194b00d972c44f38cb86472c00ee3e5"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.35.24.png",
+      "sha256": "57f83a0cd7243551cde6eb6c9854dffbbc366f34a9706e042811cab976d029da"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.36.44.png",
+      "sha256": "de0c2035d4d62048beb76055fe9780b07155a098ee0215c29425b12ca4b32bf7"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.36.57.png",
+      "sha256": "1a1c282174f8d84d90564f86604bf6bdb0daf25a1c2f5333790c33cb4660388b"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.37.10.png",
+      "sha256": "1784bda3372ecde72472579dc5a09aa6f6a0540f073a88e2b46f776ee51f8d00"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.37.16.png",
+      "sha256": "73c9d270a19d401c785f2d305b85f1d72f75aac0e9cdfd33e3ad4b891bcc8d48"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.37.27.png",
+      "sha256": "4a296fed02fa49e092e19ee1ba3e6e69114d66098d5fe7e53833ab48b6bc02fc"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.37.55.png",
+      "sha256": "7fd12aa76891742dcfcc0d4989bfee2b1a632683a5ea2c2d0c9ae7ddfb9a0f2c"
+    },
+    {
+      "path": "final-project/docs/images/updated ver./截屏2026-12-07 21.38.54.png",
+      "sha256": "4dd4445d78171da9d4e6205659077ef566c4ca40d2cea561b1b677625a5e5680"
+    },
+    {
+      "path": "final-project/docs/images/截屏2026-12-07 21.11.24.png",
+      "sha256": "cd0e698accdcc14a295e15dd506a2cfc2d1a1e0ead014d55ffeaa8ea89393047"
+    },
+    {
+      "path": "final-project/docs/images/截屏2026-12-07 21.13.07.png",
+      "sha256": "5c3cdf372f755c06bcd03f6ad6c7b8b913ce2325472acf701e34d8a3f263df0d"
+    },
+    {
+      "path": "final-project/docs/images/截屏2026-12-07 21.15.04.png",
+      "sha256": "e181b3d337ca6e1c0a7d9276c268a3c253dc32190ae1a00aa21a66e202e8e9cf"
+    },
+    {
+      "path": "final-project/docs/images/截屏2026-12-07 21.16.51.png",
+      "sha256": "871a5829c4e0075fa5a79375a469c4fac2f355d418cbe1bc994f657a48ad498f"
+    },
+    {
+      "path": "final-project/docs/images/截屏2026-12-07 21.17.10.png",
+      "sha256": "7cd943aa01819a078283c63c58da10bc9dd3499468edd0655d436abb58066d94"
+    },
+    {
+      "path": "final-project/docs/images/class-final-show.jpg",
+      "sha256": "21e917d1e8ef1fc2b1d408d3747f349a13dbf3e9c029a7b39985434d09a082ce"
+    }
+  ]
+}
