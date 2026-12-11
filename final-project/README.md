@@ -221,7 +221,6 @@ I also made a separate-elements version in case a full panel did not fit well. T
 
 ![Applying the printed decoration to the cut cardboard shell](docs/images/83f40b20a8f4b17b1135ad6505a15d8a.jpg)
 
-The original cut files and the later decoration scale are both archived. For a new build, measure the shell and the real components first. Scaling the whole cutting sheet also shrinks its holes, so the hardware openings need to be checked separately. A measured drawing of the final hand-adjusted openings is still to add: **___**.
 
 ## 6. Class show and feedback
 
