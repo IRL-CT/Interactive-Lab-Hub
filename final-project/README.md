@@ -376,7 +376,7 @@ I am glad we got all three challenges working, but I would leave more time for p
 | Person | Main work |
 | --- | --- |
 | Jindi Chai | Frontend interaction, interface and visual design, enclosure development, cutting layout, and printable decoration |
-| Sina Liu | Hardware, sensor integration, backend, network connection，demo shooting, and revision after feedback |
+| Sina Liu | Hardware, sensor integration, backend, network connection, demo shooting, and revision after feedback |
 | Both | Game flow and rules, integration decisions, and testing |
 
 
