@@ -1,9 +1,10 @@
 # Chatterboxes
 
-**NAMES OF COLLABORATORS HERE**
+**Student:** Sina Liu (sl3733)
 
+**Collaborators:** Yilin Wu (yw2895), Jindi Chai (jc3892)
 
-Yilin Wu, Sina Liu & Jindi Chai
+**Project files:** [Cooking assistant](cooking_assistant.py) · [Screen feedback](screen_display.py) · [Tests](test_cooking_assistant.py)
 
 [![Watch the video](https://user-images.githubusercontent.com/1128669/135009222-111fe522-e6ba-46ad-b6dc-d1633d21129c.png)](https://youtu.be/LZ0VJClIlRI?si=Yy84mcyVYuVV19mn)
 

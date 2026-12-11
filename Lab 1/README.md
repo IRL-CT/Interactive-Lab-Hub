@@ -1,6 +1,8 @@
 # Recreating the Masters of Interactive Light
 
-**NAME OF BOTH COLLABORATOR(S) HERE:** Giorgi Samushia, Shuning Liu
+**Student:** Sina (Shuning) Liu (sl3733)
+
+**Collaborator:** Giorgi Samushia
 
 **THE MASTERWORK YOU DREW FROM THE HAT:** teamLab Borderless (teamLab, 2018): "Light-flowers bloom and scatter on the surfaces you touch and pass."
 

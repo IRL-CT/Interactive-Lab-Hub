@@ -1,6 +1,9 @@
 # Lab 5 — On-device observation
 
-**Student:** Sina Liu
+**Student:** Sina Liu (sl3733)
+
+**Collaborators for the shared project:** Yilin Wu (yw2895), Jindi Chai (jc3892)
+
 **Platform:** Raspberry Pi 5, USB webcam, Raspberry Pi Connect
 
 For this lab, I set up an on-device observation pipeline: YOLO detects people from a webcam, an interpreter turns detections into short readings, and Qwen summarizes the resulting log. All inference ran locally on the Raspberry Pi.

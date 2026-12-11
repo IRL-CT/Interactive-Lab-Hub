@@ -1,8 +1,10 @@
 # Distributed Interaction
 
-**NAMES OF COLLABORATORS HERE**
+**Student:** Sina Liu (sl3733)
 
-For submission, replace this section with your documentation!
+**Collaborators:** Yilin Wu (yw2895), Jindi Chai (jc3892)
+
+**Project files:** [Longan — Shared Virtual Pet code and setup](shared_virtual_pet/) · [Project demo](https://youtu.be/uKDl5zYhLHE)
 
 ---
 

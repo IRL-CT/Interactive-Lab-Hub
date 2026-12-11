@@ -1,5 +1,7 @@
 # Runaway Snack：Rotating Arm
 
+**Team:** Sina Liu (sl3733), Yilin Wu (yw2895), Jindi Chai (jc3892)
+
 ## Default direction with the 90-degree replacement lid
 
 The replacement lid rotates the HS-318 body 90 degrees while preserving the

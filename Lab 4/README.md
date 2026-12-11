@@ -1,5 +1,11 @@
 # Ph-UI!!!
 
+**Student:** Sina Liu (sl3733)
+
+**Collaborators:** Yilin Wu (yw2895), Jindi Chai (jc3892)
+
+**Project files:** [The Escaping Snack Tray code and setup](rotating_arm/)
+
 <details>
 	<summary><strong>Instructions for Students (Click to Expand)</strong></summary>
   
@@ -23,7 +29,7 @@ Team: No-eye-deer
 Members: 
 
 
-Yilin Wu (yw2895), https://github.com/yw2895-ship-it/Interactive-Lab-Hub/edit/Fall2026/Lab%204/README.md
+Yilin Wu (yw2895), https://github.com/yw2895-ship-it/Interactive-Lab-Hub/blob/Fall2026/Lab%204/README.md
 
 
 Sina Liu (sl3733), https://github.com/SinaL0123/Interactive-Lab-Hub/blob/Fall2026/Lab%204/README.md

@@ -1,5 +1,9 @@
 # Interactive Prototyping: The Clock of Pi
-**NAMES OF COLLABORATORS HERE** Sina Liu, Giorgi Samushia
+**Student:** Sina Liu (sl3733)
+
+**Collaborator:** Giorgi Samushia
+
+**Project code:** [Candle Clock](screen_clock.py)
 
 Does it feel like time is moving strangely during this semester?
 
@@ -233,7 +237,7 @@ I am in New York, my family is in Tbilisi, my sister is in Berlin, and a friend 
 **Put the names of the people you gave feedback to here. (Even better, add links to their repos here!)**
 * David Zhang: https://github.com/davidzhanggg/Interactive-Lab-Hub/tree/Fall2026/Lab%202
 
-* Jindi Chai: https://github.com/JindiChai/Interactive-Lab-Hub/blob/Fall2026/Lab%202
+* Jindi Chai: https://github.com/JindiChai/Interactive-Lab-Hub/tree/Fall2026/Lab%202
 
 * Amy Gao: https://github.com/zg375/Interactive-Lab-Hub/tree/86dc14dd4b592afbeb4f4187617a6ae88da5ad3f/Lab%202
 

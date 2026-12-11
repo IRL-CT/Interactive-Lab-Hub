@@ -2,13 +2,13 @@
 
 > **✨ This is the enhanced `newnewUI` branch** featuring keyboard shortcuts, advanced sound options, customizable colors, and smooth easing transitions!
 
-<img src="/imgs/KeyboardControl.png" alt="Keyboard Control Interface" width="400"/>
+<img src="imgs/KeyboardControl.png" alt="Keyboard Control Interface" width="400"/>
 
 Tinkerbelle is a simple tool for prototyping interaction by using a phone as a web-controlled smart light. 
 
 This enhanced version allows you to control the smart light using **keyboard shortcuts** and provides additional features for defining sounds, colors, and easing transitions. You can also control the smart light via the web interface or using any software that can connect to a websocket.
 
-<img src="/imgs/Snapshot.PNG" alt="system diagram" width="300"/>
+<img src="imgs/Snapshot.PNG" alt="system diagram" width="300"/>
 
 ## Enhanced Features in this Branch
 
@@ -114,7 +114,7 @@ Make sure you are connected to the **same WiFi network** as the computer you are
 
 There should be two buttons. Selecting Tinkerbelle should full-screen the webpage and fade out the buttons. (Note: Unfortunately, the full-screen function does not work on iPhones in case you are using one.)
 
-![mobile screen](/imgs/phone1.png)
+![mobile screen](imgs/phone1.png)
 
 
 ### On a computer - acting as the controller
@@ -122,7 +122,7 @@ Navigate to the WiFi IPv4 address `http://[yourWiFiIPv4address]:5000` or if usin
 
 Select [Jane Wren](https://en.wikipedia.org/wiki/Tinker_Bell#On_stage) for the controller. 
 
-![control interface](/imgs/controller.png)
+![control interface](imgs/controller.png)
 
 Here changing the color on the color selector will change the background for both the control interface and the tinker-belle device.
 

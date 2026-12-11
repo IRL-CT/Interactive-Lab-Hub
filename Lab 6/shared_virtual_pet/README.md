@@ -1,5 +1,7 @@
 # Longan — Shared Virtual Pet
 
+**Team:** Sina Liu (sl3733), Yilin Wu (yw2895), Jindi Chai (jc3892)
+
 A runnable Lab 6 MVP: three remote Raspberry Pi 5 stations care for one pet through MQTT. One engine owns all game rules. Each player can run their own local Flask dashboard; no home-network port forwarding is needed.
 
 **Development status:** software tests are documented in [TESTING.md](docs/TESTING.md). Actual APDS-9960 calibration, Mini PiTFT rendering, the course broker connection, and three-person remote play must still be checked on real hardware. Simulation is explicitly marked and disabled by the engine unless requested.
