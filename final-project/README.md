@@ -339,7 +339,7 @@ Both Pis run the input software; Pi A also hosts the website. Players open `http
 
 ## Final demo video
 
-**Video link:** [___](https://youtu.be/peXTJU50uk4)
+**Video link:** (https://youtu.be/peXTJU50uk4)
 
 ## What I learned
 
