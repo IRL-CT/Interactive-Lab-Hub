@@ -215,9 +215,7 @@ We then assembled the two white cardboard shells and fitted the cameras, sensors
 
 ![Two assembled white cardboard consoles with hardware fitted before adding the printed decoration](docs/images/console-assembly-before-decoration.jpg)
 
-We found a size mismatch when fitting the printed covering. I measured the actual cut base at about 135 × 140 mm, while the artwork was based on the larger drawing. The scale ruler was correct, so changing the ruler would not solve it. We reduced the decoration uniformly to 135/182, or about 74.18%. The resulting base covering is 135 × 133.52 mm, leaving a small uncovered depth margin rather than stretching the artwork.
-
-I also made a separate-elements version in case a full panel did not fit well. The decoration has extra color around the controls, and we cut the actual openings after placing it because the holes had been adjusted during fitting. Finally, the full-panel set was rearranged from six Letter pages onto three without changing its size.
+We found a size mismatch when fitting the printed covering. I measured the actual cut base at about 135 × 140 mm, while the artwork was based on the larger drawing. The scale ruler was correct, so changing the ruler would not solve it. We reduced the decoration uniformly to 135/182, or about 74.18%. The resulting base covering is 135 × 133.52 mm, leaving a small uncovered depth margin rather than stretching the artwork. I also made a separate-elements version in case a full panel did not fit well. The decoration has extra color around the controls, and we cut the actual openings after placing it because the holes had been adjusted during fitting. 
 
 ![Applying the printed decoration to the cut cardboard shell](docs/images/83f40b20a8f4b17b1135ad6505a15d8a.jpg)
 
