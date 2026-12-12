@@ -119,7 +119,7 @@ At first the feedback felt like a downgrade, but I agree now:
 
 **What I built:** no HDMI screen, no "Go" button, no AI. The rotary encoder was the tuning dial (4 clicks = one era). Static plays between eras, and the clip fades in when you land on one. The Mini PiTFT only shows the year, like the frequency on a radio. I started with two clips, 1905 and 1917, to get the loop working first.
 
-![v3 terminal look](images/v3_terminal.jpg)
+![v3 terminal look](v3_terminal.jpg)
 
 [v3 video: tuning between 1905 and 1917](https://youtube.com/shorts/003iS6-If1g?si=5APC41wfb21OiL47)
 *First working version on my desk (Nov 24): Pi, PiTFT and encoder.*
