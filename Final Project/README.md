@@ -22,7 +22,7 @@ A radio-style device that lets people "tune in" to different eras of New York. M
 | Nov 30 | Functional check | feedback: add pause, knob = volume, use a slider to tune |
 | Dec 2–5 | Laser cut the enclosure | first cut did not go through (focus), cut again |
 | Dec 5 | Slider + ADS1115 wired, 10 eras, enclosure assembled | done |
-| Dec 7 | User testing | done |
+| Dec 7 | User testing | Yan Shen: sound too quiet → turned the volume up |
 | Dec 7 | Showcase | Tested by **Albert** |
  
 ### Parts
@@ -233,16 +233,16 @@ This is a non-commercial class project made for learning. Some clips are public 
  
 | Year | What | Source | Status |
 |---|---|---|---|
-| 1905 | Give My Regards to Broadway – Billy Murray | ___ | Public domain |
-| 1917 | Over There – Billy Murray | ___ | Public domain |
+| 1905 | Give My Regards to Broadway – Billy Murray | YouTube | Public domain |
+| 1917 | Over There – Billy Murray | YouTube | Public domain |
 | 1924 | Rhapsody in Blue – George Gershwin, Paul Whiteman Orchestra | YouTube | Public domain |
 | 1928 | Make Believe (Show Boat) – Paul Whiteman, Bing Crosby | YouTube (bsgs98) | Copyrighted, educational use |
 | 1939 | New York World's Fair Opened – newsreel | YouTube (British Pathé) | Copyrighted, educational use |
 | 1962 | I Wish You a Merry Christmas – Bing Crosby | YouTube (Bing Crosby official) | Copyrighted, educational use |
-| 1969 | Apollo 11, "One small step" | ___ | Public domain (NASA) |
-| 1986 | Statue of Liberty centennial – Ronald Reagan | ___ | ___ |
+| 1969 | Apollo 11, "One small step" | YouTube | Copyrighted, educational use |
+| 1986 | Statue of Liberty centennial – Ronald Reagan | YouTube | Copyrighted, educational use |
 | 1992 | Home Alone 2: Lost in New York – Somewhere in My Memory (John Williams) | YouTube | Copyrighted, educational use |
-| 2026 | Subway: "Stand clear of the closing doors" | ___ | ___ |
+| 2026 | Subway: "Stand clear of the closing doors" | YouTube | Copyrighted, educational use |
  
 ---
  
@@ -280,8 +280,6 @@ Before the real enclosure I cut a box for storing my parts, to learn the machine
 <img width="600" alt="2562557bd9eed709153bc8b759f2ca8c" src="https://github.com/user-attachments/assets/29206dbf-4cfa-474b-913b-bfb53483f4af" />
 
 *Putting it together.*
-
-*Front: screen, slider, knob and speaker grille.*
 
 <img width="600" alt="a15d3a019bb1c137b8a7fb555a2ea04f" src="https://github.com/user-attachments/assets/1384b33c-49cd-4840-a53a-201d2939bcc1" />
 
