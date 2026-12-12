@@ -281,14 +281,11 @@ Before the real enclosure I cut a box for storing my parts, to learn the machine
 
 *Putting it together.*
 
+*Front: screen, slider, knob and speaker grille.*
 
 <img width="600" alt="a15d3a019bb1c137b8a7fb555a2ea04f" src="https://github.com/user-attachments/assets/1384b33c-49cd-4840-a53a-201d2939bcc1" />
 
 *Inside: Pi, breadboard, ADS1115, speaker.*
-
-
-
-*Front: screen, slider, knob and speaker grille.*
 
 ### Step 5: Final Function Demo at home
 After the box was finished, I tested everything again at home: slide from 1905 to 2026, knob for volume, screen button for pause.
@@ -300,9 +297,17 @@ After the box was finished, I tested everything again at home: slide from 1905 t
 ### Step 6: NYC stickers
 Prof. Ju said the box should carry some New York memory. Since I removed the engraved text, I printed vintage-style NYC stickers and put them on the box: the Statue of Liberty, the Empire State Building, One WTC, the 1939 World's Fair, the moon landing, a Christmas tree, the Brooklyn Bridge, a Broadway sign, a taxi and a subway sign. Some of them match the eras in the radio (1905 Broadway, 1939 World's Fair, 1969 moon, 1992 Christmas, 2026 subway).
 
+<img height="800" alt="617c8a65ba76415046b27cef2aa0e08a" src="https://github.com/user-attachments/assets/38ca498c-50d0-4e1e-8ec2-56959321a381" />
+
 <img height="800" alt="e0f9b04dd22d631bab859ef5efdbdb60" src="https://github.com/user-attachments/assets/1c73c59e-89c0-4044-b025-fdefd268c306" />
 
 <img height="800" alt="27268686c902971bb3a7142b918cbbfc" src="https://github.com/user-attachments/assets/3b89e19d-ecaf-4022-927a-d51f3c8c3f49" />
+
+<img height="800" alt="7cc492cfbc3839b2b62d0274c326e42e" src="https://github.com/user-attachments/assets/6e804395-14be-4a2b-97aa-60fac4e8d60e" />
+
+<img height="800" alt="aa5548ea6c594e2993cf54373926de4d" src="https://github.com/user-attachments/assets/0223167d-393e-401c-a8b4-815ad4f96981" />
+
+<img height="800" alt="8f6d4ed3bafa5cdcb5b869156ce00cdf" src="https://github.com/user-attachments/assets/b06024d0-ecf1-43cb-b105-ae02ace5d1af" />
 
 *The box with the stickers.*
 
