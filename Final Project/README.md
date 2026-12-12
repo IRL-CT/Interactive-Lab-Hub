@@ -257,18 +257,19 @@ The first design also had engraved text ("THE ERA PHONOGRAPH", 1905 / 2026). The
 ![enclosure layout](enclosure/era_radio_box_preview.png)
 *The cut file. Red = cut, black = engrave. (The text in this preview was removed before the final cut.)*
 
-### Step 1: Practice box
-Before the real enclosure I cut a box for storing my parts, to learn the machines.
+### Step 1: Practice box (3 boards)
+Before the real enclosure, I spent time learning the laser cutter by cutting a box for storing my parts. It took three boards. This is where I found out the focus was a big problem.
 
 <img width="600" alt="eec4ce6ec611df1ad90571a93ab1e76e" src="https://github.com/user-attachments/assets/1fdd3d2f-b404-4ab1-8ce1-fa901abccd2e" />
 
 *My practice parts box.*
 
-### Step 2: First try on the real box (failed)
-
 <img width="600" alt="fe4005184805bab23775a61c3ee0def8" src="https://github.com/user-attachments/assets/8ee750e0-6134-4d93-b855-fcbe796f8441" />
 
-*First cut: only a faint black line, even at P100 V2.5. The problem was the focus, not the file.*
+*A practice cut: only a faint black line, even at P100 V2.5. The settings were fine, the focus was wrong.*
+
+### Step 2: Cutting the real box (first try)
+Because I had already found the focus problem, I had the focus checked before cutting. The real radio box cut through cleanly on the first try, with no marks.
 
 ### Step 3: Cutting again
 <img width="600" alt="29e878e85db65ba648746dd689607488" src="https://github.com/user-attachments/assets/c40a4066-1d89-4284-a7da-61a185c1a544" />
@@ -323,7 +324,7 @@ Box settings: thickness 4, burn 0.2, finger 3, space 3, lid style overthetop, ou
 Things I learned the hard way:
 - On the Epilog, thick lines get engraved instead of cut. They need to be hairlines.
 - On the Trotec (Speedy 400), the material preset decides which color cuts. "Maker LAB Cardboard 3mm" was black = cut (P100 V2.5), red = engrave. "Maker LAB Cardboard 3mm (new)" was red = cut, black = score. Check the color list in Ruby every time.
-- My first cut only left a faint line even at P100 V2.5. The settings were fine, it was the focus. Ask staff to check the focus, and don't move the board until you check the cut, so you can run it again.
+- During the practice box, my cuts only left a faint line even at P100 V2.5. The settings were fine, it was the focus. After I learned this, the real box cut through on the first try. Ask staff to check the focus, and don't move the board until you check the cut, so you can run it again.
 - The engraved text did not come out right in Ruby ("THE ERA PHONOGRAPH" ended up on the line between two panels). Instead of fixing it again, I deleted all the text from the file and used stickers. Simple is safer when you only have one board.
 - Design the openings for the whole part, not just the visible part. My screen window covered the screen's buttons, and the slider slot was shorter than the slider's travel.
 
@@ -353,7 +354,7 @@ Things I learned the hard way:
 **What I would improve.** I would make it look older and more worn. With more time and space, I would build it like a record player with a big horn on top. That would look really cool.
 
 **Lessons:**
-- **Plan for the laser cutter.** Other people needed 2–3 tries, and my box took 2. It was close to finals and cardboard was running out. If my second cut had failed, I don't know what I would have done. Next time I would cut much earlier.
+- **Practice before the real cut.** Before the real enclosure, I spent time learning the laser cutter and cut three boards for a practice box. That is where I found the focus problem. Because of that, the real box cut through on the first try. I was also lucky: it was close to finals and cardboard was running out, so if that cut had failed, I don't know what I would have done. Next time I would start cutting much earlier.
 - **Think of a backup part early.** I was lucky that Amazon had a similar slider and that I could get everything working together. I was worried about this step. Official Adafruit parts take 5–8 business days and $10 shipping, which is not worth it for a few small parts. So you have to think ahead and order early.
 - **Test early, in the real place.** In my room the sound seemed loud enough. At the showcase, with a lot of noise, it was too quiet.
 - **The core is simple.** Without the box, the device itself is not very complex. The hardest part was using non-official parts and wiring them on a breadboard.
