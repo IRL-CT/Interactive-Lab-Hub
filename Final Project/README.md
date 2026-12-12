@@ -263,8 +263,6 @@ Before the real enclosure I cut a box for storing my parts, to learn the machine
 *My practice parts box.*
 
 ### Step 2: First try on the real box (failed)
-![ruby settings](images/enc_ruby_settings.jpg)
-*The file in Ruby with the color settings.*
 
 <img width="600" alt="fe4005184805bab23775a61c3ee0def8" src="https://github.com/user-attachments/assets/8ee750e0-6134-4d93-b855-fcbe796f8441" />
 
