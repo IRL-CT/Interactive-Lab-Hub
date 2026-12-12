@@ -1,14 +1,14 @@
 # The Era Phonograph
 # Slide to tune through NYC history. Static between eras, a clip fades in
-# when you land on one. The knob is volume, press the knob to pause.
-# The PiTFT shows the year, the slider's 4 lights glow when you're tuned in.
+# when you land on one. Turn the knob for volume. Press either PiTFT button
+# (or the knob) to pause. The PiTFT shows the year like a radio dial.
 #
 # Run: python era_phonograph.py
 # Clips go in clips/ as <year>.ogg (made by prepare_audio.py).
 # Captions come from eras.json.
 #
-# Without the NeoSlider it still works: the knob tunes, pressing it pauses,
-# and the PiTFT buttons change the volume.
+# when you land on one. Turn the knob for volume. Press either PiTFT button
+# (or the knob) to pause. The PiTFT shows the year like a radio dial.
 
 import glob, json, os, time
 import pygame
