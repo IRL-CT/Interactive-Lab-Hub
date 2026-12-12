@@ -260,29 +260,36 @@ Before the real enclosure I cut a box for storing my parts, to learn the machine
 
 <img width="600" alt="eec4ce6ec611df1ad90571a93ab1e76e" src="https://github.com/user-attachments/assets/1fdd3d2f-b404-4ab1-8ce1-fa901abccd2e" />
 
+*My practice parts box.*
 
 ### Step 2: First try on the real box (failed)
 ![ruby settings](images/enc_ruby_settings.jpg)
 *The file in Ruby with the color settings.*
 
-![failed cut](images/enc_failed_cut.jpg)
+<img width="600" alt="fe4005184805bab23775a61c3ee0def8" src="https://github.com/user-attachments/assets/8ee750e0-6134-4d93-b855-fcbe796f8441" />
+
 *First cut: only a faint black line, even at P100 V2.5. The problem was the focus, not the file.*
 
 ### Step 3: Cutting again
-![laser cutting](images/enc_laser_cutting.jpg)
+<img width="600" alt="29e878e85db65ba648746dd689607488" src="https://github.com/user-attachments/assets/c40a4066-1d89-4284-a7da-61a185c1a544" />
+
 *The Trotec cutting the radio box.*
 
-![cut pieces](images/enc_cut_pieces.jpg)
-*All the pieces after cutting.*
-
 ### Step 4: Assembly
-![assembly](images/enc_assembly.jpg)
+
+<img width="600" alt="2562557bd9eed709153bc8b759f2ca8c" src="https://github.com/user-attachments/assets/29206dbf-4cfa-474b-913b-bfb53483f4af" />
+
 *Putting it together.*
 
-![inside](images/enc_inside.jpg)
+
+<img width="600" alt="a15d3a019bb1c137b8a7fb555a2ea04f" src="https://github.com/user-attachments/assets/1384b33c-49cd-4840-a53a-201d2939bcc1" />
+
 *Inside: Pi, breadboard, ADS1115, speaker.*
 
-![front](images/enc_front.jpg)
+<img height="800" alt="e0f9b04dd22d631bab859ef5efdbdb60" src="https://github.com/user-attachments/assets/1c73c59e-89c0-4044-b025-fdefd268c306" />
+
+<img height="800" alt="27268686c902971bb3a7142b918cbbfc" src="https://github.com/user-attachments/assets/3b89e19d-ecaf-4022-927a-d51f3c8c3f49" />
+
 *Front: screen, slider, knob and speaker grille.*
 
 ### Files
@@ -315,9 +322,9 @@ Things I learned the hard way:
 - **What they would change:** ___
 - **What I changed after:** ___
  
-### Test 2 (date ___)
+### Test 2 (date Dec.7)
 (video)
-- **Who:** ___
+- **Who:** Yan Shen
 - **Before trying:** ___
 - **What surprised them:** ___
 - **What they would change:** ___
