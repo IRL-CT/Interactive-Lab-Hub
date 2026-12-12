@@ -7,8 +7,8 @@
 # Clips go in clips/ as <year>.ogg (made by prepare_audio.py).
 # Captions come from eras.json.
 #
-# when you land on one. Turn the knob for volume. Press either PiTFT button
-# (or the knob) to pause. The PiTFT shows the year like a radio dial.
+# Tuning input: a slide pot on an ADS1115 (A0), or an Adafruit NeoSlider.
+# Without any slider it still works: the knob tunes, the buttons change volume.
 
 import glob, json, os, time
 import pygame
