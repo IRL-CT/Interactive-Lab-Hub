@@ -4,9 +4,7 @@
  
 Slide the tuner and travel through New York's history. Between eras you hear radio static. When you land on an era, a sound from that time fades in, and the little screen shows the year, like the frequency on an old radio.
  
-**Help and influences:** My SATOR SQUARE project from Lab 3. Feedback from Prof. ___ on my first concept and at the functional check. Claude (AI) helped with debugging, the code, the laser cut files and organizing this README. My early sketches and notes were done by hand without AI.
- 
-**Demo video:** ___
+**Help and influences:** My SATOR SQUARE project from Lab 3. Feedback from Prof. Ju on my first concept and at the functional check. Claude (AI) helped with debugging, the code, the laser-cut files, and organizing this README.
  
 ---
  
