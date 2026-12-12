@@ -2,9 +2,11 @@
  
 **Yangchen Jin (yj645)**
  
-Turn the dial and tune through New York's history. Between eras you hear radio static. When you land on an era, a sound from that time fades in, and the little screen shows the year, like the frequency on an old radio.
+Slide the tuner and travel through New York's history. Between eras you hear radio static. When you land on an era, a sound from that time fades in, and the little screen shows the year, like the frequency on an old radio.
  
-**Help and influences:** My SATOR SQUARE project from Lab 3. Feedback from Prof. ___ on my first concept. Claude (AI) helped with debugging, the code, and organizing this README. My early sketches and notes were done by hand without AI.
+**Help and influences:** My SATOR SQUARE project from Lab 3. Feedback from Prof. ___ on my first concept and at the functional check. Claude (AI) helped with debugging, the code, the laser cut files and organizing this README. My early sketches and notes were done by hand without AI.
+ 
+**Demo video:** ___
  
 ---
  
@@ -14,122 +16,308 @@ Turn the dial and tune through New York's history. Between eras you hear radio s
 A radio-style device that lets people "tune in" to different eras of New York. Most people know a bit of the city's history, but reading about it doesn't give you a feeling of being there. Hearing the music, voices, and news of a time can do that in a few seconds. Most people at the showcase live in New York, so hearing their own city in another era makes it personal.
  
 ### Timeline
-| Date | Goal |
-|---|---|
-| Nov 9 | First concept submitted (photos + events + narration) |
-| Nov 11 | Feedback, changed to audio-first radio |
-| By Nov 26 | Collect clips, core loop working: dial → static → clip |
-| By Nov 30 | Cardboard prototype, first user test |
-| Week of Dec 1 | Functional check-off, laser-cut enclosure |
-| Dec 4–5 | Final enclosure, second user test |
-| Dec 7 | Showcase |
+| Date | Goal | What happened |
+|---|---|---|
+| Nov 9 | First concept submitted (photos + events + narration) | done |
+| Nov 11 | Feedback | changed to an audio-first radio |
+| Nov 24 | Core loop: dial → static → clip | working with 1905 and 1917 |
+| Nov 30 | Functional check | feedback: add pause, knob = volume, use a slider to tune |
+| Dec 2–5 | Laser cut the enclosure | first cut did not go through (focus), cut again |
+| Dec 5 | Slider + ADS1115 wired, 10 eras, enclosure assembled | done |
+| Dec 6 | User testing | ___ |
+| Dec 7 | Showcase | ___ |
  
 ### Parts
 - Raspberry Pi 5
-- Adafruit I2C rotary encoder (the dial)
-- Mini PiTFT 240×135 (year display, its two buttons are the backup dial)
+- Mini PiTFT 1.14" 240×135 (shows the year, its two buttons are pause)
+- Adafruit I2C rotary encoder (volume)
+- Slide potentiometer module (HW-233) for tuning
+- ADS1115 analog-to-digital converter (the Pi has no analog input, so the slider goes through this)
+- Breadboard, jumper wires, Qwiic cables (Qwiic-to-jumper for the ADS1115)
 - USB speaker (the Pi 5 has no headphone jack)
-- Laser-cut cardboard / wood enclosure
+- Laser-cut cardboard enclosure
+ 
 ### Fall-back Plan
-- If the encoder is not detected, the two PiTFT buttons step back and forward in time. (This already happened to me with Qwiic in Lab 6, so I built it in from the start.)
+- If no slider is found, the knob tunes instead and the PiTFT buttons change the volume. The code checks this when it starts.
+- If the encoder is not detected, the PiTFT buttons still work.
 - If smooth fading is too hard, jump between eras with a short burst of static.
-- If there is no good recording for an era, a synthetic voice with radio static reads one line about it.
-- If the display fails, the years are engraved on the dial itself.
+- If there is no good recording for an era, I skip that era. The program only uses the clips it finds.
+ 
 ---
  
-## 2. How the Idea Evolved
- 
-<img width="1800" height="660" alt="image" src="https://github.com/user-attachments/assets/c96dfa6f-383d-4fd5-8e08-525e1fbf0716" />
+## 2. Design Process: How the Idea Evolved
+
+### How I iterated
+Every version followed the same loop:
+
+1. **Build the smallest thing that works** (a sketch, a script, a cardboard box).
+2. **Put it in front of someone**: the professor, the functional check, or just putting it in the box and using it myself.
+3. **Write down what went wrong**, and what people did that I didn't expect.
+4. **Change one or two things**, not everything, then go back to step 1.
+
+The feedback came from four places: concept feedback (v2 → v3), the functional check (v3 → v4), building the enclosure (v4 → v5), and user testing (after v5).
+
+### Overview
+| Version | Date | What it was | What made me change it | What changed |
+|---|---|---|---|---|
+| v0 | early Nov | A "time machine" chatbot for any year | Too broad, nothing physical | Narrowed to New York |
+| v1 | early Nov | NYC time machine, list of outputs | Conversation too slow on a Pi | Dropped the AI conversation |
+| v2 | Nov 9 | Pick a year → photo + event + old radio voice | Professor: "Does it need the photo?" | Audio only, tune through time |
+| v3 | Nov 24 | The Era Phonograph: knob tunes, static between eras | Functional check: no pause, knob should be volume, use a slider | Slider tunes, knob = volume, press = pause |
+| v4 | Dec 5 | Slide pot + ADS1115, 10 eras | Putting it in the box: knob press too hard, buttons covered, slot too short | Pause on screen button, extra opening, slider calibration |
+| v5 | Dec 5 | Final enclosure | User testing | ___ |
+
+<img width="1800" height="660" alt="idea evolution" src="https://github.com/user-attachments/assets/c96dfa6f-383d-4fd5-8e08-525e1fbf0716" />
+
+---
 
 ### v0: "Something about time"
 My SATOR SQUARE project in Lab 3 got me interested in time. My first thought was a general "time machine" you could ask about any year. Honestly, at this stage it was a generative AI chatbot with a costume on.
- 
-*Problem:* too broad. Any year, any place, and nothing that makes it feel physical.
- 
+
+![v0 sketch](images/v0_sketch.jpg)
+*My first notes and sketches (by hand).*
+
+**Problem:** too broad. Any year, any place, and nothing that makes it feel physical.
+**Decision:** narrow it to one place.
+
+---
+
 ### v1: NYC Time Machine
 I narrowed it to New York, because everyone at the showcase knows the city. I listed what you could "get back" from a year:
- 
+
 - a postcard written from that year
 - an old radio broadcast
 - street sounds of the time
 - old photos
 - a conversation with someone from that year
-I dropped the conversation. Speech-to-text, a language model, and text-to-speech in a row would be too slow on a Pi, and people would get bored waiting.
- 
+
+![v1 sketch](images/v1_sketch.jpg)
+*Brainstorm of what the time machine could give back.*
+
+**Problem:** speech-to-text, a language model, and text-to-speech in a row would be too slow on a Pi, and people would get bored waiting.
+**Decision:** drop the conversation. Keep things that are instant: photos, sound, text.
+
+---
+
 ### v2: Photo + Event + Old Radio Voice (submitted Nov 9)
 Turn a knob to pick a year, press "Go", see a real public-domain photo and the biggest event of that year, and hear an old-radio voice read it.
- 
-*Problem I already knew about:* in Lab 5, Qwen made up almost every fact about Roosevelt Island. A history machine that gets history wrong in front of New Yorkers is bad. So I planned "fact cards" I write myself, and the AI would only rewrite them in old newspaper style.
- 
+
+![v2 sketch](images/v2_sketch.jpg)
+*Concept sketch I submitted on Nov 9.*
+
+I already knew one risk: in Lab 5, Qwen made up almost every fact about Roosevelt Island. A history machine that gets history wrong in front of New Yorkers is bad. So I planned "fact cards" I write myself, and the AI would only rewrite them in old newspaper style.
+
 I also thought about a thermal printer that prints a "time travel ticket", but I don't have one, so it became a stretch goal (or a QR code).
- 
-### v3: The Era Phonograph (after feedback)
-Feedback on v2: *"Does it need the photo? Maybe you just surf back and forward in time, and you hear clips from different eras."*
- 
-At first it felt like a downgrade, but I agree now:
+
+**Feedback (Nov 11):** *"Does it need the photo? Maybe you just surf back and forward in time, and you hear clips from different eras."*
+
+---
+
+### v3: The Era Phonograph (Nov 11 – Nov 30)
+At first the feedback felt like a downgrade, but I agree now:
 - Picking a year and looking at a photo is like flipping through an album. **Tuning** through time, with static in between, makes the search itself the experience.
 - Sound leaves room for imagination. People fill in the picture themselves.
 - No big screen means fewer parts that can break, and more time for the enclosure.
-What changed: no HDMI screen, no "Go" button. The Mini PiTFT only shows the year, like a radio frequency display. The name changed to **The Era Phonograph**.
- 
+
+**What I built:** no HDMI screen, no "Go" button, no AI. The rotary encoder was the tuning dial (4 clicks = one era). Static plays between eras, and the clip fades in when you land on one. The Mini PiTFT only shows the year, like the frequency on a radio. I started with two clips, 1905 and 1917, to get the loop working first.
+
+![v3 first working version](images/v3_first_working.jpg)
+*First working version on my desk (Nov 24): Pi, PiTFT and encoder.*
+
+[v3 video: tuning between 1905 and 1917](___)
+
+**Problems I found myself:**
+- The caption ran off the small screen → the text now shrinks and wraps to fit.
+- Turning back the other way made the dial "stick" → I changed how the encoder is read (by change, not by position).
+
+**Feedback at the functional check (Nov 30):**
+- There was no way to pause.
+- The knob would make more sense as volume, and pressing it could pause.
+- A slider would feel more like tuning an old radio (the Adafruit NeoSlider was suggested).
+
 ---
- 
+
+### v4: Slider to tune, knob for volume (Dec 1 – Dec 5)
+I couldn't get the NeoSlider in time (not on Amazon), so I used a generic slide potentiometer. The Pi has no analog input, so I added an ADS1115 to read it over I2C. The code still supports the NeoSlider if one is plugged in.
+
+![v4 parts](images/v4_parts.jpg)
+*The new parts: slide pot (HW-233), ADS1115, breadboard and jumper wires.*
+
+![v4 wiring](images/v4_wiring.jpg)
+*Slider wired to the ADS1115 through the breadboard.*
+
+I tested the slider alone first with `slider_test.py`. It went from 0.01 V to 3.30 V, so the wiring was right before I touched the main program.
+
+**More eras:** with 6 eras the gaps were too big (nothing between 1969 and 2026). I went to 10. I took out events that felt like disasters or politics, because I want this to feel warm, and added Christmas songs since the showcase is in December.
+
+At the same time I built the enclosure (see section 4).
+
+---
+
+### v5: Changes after putting it in the box (Dec 5)
+Putting everything in the box showed problems I didn't see on the desk:
+
+| Problem | What I saw | What I changed |
+|---|---|---|
+| Knob press needed too much force | The knob was held by tape and came loose when pressed | Pause moved to the buttons next to the screen. The knob only does volume now |
+| Screen buttons covered | The window only fit the display, the buttons were behind cardboard | Cut an extra opening for the button |
+| Slider slot too short | I could only reach about 2014, not 2026 | Measured the voltage at both ends of the slot, added `SLIDER_LEFT` / `SLIDER_RIGHT` in the code |
+| Knob turned the wrong way | Turning right made it quieter | Flipped the direction in code |
+
+![v5 problem](images/v5_problem.jpg)
+*___ (e.g. the knob coming loose / the covered button / the slot).*
+
+![v5 final](images/v5_final.jpg)
+*The Era Phonograph in its final box.*
+
+---
+
 ## 3. How It Works
  
-(architecture diagram)
- 
-1. The rotary encoder gives a dial position. Every 4 clicks is one era.
-2. The dial position sets two volumes: the clip is loudest exactly on an era, and static is loudest halfway between eras.
+1. The slider position (0 to 3.3 V) is read by the ADS1115 and turned into a position between the first and last era. The eras are spread evenly along the slider.
+2. The position sets two volumes: the clip is loudest when you are on an era, and static is loudest halfway between eras.
 3. When the nearest era changes, the new clip starts and fades in.
-4. The PiTFT shows a rolling year between eras, a caption when tuned, and a signal bar.
+4. The PiTFT shows a rolling year between eras, a caption when tuned in, a signal bar, and "PAUSED".
+5. The knob changes the overall volume. Either PiTFT button (or pressing the knob) pauses and resumes.
+ 
+### Wiring
+![wiring](wiring_diagram.png)
+ 
+| From | To |
+|---|---|
+| PiTFT Qwiic port | Rotary encoder (Qwiic in) |
+| Encoder Qwiic out → red | Breadboard row A (3.3 V) |
+| Encoder Qwiic out → black | Breadboard row B (GND) |
+| Encoder Qwiic out → blue | ADS1115 SDA |
+| Encoder Qwiic out → yellow | ADS1115 SCL |
+| Breadboard row A | ADS1115 VDD, slider VCC |
+| Breadboard row B | ADS1115 GND, slider GND |
+| Slider OTA | ADS1115 A0 |
+| USB speaker | Pi USB port |
+ 
+- Use only one side of the slider (OTA / VCC / GND). The other side (OTB / VCC / GND) is not connected.
+- ADS1115 ADDR, ALRT and A1–A3 are not connected. ADDR not connected = address 0x48.
+- `i2cdetect -y 1` should show **36** (encoder) and **48** (ADS1115).
+- The slider must be on 3.3 V, not 5 V.
+ 
 ### Code
 - [era_phonograph.py](era_phonograph.py): main program
-- [prepare_audio.sh](prepare_audio.sh): turns raw clips into narrow-band "old radio" audio and makes the static
-- [eras.json](eras.json): the caption for each era
+- [prepare_audio.py](prepare_audio.py): cuts the raw clips, makes them sound like an old radio (300–3400 Hz) and makes the static. Clips from 2000 on stay clear.
+- [eras.json](eras.json): the caption, start time and length for each era
+- [slider_test.py](slider_test.py): prints the slider voltage, used to check wiring and to find `SLIDER_LEFT` / `SLIDER_RIGHT`
+ 
 ### How to set it up
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install pygame adafruit-circuitpython-seesaw adafruit-circuitpython-rgb-display pillow
+pip install pygame adafruit-blinka adafruit-circuitpython-seesaw adafruit-circuitpython-ads1x15 adafruit-circuitpython-rgb-display pillow
 sudo apt install -y ffmpeg
-mkdir raw          # put clips here, named by year, e.g. raw/1925.mp3
-./prepare_audio.sh
+# put clips in raw/, named by year, e.g. raw/1924.mp3
+python prepare_audio.py        # makes clips/ and static.wav
+python slider_test.py          # push to both ends, put the numbers in SLIDER_LEFT / SLIDER_RIGHT
 sudo systemctl stop piscreen.service
 python era_phonograph.py
 ```
+Settings at the top of `era_phonograph.py`:
+- `CLEAR_ZONE` / `FADE_ZONE`: how wide the clear part and the static part are
+- `REVERSE_SLIDER`: flip if sliding right goes back in time
+- `SLIDER_LEFT` / `SLIDER_RIGHT`: voltage at the two ends of the slot
  
 ### Sound clips
-| Year | What | Source |
-|---|---|---|
-| ___ | ___ | ___ |
+This is a non-commercial class project made for learning. Some clips are public domain (recordings from 1925 or earlier, or U.S. government recordings). Others are copyrighted recordings, used here only for educational demonstration. All rights belong to their owners. If you are a rights holder and want a clip removed, please open an issue and I will remove it.
+ 
+| Year | What | Source | Status |
+|---|---|---|---|
+| 1905 | Give My Regards to Broadway – Billy Murray | ___ | Public domain |
+| 1917 | Over There – Billy Murray | ___ | Public domain |
+| 1924 | Rhapsody in Blue – George Gershwin, Paul Whiteman Orchestra | YouTube | Public domain |
+| 1928 | Make Believe (Show Boat) – Paul Whiteman, Bing Crosby | YouTube (bsgs98) | Copyrighted, educational use |
+| 1939 | New York World's Fair Opened – newsreel | YouTube (British Pathé) | Copyrighted, educational use |
+| 1962 | I Wish You a Merry Christmas – Bing Crosby | YouTube (Bing Crosby official) | Copyrighted, educational use |
+| 1969 | Apollo 11, "One small step" | ___ | Public domain (NASA) |
+| 1986 | Statue of Liberty centennial – Ronald Reagan | ___ | ___ |
+| 1992 | Home Alone 2: Lost in New York – Somewhere in My Memory (John Williams) | YouTube | Copyrighted, educational use |
+| 2026 | Subway: "Stand clear of the closing doors" | ___ | ___ |
  
 ---
  
 ## 4. Enclosure
- 
-(laser cutting files and photos)
- 
-Before the final enclosure I practiced laser cutting with a parts box. Things I learned the hard way:
+
+A slim radio-style box, 200 × 140 × 80 mm outside, finger joints, made with [boxes.py](https://boxes.hackerspace-bamberg.de/ABox?language=en) (ABox) plus a custom front panel.
+
+Front panel: speaker grille, screen window, slider slot, knob hole, and engraved "THE ERA PHONOGRAPH", 1905 / 2026 and tick marks. Back: two cable openings and vent slots. Sides: one round hole each.
+
+![enclosure layout](enclosure/era_radio_box_preview.png)
+*The cut file. Red = cut, black = engrave.*
+
+### Step 1: Practice box
+Before the real enclosure I cut a box for storing my parts, to learn the machines.
+
+![practice box](images/enc_practice_box.jpg)
+*___*
+
+### Step 2: First try on the real box (failed)
+![ruby settings](images/enc_ruby_settings.jpg)
+*The file in Ruby with the color settings.*
+
+![failed cut](images/enc_failed_cut.jpg)
+*First cut: only a faint black line, even at P100 V2.5. The problem was the focus, not the file.*
+
+### Step 3: Cutting again
+![laser cutting](images/enc_laser_cutting.jpg)
+*The Trotec cutting the radio box.*
+
+![cut pieces](images/enc_cut_pieces.jpg)
+*All the pieces after cutting.*
+
+### Step 4: Assembly
+![assembly](images/enc_assembly.jpg)
+*Putting it together.*
+
+![inside](images/enc_inside.jpg)
+*Inside: Pi, breadboard, ADS1115, speaker.*
+
+![front](images/enc_front.jpg)
+*Front: screen, slider, knob and speaker grille.*
+
+### Files
+- [enclosure/era_radio_box_4mm.svg](enclosure/era_radio_box_4mm.svg): the radio box for 4 mm cardboard (this is the one I cut)
+- [enclosure/era_radio_box_3mm.svg](enclosure/era_radio_box_3mm.svg): same box for 3 mm cardboard
+- [enclosure/parts_box_slim_4mm.svg](enclosure/parts_box_slim_4mm.svg) / [3mm](enclosure/parts_box_slim_3mm.svg): practice box for storing parts, 250 × 200 × 45 mm
+- [enclosure/era_radio_generator.py](enclosure/era_radio_generator.py), [finalize.py](enclosure/finalize.py), [text2path.py](enclosure/text2path.py): scripts that make the radio box SVG (needs boxes.py)
+
+In the SVGs, **red = cut**, **black = engrave / score**.
+
+Box settings: thickness 4, burn 0.2, finger 3, space 3, lid style overthetop, outside dimensions.
+
+### Laser cutting lessons
+Things I learned the hard way:
 - On the Epilog, thick lines get engraved instead of cut. They need to be hairlines.
-- On the Trotec, color decides cut vs. engrave (black = cut in our Maker Lab), and the material preset matters.
-- Cardboard joints came out loose at burn 0.1, so I used a higher burn and wider fingers.
+- On the Trotec (Speedy 400), the material preset decides which color cuts. "Maker LAB Cardboard 3mm" was black = cut (P100 V2.5), red = engrave. "Maker LAB Cardboard 3mm (new)" was red = cut, black = score. Check the color list in Ruby every time.
+- SVG text moved when Ruby opened it, so I turned all text into outlines.
+- My first cut only left a faint line even at P100 V2.5. The settings were fine, it was the focus. Ask staff to check the focus, and don't move the board until you check the cut, so you can run it again.
+- Design the openings for the whole part, not just the visible part. My screen window covered the screen's buttons, and the slider slot was shorter than the slider's travel.
+
 ---
- 
+
 ## 5. User Testing
  
-### Test 1: cardboard prototype (date ___)
+### Test 1 (date ___)
 (video)
 - **Who:** ___
 - **Before trying:** ___
 - **What surprised them:** ___
 - **What they would change:** ___
 - **What I changed after:** ___
-### Test 2: final enclosure (date ___)
+ 
+### Test 2 (date ___)
 (video)
 - **Who:** ___
 - **Before trying:** ___
 - **What surprised them:** ___
 - **What they would change:** ___
+ 
 ---
  
 ## 6. Reflection
 (write after testing)
+
