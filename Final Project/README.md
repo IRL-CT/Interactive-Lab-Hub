@@ -53,7 +53,7 @@ Every version followed the same loop:
 3. **Write down what went wrong**, and what people did that I didn't expect.
 4. **Change one or two things**, not everything, then go back to step 1.
 
-The feedback came from four places: concept feedback (v2 → v3), the functional check (v3 → v4), building the enclosure (v4 → v5), and user testing (after v5).
+The feedback came from four places: concept feedback (v2 → v3), the functional check (v3 → v4), building the enclosure (v4 → v5), and user testing (v5).
 
 ### Overview
 | Version | Date | What it was | What made me change it | What changed |
@@ -63,7 +63,7 @@ The feedback came from four places: concept feedback (v2 → v3), the functional
 | v2 | Nov 9 | Pick a year → photo + event + old radio voice | Professor: "Does it need the photo?" | Audio only, tune through time |
 | v3 | Nov 24 | The Era Phonograph: knob tunes, static between eras | Functional check: no pause, knob should be volume, use a slider | Slider tunes, knob = volume, press = pause |
 | v4 | Dec 5 | Slide pot + ADS1115, 10 eras | Putting it in the box: knob press too hard, buttons covered, slot too short | Pause on screen button, extra opening, slider calibration |
-| v5 | Dec 5 | Final enclosure | \ | \ |
+| v5 | Dec 5–7 | Final enclosure with NYC stickers | User test: the sound was too quiet | Turned the volume up |
 
 <img width="1800" height="660" alt="idea evolution" src="https://github.com/user-attachments/assets/c96dfa6f-383d-4fd5-8e08-525e1fbf0716" />
 
@@ -250,10 +250,12 @@ This is a non-commercial class project made for learning. Some clips are public 
 
 A slim radio-style box, 200 × 140 × 80 mm outside, finger joints, made with [boxes.py](https://boxes.hackerspace-bamberg.de/ABox?language=en) (ABox) plus a custom front panel.
 
-Front panel: speaker grille, screen window, slider slot, knob hole, and engraved "THE ERA PHONOGRAPH", 1905 / 2026 and tick marks. Back: two cable openings and vent slots. Sides: one round hole each.
+Front panel: speaker grille, screen window, slider slot and knob hole. Back: two cable openings and vent slots. Sides: one round hole each.
+
+The first design also had engraved text ("THE ERA PHONOGRAPH", 1905 / 2026). The text did not come out right in Ruby, so I deleted all the text before the final cut and used printed NYC stickers instead (Step 6).
 
 ![enclosure layout](enclosure/era_radio_box_preview.png)
-*The cut file. Red = cut, black = engrave.*
+*The cut file. Red = cut, black = engrave. (The text in this preview was removed before the final cut.)*
 
 ### Step 1: Practice box
 Before the real enclosure I cut a box for storing my parts, to learn the machines.
@@ -284,11 +286,25 @@ Before the real enclosure I cut a box for storing my parts, to learn the machine
 
 *Inside: Pi, breadboard, ADS1115, speaker.*
 
+
+
+*Front: screen, slider, knob and speaker grille.*
+
+### Step 5: Final Function Demo at home
+After the box was finished, I tested everything again at home: slide from 1905 to 2026, knob for volume, screen button for pause.
+
+[Watch Demo](https://youtube.com/shorts/kkRFjDme0EM?si=gRWW05Gm1113MrhF)
+
+*The finished box working at home.*
+
+### Step 6: NYC stickers
+Prof. Ju said the box should carry some New York memory. Since I removed the engraved text, I printed vintage-style NYC stickers and put them on the box: the Statue of Liberty, the Empire State Building, One WTC, the 1939 World's Fair, the moon landing, a Christmas tree, the Brooklyn Bridge, a Broadway sign, a taxi and a subway sign. Some of them match the eras in the radio (1905 Broadway, 1939 World's Fair, 1969 moon, 1992 Christmas, 2026 subway).
+
 <img height="800" alt="e0f9b04dd22d631bab859ef5efdbdb60" src="https://github.com/user-attachments/assets/1c73c59e-89c0-4044-b025-fdefd268c306" />
 
 <img height="800" alt="27268686c902971bb3a7142b918cbbfc" src="https://github.com/user-attachments/assets/3b89e19d-ecaf-4022-927a-d51f3c8c3f49" />
 
-*Front: screen, slider, knob and speaker grille.*
+*The box with the stickers.*
 
 ### Files
 - [enclosure/era_radio_box_4mm.svg](enclosure/era_radio_box_4mm.svg): the radio box for 4 mm cardboard (this is the one I cut)
@@ -305,29 +321,25 @@ Things I learned the hard way:
 - On the Epilog, thick lines get engraved instead of cut. They need to be hairlines.
 - On the Trotec (Speedy 400), the material preset decides which color cuts. "Maker LAB Cardboard 3mm" was black = cut (P100 V2.5), red = engrave. "Maker LAB Cardboard 3mm (new)" was red = cut, black = score. Check the color list in Ruby every time.
 - My first cut only left a faint line even at P100 V2.5. The settings were fine, it was the focus. Ask staff to check the focus, and don't move the board until you check the cut, so you can run it again.
+- The engraved text did not come out right in Ruby ("THE ERA PHONOGRAPH" ended up on the line between two panels). Instead of fixing it again, I deleted all the text from the file and used stickers. Simple is safer when you only have one board.
 - Design the openings for the whole part, not just the visible part. My screen window covered the screen's buttons, and the slider slot was shorter than the slider's travel.
 
 ---
 
 ## 5. User Testing
- 
-### Test 1 (date ___)
-(video)
-- **Who:** ___
-- **Before trying:** ___
-- **What surprised them:** ___
-- **What they would change:** ___
-- **What I changed after:** ___
- 
-### Test 2 (date Dec.7)
-(video)
-- **Who:** Yan Shen
-- **Before trying:** ___
-- **What surprised them:** ___
-- **What they would change:** ___
- 
+
+### Test 1: Yan Shen (Dec 7)
+[Video: Yan Shen testing the Era Phonograph](https://youtube.com/shorts/327ZW5NfErk?si=9UExcMziYn2Znqe-)
+
+- **What happened:** Yan Shen tried the radio by sliding through the eras.
+- **Problem:** at first the sound was too quiet, it was hard to hear the clips in the room.
+- **What I changed after:** I turned the volume up before the next test.
+
+### Test 2: Albert (Dec 7, showcase)
+- **What happened:** Albert tried The Era Phonograph at the showcase.
+- **Feedback:** he said everything worked, it looked cool, and he didn't see any problems.
+
 ---
- 
+
 ## 6. Reflection
 (write after testing)
-
