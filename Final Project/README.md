@@ -161,17 +161,17 @@ Putting everything in the box showed problems I didn't see on the desk:
 | Slider slot too short | I could only reach about 2014, not 2026 | Measured the voltage at both ends of the slot, added `SLIDER_LEFT` / `SLIDER_RIGHT` in the code |
 | Knob turned the wrong way | Turning right made it quieter | Flipped the direction in code |
 
-<img width="800" alt="ebe68a5e34cef7bfcabb7d620c950a68" src="https://github.com/user-attachments/assets/e1e954d0-e4bd-40d7-9090-659672230dbe" />
+<img width="600" alt="ebe68a5e34cef7bfcabb7d620c950a68" src="https://github.com/user-attachments/assets/e1e954d0-e4bd-40d7-9090-659672230dbe" />
 
-<img width="800" alt="25919a624f77b3efabcc0e3e162e0f3f" src="https://github.com/user-attachments/assets/1b531caa-d232-4eb3-a490-5f4bf957db6c" />
+<img width="600" alt="25919a624f77b3efabcc0e3e162e0f3f" src="https://github.com/user-attachments/assets/1b531caa-d232-4eb3-a490-5f4bf957db6c" />
 
-<img width="800" alt="f35418a5d14aa25b929d512325b4f467" src="https://github.com/user-attachments/assets/6b4244b5-59d0-421a-a135-81a3b46497a7" />
+<img width="600" alt="f35418a5d14aa25b929d512325b4f467" src="https://github.com/user-attachments/assets/6b4244b5-59d0-421a-a135-81a3b46497a7" />
 
-<img width="800" alt="d3027c6580abc89d6174ed0ec9a12d70" src="https://github.com/user-attachments/assets/a35c2688-07bb-42a7-b368-5dc0f33a1623" />
+<img width="600" alt="d3027c6580abc89d6174ed0ec9a12d70" src="https://github.com/user-attachments/assets/a35c2688-07bb-42a7-b368-5dc0f33a1623" />
 
-<img width="800" alt="601eb488bf2457cd4fce29fcf6b9fddc" src="https://github.com/user-attachments/assets/8e3fb502-ad3e-4658-886e-08c6fefbf33e" />
+<img width="600" alt="601eb488bf2457cd4fce29fcf6b9fddc" src="https://github.com/user-attachments/assets/8e3fb502-ad3e-4658-886e-08c6fefbf33e" />
 
-<img width="800" alt="a15d3a019bb1c137b8a7fb555a2ea04f" src="https://github.com/user-attachments/assets/c57e08cc-78fc-46fb-a78e-e3d2b4552799" />
+<img width="600" alt="a15d3a019bb1c137b8a7fb555a2ea04f" src="https://github.com/user-attachments/assets/c57e08cc-78fc-46fb-a78e-e3d2b4552799" />
 
 *The Era Phonograph in its final box.*
 
@@ -186,7 +186,8 @@ Putting everything in the box showed problems I didn't see on the desk:
 5. The knob changes the overall volume. Either PiTFT button (or pressing the knob) pauses and resumes.
  
 ### Wiring
-![wiring](wiring_diagram.png)
+
+<img width="800" alt="6d3672c1772056836720e712be51d84f" src="https://github.com/user-attachments/assets/e79f5ae8-4923-4c68-8263-4256710e1481" />
  
 | From | To |
 |---|---|
