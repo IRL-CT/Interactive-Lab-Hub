@@ -70,10 +70,7 @@ The feedback came from four places: concept feedback (v2 → v3), the functional
 ---
 
 ### v0: "Something about time"
-My SATOR SQUARE project in Lab 3 got me interested in time. My first thought was a general "time machine" you could ask about any year. Honestly, at this stage it was a generative AI chatbot with a costume on.
-
-![v0 sketch](images/v0_sketch.jpg)
-*My first notes and sketches (by hand).*
+My SATOR SQUARE project in Lab 3 sparked my interest in time. My first thought was a general "time machine" you could ask about any year. Honestly, at this stage it was a generative AI chatbot with a costume on.
 
 **Problem:** too broad. Any year, any place, and nothing that makes it feel physical.
 **Decision:** narrow it to one place.
@@ -81,16 +78,13 @@ My SATOR SQUARE project in Lab 3 got me interested in time. My first thought was
 ---
 
 ### v1: NYC Time Machine
-I narrowed it to New York, because everyone at the showcase knows the city. I listed what you could "get back" from a year:
+I narrowed it to New York because everyone at the showcase knows the city. I listed what you could "get back" from a year:
 
 - a postcard written from that year
 - an old radio broadcast
 - street sounds of the time
 - old photos
 - a conversation with someone from that year
-
-![v1 sketch](images/v1_sketch.jpg)
-*Brainstorm of what the time machine could give back.*
 
 **Problem:** speech-to-text, a language model, and text-to-speech in a row would be too slow on a Pi, and people would get bored waiting.
 **Decision:** drop the conversation. Keep things that are instant: photos, sound, text.
@@ -100,14 +94,11 @@ I narrowed it to New York, because everyone at the showcase knows the city. I li
 ### v2: Photo + Event + Old Radio Voice (submitted Nov 9)
 Turn a knob to pick a year, press "Go", see a real public-domain photo and the biggest event of that year, and hear an old-radio voice read it.
 
-![v2 sketch](images/v2_sketch.jpg)
-*Concept sketch I submitted on Nov 9.*
-
 I already knew one risk: in Lab 5, Qwen made up almost every fact about Roosevelt Island. A history machine that gets history wrong in front of New Yorkers is bad. So I planned "fact cards" I write myself, and the AI would only rewrite them in old newspaper style.
 
 I also thought about a thermal printer that prints a "time travel ticket", but I don't have one, so it became a stretch goal (or a QR code).
 
-**Feedback (Nov 11):** *"Does it need the photo? Maybe you just surf back and forward in time, and you hear clips from different eras."*
+**Feedback from Professor (Nov 11):** *"Does it need the photo? Maybe you just surf back and forward in time, and you hear clips from different eras."*
 
 ---
 
@@ -142,10 +133,12 @@ v3 terminal look
 ### v4: Slider to tune, knob for volume (Dec 1 – Dec 5)
 I couldn't get the NeoSlider in time (not on Amazon), so I used a generic slide potentiometer. The Pi has no analog input, so I added an ADS1115 to read it over I2C. The code still supports the NeoSlider if one is plugged in.
 
-![v4 parts](images/v4_parts.jpg)
+<img width="800" alt="c083d265c68fbfffcdd2c3af1af7067d" src="https://github.com/user-attachments/assets/e32ad67f-bc17-41b6-a14e-541407a9a1c7" />
+
 *The new parts: slide pot (HW-233), ADS1115, breadboard and jumper wires.*
 
-![v4 wiring](images/v4_wiring.jpg)
+<img width="800" alt="6d3672c1772056836720e712be51d84f" src="https://github.com/user-attachments/assets/e79f5ae8-4923-4c68-8263-4256710e1481" />
+
 *Slider wired to the ADS1115 through the breadboard.*
 
 I tested the slider alone first with `slider_test.py`. It went from 0.01 V to 3.30 V, so the wiring was right before I touched the main program.
