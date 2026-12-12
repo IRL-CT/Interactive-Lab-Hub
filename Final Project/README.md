@@ -345,4 +345,17 @@ Things I learned the hard way:
 ---
 
 ## 6. Reflection
-(write after testing)
+
+**What I like about the idea.** The Era Phonograph is "retro innovation". It is not new technology. It lets people explore a past that is already fixed, through a simple interaction. It feels like something you would find in a science museum or a memorial museum. The point is not how new it is, but how it feels to find each era yourself.
+
+**Where it came from.** The first idea came from my SATOR SQUARE project and the movie *Tenet*, where time runs backwards. I wanted to play with the idea of time. But you can't really travel in time like in the movie. If I had built my first idea, it would just be a more personal AI chatbot, and that doesn't mean much. After the feedback and the iterations, it became a real object, like an old phonograph. I think it looks retro and feels good to use.
+
+**What I would improve.** I would make it look older and more worn. With more time and space, I would build it like a record player with a big horn on top. That would look really cool.
+
+**Lessons:**
+- **Plan for the laser cutter.** Other people needed 2–3 tries, and my box took 2. It was close to finals and cardboard was running out. If my second cut had failed, I don't know what I would have done. Next time I would cut much earlier.
+- **Think of a backup part early.** I was lucky that Amazon had a similar slider and that I could get everything working together. I was worried about this step. Official Adafruit parts take 5–8 business days and $10 shipping, which is not worth it for a few small parts. So you have to think ahead and order early.
+- **Test early, in the real place.** In my room the sound seemed loud enough. At the showcase, with a lot of noise, it was too quiet.
+- **The core is simple.** Without the box, the device itself is not very complex. The hardest part was using non-official parts and wiring them on a breadboard.
+
+**Where it could be used.** In the right setting, I think this is a really good way for people to explore the history of a place. It could be in a museum, not as an object behind glass, but as something visitors can play with.
