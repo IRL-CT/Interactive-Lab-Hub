@@ -6,6 +6,8 @@
 **Course:** Developing and Designing Interactive Devices Fall 2026  
 **Project Type:** Individual Project
 
+https://drive.google.com/file/d/1-2nF-2mMD9Pduu3csfisHONQ0oF6YCcV/view?usp=sharing
+
 ---
 
 ## 1. Project Overview
@@ -201,7 +203,6 @@ main crystal
 
 
 **Assemble & Final Product:**
-<img width="1294" height="956" alt="image" src="https://github.com/user-attachments/assets/e4bacc77-6755-459e-9d2f-3b696c60e349" />
 <img width="1080" height="1920" alt="image" src="https://github.com/user-attachments/assets/22e6c0d6-4ac0-4116-b966-168feefadea9" />
 <img width="960" height="1708" alt="image" src="https://github.com/user-attachments/assets/97eee8c8-d7da-4466-b62f-9f8ce4a7a23c" />
 
@@ -241,36 +242,59 @@ The APDS9960 sensor detects token insertion, while the VCNL4040 sensor detects w
 ### 6.3 Sensor Detection
 <img width="806" height="1238" alt="image" src="https://github.com/user-attachments/assets/8523d94f-f2af-41b9-9048-811591e06159" />
 
-### 5.4 OLED Display and Animation
 
-### 5.5 AI-Generated Blessings
+The interaction is organized into a sequence of states. Each state represents a different stage of the manifestation ritual and determines which physical action the system expects from the user.
 
-### 5.6 Voice Guidance and Sound Design
+The system transitions between states based on sensor readings, allowing users to complete the entire interaction without pressing buttons or navigating menus.
 
-### 5.7 Code and Design Files
+**Token Detection**
 
-### 5.8 Replication Guide
+The APDS9960 sensor is used to detect token insertion. Although the sensor supports both color and proximity detection, the final implementation disables color recognition and uses only proximity readings.
 
-## 6. Testing and Iteration
+token_sensor.enable_color = False
+token_sensor.enable_proximity = True
 
-### 6.1 Technical Testing
+TOKEN_DETECT_THRESHOLD = 20
+TOKEN_RELEASE_THRESHOLD = 17
 
-### 6.2 Technical Challenges and Iterations
+The program checks proximity readings every 5 milliseconds while waiting for a token. This short polling interval helps detect tokens as they quickly fall through the guide channel. Using separate detection and release thresholds also helps prevent unintended triggers. Before selecting a new token, the system requires the detection area to remain clear for at least 0.3 seconds.
 
-### 6.3 User Testing Plan
+**Crystal Lift and Return Detection**
 
-### 6.4 User Testing Procedure
+The VCNL4040 proximity sensor monitors whether the central crystal is resting on the base or being held by the user.
 
-### 6.5 Observations and Findings
 
-### 6.6 Design Improvements
+DOCK_THRESHOLD = 70
+LIFT_THRESHOLD = 30
+STABLE_TIME = 0.5
 
-### 6.7 User Testing Videos
+
+A reading of 70 or above indicates that the crystal is docked, while a reading of 30 or below indicates that it has been lifted. A new state must remain stable for at least 0.5 seconds before being accepted. This approach reduces unintended state changes caused by temporary fluctuations in sensor readings or small movements of the crystal.
+
+**Concurrent Processing**
+
+The system uses two separate thread executors to handle voice synthesis and AI generation.
+
+
+voice_executor = ThreadPoolExecutor(max_workers=1)
+ai_executor = ThreadPoolExecutor(max_workers=1)
+
+
+AI blessing generation begins when the user lifts the crystal for meditation. While the blessing is being generated in the background, the main program continues monitoring the crystal position, updating the OLED animation, and managing audio feedback. This reduces the waiting time at the end of the ritual and allows the interaction to remain responsive.
+
+**Automatic Reset**
+
+After delivering the final blessing, the system displays its idle animation for three seconds and returns to standby mode, ready for the next interaction without requiring a manual restart.
+
+
+## 6. Testing 
+
+Overall, users responded positively to the manifestation ritual and found the interaction flow logical and easy to follow. Each step made sense and transitioned naturally into the next. However, two usability issues happened during testing. First, users felt that the voice instructions were too slow, making some stages of the interaction feel longer than necessary. Second, users did not immediately realize that they needed to lift the central crystal to activate the system, so I had to provide additional verbal guidance at the beginning. Based on this feedback, future improvements could include increasing the speech rate, shortening some voice instructions, and displaying a clear visual prompt such as "LIFT TO BEGIN" during standby. These changes could make the experience more intuitive and efficient while preserving the calm atmosphere of the ritual.
+
 
 ## 7. Reflection
 
-What have you learned or wish you knew at the start of the project?
+Through this project, I learned that designing an interactive physical device requires much more than developing a functional software system. Physical structure, sensor placement, fabrication tolerances, and user interaction are closely connected. Even a small change in the physical design can significantly affect sensor performance and the overall user experience. I also learned the importance of simplifying a design when certain technical features do not contribute enough to the intended experience. Moving from token color recognition to proximity detection improved the feasibility of the project while introducing a more interesting interaction through the Oracle's random selection. If I were to start this project again, I would begin physical prototyping and user testing earlier. This would allow me to identify structural and usability issues before finalizing the design. Overall, MANIFEST helped me develop a better understanding of how hardware, software, AI, and interaction design can work together to create a meaningful physical experience.
 
- 
 
-If you had $1000 to distribute to your team members, how would you distribute it? Why?
+Since this was an individual project, I would allocate the entire $1000 to myself. I was responsible for all aspects of the project.
