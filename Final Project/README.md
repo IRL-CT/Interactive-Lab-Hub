@@ -258,9 +258,8 @@ Front panel: speaker grille, screen window, slider slot, knob hole, and engraved
 ### Step 1: Practice box
 Before the real enclosure I cut a box for storing my parts, to learn the machines.
 
-![practice box](<img width="1080" height="1920" alt="eec4ce6ec611df1ad90571a93ab1e76e" src="https://github.com/user-attachments/assets/ad71fa14-8c88-44f1-b699-df92925155e8" />
-)
-*___*
+<img width="600" alt="eec4ce6ec611df1ad90571a93ab1e76e" src="https://github.com/user-attachments/assets/1fdd3d2f-b404-4ab1-8ce1-fa901abccd2e" />
+
 
 ### Step 2: First try on the real box (failed)
 ![ruby settings](images/enc_ruby_settings.jpg)
