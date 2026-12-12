@@ -271,12 +271,11 @@ Before the real enclosure, I spent time learning the laser cutter by cutting a b
 ### Step 2: Cutting the real box (first try)
 Because I had already found the focus problem, I had the focus checked before cutting. The real radio box cut through cleanly on the first try, with no marks.
 
-### Step 3: Cutting again
 <img width="600" alt="29e878e85db65ba648746dd689607488" src="https://github.com/user-attachments/assets/c40a4066-1d89-4284-a7da-61a185c1a544" />
 
 *The Trotec cutting the radio box.*
 
-### Step 4: Assembly
+### Step 3: Assembly
 
 <img width="600" alt="2562557bd9eed709153bc8b759f2ca8c" src="https://github.com/user-attachments/assets/29206dbf-4cfa-474b-913b-bfb53483f4af" />
 
@@ -286,14 +285,14 @@ Because I had already found the focus problem, I had the focus checked before cu
 
 *Inside: Pi, breadboard, ADS1115, speaker.*
 
-### Step 5: Final Function Demo at home
+### Step 4: Final Function Demo at home
 After the box was finished, I tested everything again at home: slide from 1905 to 2026, knob for volume, screen button for pause.
 
 [Watch Demo](https://youtube.com/shorts/kkRFjDme0EM?si=gRWW05Gm1113MrhF)
 
 *The finished box working at home.*
 
-### Step 6: NYC stickers
+### Step 5: NYC stickers
 Prof. Ju said the box should carry some New York memory. Since I removed the engraved text, I printed vintage-style NYC stickers and put them on the box: the Statue of Liberty, the Empire State Building, One WTC, the 1939 World's Fair, the moon landing, a Christmas tree, the Brooklyn Bridge, a Broadway sign, a taxi and a subway sign. Some of them match the eras in the radio (1905 Broadway, 1939 World's Fair, 1969 moon, 1992 Christmas, 2026 subway).
 
 <img height="800" alt="617c8a65ba76415046b27cef2aa0e08a" src="https://github.com/user-attachments/assets/38ca498c-50d0-4e1e-8ec2-56959321a381" />
