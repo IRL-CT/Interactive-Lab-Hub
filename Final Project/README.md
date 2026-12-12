@@ -125,6 +125,7 @@ v3 terminal look
 
 
 [v3 video: tuning between 1905 and 1917](https://youtube.com/shorts/003iS6-If1g?si=5APC41wfb21OiL47)
+
 *First working version on my desk (Nov 24): Pi, PiTFT and encoder.*
 
 **Problems I found myself:**
