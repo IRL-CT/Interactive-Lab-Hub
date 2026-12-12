@@ -63,7 +63,7 @@ The feedback came from four places: concept feedback (v2 → v3), the functional
 | v2 | Nov 9 | Pick a year → photo + event + old radio voice | Professor: "Does it need the photo?" | Audio only, tune through time |
 | v3 | Nov 24 | The Era Phonograph: knob tunes, static between eras | Functional check: no pause, knob should be volume, use a slider | Slider tunes, knob = volume, press = pause |
 | v4 | Dec 5 | Slide pot + ADS1115, 10 eras | Putting it in the box: knob press too hard, buttons covered, slot too short | Pause on screen button, extra opening, slider calibration |
-| v5 | Dec 5 | Final enclosure | User testing | ___ |
+| v5 | Dec 5 | Final enclosure | \ | \ |
 
 <img width="1800" height="660" alt="idea evolution" src="https://github.com/user-attachments/assets/c96dfa6f-383d-4fd5-8e08-525e1fbf0716" />
 
