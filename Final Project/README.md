@@ -22,7 +22,7 @@ A radio-style device that lets people "tune in" to different eras of New York. M
 | Nov 30 | Functional check | feedback: add pause, knob = volume, use a slider to tune |
 | Dec 2–5 | Laser cut the enclosure | first cut did not go through (focus), cut again |
 | Dec 5 | Slider + ADS1115 wired, 10 eras, enclosure assembled | done |
-| Dec 6 | User testing | done |
+| Dec 7 | User testing | done |
 | Dec 7 | Showcase | Tested by **Albert** |
  
 ### Parts
