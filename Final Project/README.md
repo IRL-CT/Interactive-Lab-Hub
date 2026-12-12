@@ -135,6 +135,8 @@ I couldn't get the NeoSlider in time (not on Amazon), so I used a generic slide 
 
 <img width="800" alt="c083d265c68fbfffcdd2c3af1af7067d" src="https://github.com/user-attachments/assets/e32ad67f-bc17-41b6-a14e-541407a9a1c7" />
 
+<img width="800" alt="67aa83c65cad7e672d83e4006cf7dd43" src="https://github.com/user-attachments/assets/176037fb-3241-4d6d-a288-35107aef547d" />
+
 *The new parts: slide pot (HW-233), ADS1115, breadboard and jumper wires.*
 
 <img width="800" alt="6d3672c1772056836720e712be51d84f" src="https://github.com/user-attachments/assets/e79f5ae8-4923-4c68-8263-4256710e1481" />
@@ -159,10 +161,18 @@ Putting everything in the box showed problems I didn't see on the desk:
 | Slider slot too short | I could only reach about 2014, not 2026 | Measured the voltage at both ends of the slot, added `SLIDER_LEFT` / `SLIDER_RIGHT` in the code |
 | Knob turned the wrong way | Turning right made it quieter | Flipped the direction in code |
 
-![v5 problem](images/v5_problem.jpg)
-*___ (e.g. the knob coming loose / the covered button / the slot).*
+<img width="800" alt="ebe68a5e34cef7bfcabb7d620c950a68" src="https://github.com/user-attachments/assets/e1e954d0-e4bd-40d7-9090-659672230dbe" />
 
-![v5 final](images/v5_final.jpg)
+<img width="800" alt="25919a624f77b3efabcc0e3e162e0f3f" src="https://github.com/user-attachments/assets/1b531caa-d232-4eb3-a490-5f4bf957db6c" />
+
+<img width="800" alt="f35418a5d14aa25b929d512325b4f467" src="https://github.com/user-attachments/assets/6b4244b5-59d0-421a-a135-81a3b46497a7" />
+
+<img width="800" alt="d3027c6580abc89d6174ed0ec9a12d70" src="https://github.com/user-attachments/assets/a35c2688-07bb-42a7-b368-5dc0f33a1623" />
+
+<img width="800" alt="601eb488bf2457cd4fce29fcf6b9fddc" src="https://github.com/user-attachments/assets/8e3fb502-ad3e-4658-886e-08c6fefbf33e" />
+
+<img width="800" alt="a15d3a019bb1c137b8a7fb555a2ea04f" src="https://github.com/user-attachments/assets/c57e08cc-78fc-46fb-a78e-e3d2b4552799" />
+
 *The Era Phonograph in its final box.*
 
 ---
