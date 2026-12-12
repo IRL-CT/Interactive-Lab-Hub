@@ -304,7 +304,6 @@ Box settings: thickness 4, burn 0.2, finger 3, space 3, lid style overthetop, ou
 Things I learned the hard way:
 - On the Epilog, thick lines get engraved instead of cut. They need to be hairlines.
 - On the Trotec (Speedy 400), the material preset decides which color cuts. "Maker LAB Cardboard 3mm" was black = cut (P100 V2.5), red = engrave. "Maker LAB Cardboard 3mm (new)" was red = cut, black = score. Check the color list in Ruby every time.
-- SVG text moved when Ruby opened it, so I turned all text into outlines.
 - My first cut only left a faint line even at P100 V2.5. The settings were fine, it was the focus. Ask staff to check the focus, and don't move the board until you check the cut, so you can run it again.
 - Design the openings for the whole part, not just the visible part. My screen window covered the screen's buttons, and the slider slot was shorter than the slider's travel.
 
