@@ -231,7 +231,6 @@ MANIFEST integrates physical sensors, visual and audio feedback, and locally gen
 7. 3D-Printer
 8. Physical Tokens (Laser cut)
 <img width="1279" height="2275" alt="image" src="https://github.com/user-attachments/assets/86150e14-2591-4ed3-a822-17d7877019aa" />
-<img width="1080" height="1920" alt="image" src="https://github.com/user-attachments/assets/8bdca8b6-26ec-4f3e-b3a8-df99265e6655" />
 
 ### 6.2 System Architecture
 <img width="1270" height="1239" alt="image" src="https://github.com/user-attachments/assets/88f688e5-ecee-4ced-a78e-d956ee6b33f4" />
