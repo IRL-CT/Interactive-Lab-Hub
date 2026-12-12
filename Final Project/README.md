@@ -187,8 +187,8 @@ Putting everything in the box showed problems I didn't see on the desk:
  
 ### Wiring
 
-<img width="800" alt="6d3672c1772056836720e712be51d84f" src="https://github.com/user-attachments/assets/e79f5ae8-4923-4c68-8263-4256710e1481" />
- 
+<img width="1520" height="924" alt="wiring_diagram" src="https://github.com/user-attachments/assets/cb85daa7-6304-4862-a24f-671eb6a2db88" />
+
 | From | To |
 |---|---|
 | PiTFT Qwiic port | Rotary encoder (Qwiic in) |
