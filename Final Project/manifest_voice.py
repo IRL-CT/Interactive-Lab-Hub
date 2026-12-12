@@ -8,9 +8,9 @@ MODEL = "/home/pi/Interactive-Lab-Hub/Lab 3/voices/en_US-ryan-medium.onnx"
 
 AUDIO_DEVICE = "plughw:CARD=UACDemoV10,DEV=0"
 
-LENGTH_SCALE = 1.4
+LENGTH_SCALE = 1.15
 SENTENCE_SILENCE = 1.0
-PITCH = -300
+PITCH = -100
 
 
 def speak(text):
@@ -32,7 +32,7 @@ def speak(text):
         )
 
         subprocess.run(
-            ["sox", raw, final, "pitch", str(PITCH)],
+            ["sox", raw, final, "pitch", str(PITCH), "compand", "0.01,0.15", "6:-70,-70,-40,-25,-15,-8,0,-3", "gain", "-n", "-1"],
             check=True
         )
 

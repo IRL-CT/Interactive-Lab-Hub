@@ -1,5 +1,7 @@
 import time
-import math
+import random
+import subprocess
+from pathlib import Path
 import board
 import busio
 import qwiic_proximity
@@ -18,15 +20,15 @@ from manifest_ai import generate_manifestation
 SERVO_ENABLED = False
 SERVO_CHANNEL = 2
 
-CLOSED_ANGLE = 0
-OPEN_ANGLE = 80
+CLOSED_ANGLE = 130
+OPEN_ANGLE = 180
 DROP_TIME = 2
 
-TOKEN_DETECT_THRESHOLD = 80
-TOKEN_RELEASE_THRESHOLD = 20
+TOKEN_DETECT_THRESHOLD = 20
+TOKEN_RELEASE_THRESHOLD = 17
 
-DOCK_THRESHOLD = 500
-LIFT_THRESHOLD = 100
+DOCK_THRESHOLD = 70
+LIFT_THRESHOLD = 30
 STABLE_TIME = 0.5
 
 MAX_DISTANCE = 0.08
@@ -38,38 +40,51 @@ SAMPLE_COUNT = 5
 # TOKEN CONFIGURATION
 # =====================================
 
-COLORS = {
-    "RED":    (0.604, 0.167, 0.229),
-    "YELLOW": (0.524, 0.281, 0.196),
-    "BLUE":   (0.364, 0.294, 0.343),
-    "PURPLE": (0.510, 0.194, 0.296),
-}
-
 CATEGORIES = {
-    "RED": "Love & Connection",
+    "PINK": "Love & Connection",
     "YELLOW": "Career & Success",
     "BLUE": "Peace & Happiness",
-    "PURPLE": "Growth & Confidence"
+    "GREEN": "Growth & Confidence"
 }
 
 FALLBACK = {
-    "RED": {
-        "affirmation": "May you find warmth in meaningful connections and feel loved for who you truly are.",
-        "action": ""
-    },
-    "YELLOW": {
-        "affirmation": "May you discover meaningful opportunities and find the courage to pursue your dreams.",
-        "action": ""
-    },
-    "BLUE": {
-        "affirmation": "May you find peace in quiet moments and joy in the little things around you.",
-        "action": ""
-    },
-    "PURPLE": {
-        "affirmation": "May you embrace your imperfections and discover the strength that has always been within you.",
-        "action": ""
-    },
+    "PINK": [
+        "May you find a love that feels like home, where you can be fully yourself.",
+        "May you be surrounded by people who see your heart and cherish your presence.",
+        "May you experience the quiet beauty of being understood without having to explain yourself.",
+        "May you find warmth in unexpected connections and comfort in the relationships you treasure.",
+        "May you feel worthy of a love that is gentle, honest, and freely given."
+    ],
+    "YELLOW": [
+        "May you discover opportunities that bring you closer to the life you truly want.",
+        "May you find purpose in your work and courage in the pursuit of your dreams.",
+        "May you recognize the possibilities hidden within each new beginning and every unexpected turn.",
+        "May your efforts become something meaningful that fills you with a quiet sense of pride.",
+        "May you find a path where your ambitions and your happiness can grow together."
+    ],
+    "BLUE": [
+        "May you find peace in small moments and joy in the life you already have.",
+        "May you discover a quiet place within yourself where the worries of the world grow softer.",
+        "May you find comfort in ordinary moments and beauty in the things you often overlook.",
+        "May you feel the gentle freedom of letting go of what no longer serves you.",
+        "May you experience days filled with unhurried moments, peaceful thoughts, and unexpected little joys."
+    ],
+    "GREEN": [
+        "May you embrace who you are today while making room for everything you are becoming.",
+        "May you trust yourself a little more with every step into the unknown.",
+        "May you find strength in your imperfections and beauty in the process of becoming.",
+        "May you discover the courage to grow beyond the limits you once believed were yours.",
+        "May you recognize how far you have come and feel hopeful about who you are becoming."
+    ]
 }
+
+
+def get_fallback(color):
+    return {
+        "affirmation": random.choice(FALLBACK[color]),
+        "action": ""
+    }
+
 
 
 # =====================================
@@ -82,15 +97,13 @@ PICKUP_MESSAGE = (
 )
 
 MANIFEST_MESSAGE = (
-    "Close your eyes. "
-    "Take a deep breath. "
-    "Focus on what you wish to manifest. "
-    "When you are ready, return the crystal "
-    "to its resting place."
+    "Close your eyes. Breathe deeply. "
+    "Focus on your intention. "
+    "Return the crystal when you are ready."
 )
 
 RELEASE_MESSAGE = (
-    "Your intention has been released."
+    "Your intention has been released into the universe."
 )
 
 
@@ -101,7 +114,7 @@ RELEASE_MESSAGE = (
 i2c = busio.I2C(board.SCL, board.SDA)
 
 token_sensor = APDS9960(i2c)
-token_sensor.enable_color = True
+token_sensor.enable_color = False
 token_sensor.enable_proximity = True
 
 dock_sensor = qwiic_proximity.QwiicProximity()
@@ -127,64 +140,6 @@ ai_executor = ThreadPoolExecutor(max_workers=1)
 
 # =====================================
 # COLOR RECOGNITION
-# =====================================
-
-def classify_color(rgb):
-    distances = {
-        color: math.sqrt(
-            sum((a-b)**2 for a, b in zip(rgb, ref))
-        )
-        for color, ref in COLORS.items()
-    }
-
-    ranked = sorted(distances, key=distances.get)
-    best, second = ranked[:2]
-
-    if distances[best] > MAX_DISTANCE:
-        return "UNKNOWN"
-
-    if distances[second] - distances[best] < MIN_MARGIN:
-        return "UNKNOWN"
-
-    return best
-
-
-def recognize_token():
-    time.sleep(2.0)
-
-    samples = []
-    deadline = time.monotonic() + 6
-
-    while time.monotonic() < deadline:
-
-        if token_sensor.proximity < TOKEN_RELEASE_THRESHOLD:
-            return None
-
-        if token_sensor.color_data_ready:
-            r, g, b, c = token_sensor.color_data
-            total = r + g + b
-
-            if total > 0:
-                samples.append(
-                    (r/total, g/total, b/total)
-                )
-
-        if len(samples) >= SAMPLE_COUNT:
-            average = tuple(
-                sum(s[i] for s in samples) / len(samples)
-                for i in range(3)
-            )
-
-            print("RGB ratios:", average)
-            return classify_color(average)
-
-        time.sleep(0.1)
-
-    return "UNKNOWN"
-
-
-# =====================================
-# CRYSTAL DETECTION
 # =====================================
 
 class DockTracker:
@@ -262,6 +217,77 @@ def say(message, color=None, phase="active"):
     wait_for_voice(future, color, phase)
 
 
+
+# =====================================
+# AUDIO SOUNDSCAPE
+# =====================================
+
+SOUND_DIR = Path(__file__).resolve().parent / "sounds"
+
+TOKEN_SOUND = SOUND_DIR / "token_loud.wav"
+MEDITATION_SOUND = SOUND_DIR / "meditation_v2.wav"
+RETURN_SOUND = SOUND_DIR / "return_v5.wav"
+
+ambient_process = None
+
+
+def play_sound(path, color=None, phase="active"):
+    if not path.exists():
+        print("Sound missing:", path)
+        return
+
+    process = None
+    try:
+        process = subprocess.Popen(
+            ["aplay", "-q", "-D", "plughw:CARD=UACDemoV10,DEV=0", str(path)]
+        )
+        while process.poll() is None:
+            dock.update()
+            animate(color, phase)
+            time.sleep(0.05)
+        if process.returncode != 0:
+            print("Audio playback failed:", path)
+    except OSError as error:
+        print("Audio error:", error)
+    finally:
+        if process is not None and process.poll() is None:
+            process.terminate()
+            process.wait()
+        time.sleep(0.5)
+
+
+def start_ambient():
+    global ambient_process
+
+    if ambient_process is not None:
+        return
+
+    if not MEDITATION_SOUND.exists():
+        print("Meditation sound missing")
+        return
+
+    try:
+        ambient_process = subprocess.Popen(
+            ["sox", "-q", str(MEDITATION_SOUND), "-t", "alsa", "plughw:CARD=UACDemoV10,DEV=0",
+             "repeat", "100"]
+        )
+        print("AUDIO: Meditation started")
+    except OSError as error:
+        print("Ambient audio error:", error)
+
+
+def stop_ambient():
+    global ambient_process
+
+    if ambient_process is not None:
+        if ambient_process.poll() is None:
+            ambient_process.terminate()
+            ambient_process.wait()
+        ambient_process = None
+        time.sleep(0.5)
+        print("AUDIO: Meditation stopped")
+
+
 def generate_message(color):
     try:
         result = generate_manifestation(CATEGORIES[color])
@@ -277,33 +303,11 @@ def generate_message(color):
     except Exception as error:
         print("AI error:", error)
         print("Using fallback message")
-        return FALLBACK[color]
+        return get_fallback(color)
 
 
 # =====================================
 # TOKEN RELEASE
-# =====================================
-
-def release_token():
-    if SERVO_ENABLED:
-        print("Opening servo gate")
-        servo.angle = OPEN_ANGLE
-
-    else:
-        print("[SIMULATION] Servo gate opened")
-
-    animate_for(DROP_TIME)
-
-    if SERVO_ENABLED:
-        servo.angle = CLOSED_ANGLE
-        print("Servo gate closed")
-
-    else:
-        print("[SIMULATION] Servo gate closed")
-
-
-# =====================================
-# COMPLETE MANIFESTATION EXPERIENCE
 # =====================================
 
 def manifest(color):
@@ -344,20 +348,24 @@ def manifest(color):
 
     say(MANIFEST_MESSAGE, color)
 
-    # 3. Wait for the user to return the crystal
+    # 3. Meditation soundscape
+    try:
+        if dock.update() != "DOCKED":
+            start_ambient()
 
-    while dock.update() != "DOCKED":
-        animate(color, "active")
-        time.sleep(0.05)
+        while dock.update() != "DOCKED":
+            animate(color, "active")
+            time.sleep(0.05)
+    finally:
+        stop_ambient()
 
     # 4. Crystal returned
 
     print("STATE: CRYSTAL_RETURNED")
 
-    animate_for(0.8, color, "complete")
 
-    release_token()
 
+    play_sound(RETURN_SOUND, color, "complete")
     say(RELEASE_MESSAGE, phase="idle")
 
     # 5. Wait for AI result
@@ -377,7 +385,7 @@ def manifest(color):
         result = ai_future.result()
     else:
         ai_future.cancel()
-        result = FALLBACK[color]
+        result = get_fallback(color)
 
     blessing = result["affirmation"].strip()
     print("Blessing:", blessing)
@@ -390,70 +398,101 @@ def manifest(color):
 # MAIN LOOP
 # =====================================
 
-def wait_for_token_removal():
-    print("Waiting for token removal...")
+def wait_for_token_clear():
+    clear_since = None
 
-    count = 0
+    while True:
+        value = token_sensor.proximity
 
-    while count < 3:
+        if value < TOKEN_RELEASE_THRESHOLD:
+            if clear_since is None:
+                clear_since = time.monotonic()
 
-        if token_sensor.proximity < TOKEN_RELEASE_THRESHOLD:
-            count += 1
+            if time.monotonic() - clear_since >= 0.3:
+                return
         else:
-            count = 0
+            clear_since = None
 
         dock.update()
-        animate()
-        time.sleep(0.1)
+        time.sleep(0.01)
 
 
 def main():
-
-    print("================================")
     print("MANIFEST - THE ORACLE CRYSTAL")
-    print("Servo enabled:", SERVO_ENABLED)
-    print("================================")
-
-    wait_for_token_removal()
+    print("Mode: Lift-to-Wake Oracle")
 
     while True:
 
-        crystal_state = dock.update()
+        # Wait until crystal is docked
+        while dock.update() != "DOCKED":
+            animate()
+            time.sleep(0.05)
 
-        animate()
+        # Standby: wait for a new crystal lift
+        print("STATE: STANDBY")
+        print("Lift the crystal to begin.")
 
-        if (
-            crystal_state == "DOCKED"
-            and token_sensor.proximity >= TOKEN_DETECT_THRESHOLD
-        ):
+        while dock.update() != "LIFTED":
+            animate()
+            time.sleep(0.05)
 
-            color = recognize_token()
+        print("STATE: WAKE_UP")
 
-            if color == "UNKNOWN":
-                print("Unknown token color")
+        say(
+            "Welcome to Manifest. Return the crystal to begin.",
+            phase="idle"
+        )
 
-                say(
-                    "Please remove your token "
-                    "and try again.",
-                    phase="idle"
-                )
+        # Wait for the crystal to be returned
+        print("STATE: WAITING_FOR_START")
 
-                wait_for_token_removal()
+        while dock.update() != "DOCKED":
+            animate()
+            time.sleep(0.05)
 
-            elif color is not None:
-                manifest(color)
+        # Make sure the token path is clear
+        wait_for_token_clear()
 
-                if not SERVO_ENABLED:
-                    print(
-                        "TEST MODE: Remove the token manually."
-                    )
+        # Randomly select an intention
+        color = random.choice(list(CATEGORIES))
 
-                wait_for_token_removal()
+        print("STATE: TOKEN_SELECTED")
+        print("Selected token:", color)
+        print("Category:", CATEGORIES[color])
 
-                print("Ready for the next intention")
+        animate(color, "select")
 
-        time.sleep(0.05)
+        message = (
+            "The oracle has chosen "
+            + CATEGORIES[color]
+            + ". Find the "
+            + color.lower()
+            + " token and drop it into the crystal."
+        )
 
+        future = voice_executor.submit(speak, message)
+
+        print("STATE: WAITING_FOR_TOKEN")
+
+        # Fast polling to catch a falling token
+        while True:
+            value = token_sensor.proximity
+
+            if value >= TOKEN_DETECT_THRESHOLD:
+                print("Token detected:", value)
+                break
+
+            time.sleep(0.005)
+
+        wait_for_voice(future, color, "select")
+
+        # Begin manifestation ritual
+        print("AUDIO: Token chime")
+        play_sound(TOKEN_SOUND, color, "active")
+        manifest(color)
+
+        print("STATE: RESET")
+        animate_for(3)
 
 if __name__ == "__main__":
 
@@ -464,6 +503,7 @@ if __name__ == "__main__":
         print("\nMANIFEST stopped.")
 
     finally:
+        stop_ambient()
         if servo is not None:
             servo.angle = CLOSED_ANGLE
 
