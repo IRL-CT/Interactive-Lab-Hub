@@ -286,12 +286,13 @@ AI blessing generation begins when the user lifts the crystal for meditation. Wh
 After delivering the final blessing, the system displays its idle animation for three seconds and returns to standby mode, ready for the next interaction without requiring a manual restart.
 
 
-## 6. Testing 
+## 7. Testing 
 
 Overall, users responded positively to the manifestation ritual and found the interaction flow logical and easy to follow. Each step made sense and transitioned naturally into the next. However, two usability issues happened during testing. First, users felt that the voice instructions were too slow, making some stages of the interaction feel longer than necessary. Second, users did not immediately realize that they needed to lift the central crystal to activate the system, so I had to provide additional verbal guidance at the beginning. Based on this feedback, future improvements could include increasing the speech rate, shortening some voice instructions, and displaying a clear visual prompt such as "LIFT TO BEGIN" during standby. These changes could make the experience more intuitive and efficient while preserving the calm atmosphere of the ritual.
+<img width="960" height="1708" alt="image" src="https://github.com/user-attachments/assets/2c876d08-45e6-4d65-b9f8-f61affd9dc08" />
+https://drive.google.com/file/d/1TMw5rGmScoOaCr41_ix6NbzHIyruH1mF/view?usp=sharing
 
-
-## 7. Reflection
+## 8. Reflection
 
 Through this project, I learned that designing an interactive physical device requires much more than developing a functional software system. Physical structure, sensor placement, fabrication tolerances, and user interaction are closely connected. Even a small change in the physical design can significantly affect sensor performance and the overall user experience. I also learned the importance of simplifying a design when certain technical features do not contribute enough to the intended experience. Moving from token color recognition to proximity detection improved the feasibility of the project while introducing a more interesting interaction through the Oracle's random selection. If I were to start this project again, I would begin physical prototyping and user testing earlier. This would allow me to identify structural and usability issues before finalizing the design. Overall, MANIFEST helped me develop a better understanding of how hardware, software, AI, and interaction design can work together to create a meaningful physical experience.
 
