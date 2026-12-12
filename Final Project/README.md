@@ -20,7 +20,7 @@ A radio-style device that lets people "tune in" to different eras of New York. M
 | Nov 11 | Feedback | changed to an audio-first radio |
 | Nov 24 | Core loop: dial → static → clip | working with 1905 and 1917 |
 | Nov 30 | Functional check | feedback: add pause, knob = volume, use a slider to tune |
-| Dec 2–5 | Laser cut the enclosure | first cut did not go through (focus), cut again |
+| Dec 2–5 | Laser cut the enclosure | practice box took 3 boards (focus problem), real box cut on the first try |
 | Dec 5 | Slider + ADS1115 wired, 10 eras, enclosure assembled | done |
 | Dec 7 | User testing | Yan Shen: sound too quiet → turned the volume up |
 | Dec 7 | Showcase | Tested by **Albert** |
@@ -252,7 +252,7 @@ A slim radio-style box, 200 × 140 × 80 mm outside, finger joints, made with [b
 
 Front panel: speaker grille, screen window, slider slot and knob hole. Back: two cable openings and vent slots. Sides: one round hole each.
 
-The first design also had engraved text ("THE ERA PHONOGRAPH", 1905 / 2026). The text did not come out right in Ruby, so I deleted all the text before the final cut and used printed NYC stickers instead (Step 6).
+The first design also had engraved text ("THE ERA PHONOGRAPH", 1905 / 2026). The text did not come out right in Ruby, so I deleted all the text before the final cut and used printed NYC stickers instead (Step 5).
 
 ![enclosure layout](enclosure/era_radio_box_preview.png)
 *The cut file. Red = cut, black = engrave. (The text in this preview was removed before the final cut.)*
